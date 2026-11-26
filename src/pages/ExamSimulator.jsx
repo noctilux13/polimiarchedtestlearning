@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext, useRef } from 'react';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { questionBankService } from '../services/questionBankService';
+import { generateSocraticQuestionAnalysis } from '../services/aiService';
 import { AppContext } from '../context/AppContext';
 import MouseSpotlight from '../components/MouseSpotlight';
 import {
@@ -15,7 +16,12 @@ import {
   RotateCcw,
   Landmark,
   ListOrdered,
-  BarChart3
+  BarChart3,
+  Strikethrough,
+  FileEdit,
+  Bot,
+  Loader2,
+  Target
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -24,19 +30,26 @@ const EXAM_DURATION_SECONDS = 30 * 60; // 30 minutes for 20 questions
 const TOTAL_EXAM_QUESTIONS = 20;
 
 export default function ExamSimulator() {
-  const { language } = useContext(AppContext);
+  const { language, archedTrack, recordExamAttempt } = useContext(AppContext);
   const isZh = !language || language.startsWith('zh');
 
   // Exam Stages: 'config' | 'in_progress' | 'submitted'
   const [examStage, setExamStage] = useState('config');
+  const [fiveOptionMode, setFiveOptionMode] = useState(true); // CISIA 5-Option (A-E) vs Standard 4-Option (A-D)
+  const [scoringScale, setScoringScale] = useState('polimi30'); // 'polimi30' (+1.5/-0.25) | 'cisia1' (+1.0/-0.25)
   const [questions, setQuestions] = useState([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [userAnswers, setUserAnswers] = useState({}); // { [questionId]: optionIndex }
+  const [eliminatedOptions, setEliminatedOptions] = useState({}); // { [questionId]: Set<number> }
   const [flaggedQuestions, setFlaggedQuestions] = useState(() => new Set());
+  const [scratchpadText, setScratchpadText] = useState('');
+  const [showScratchpad, setShowScratchpad] = useState(false);
   const [timeLeftSeconds, setTimeLeftSeconds] = useState(EXAM_DURATION_SECONDS);
   const [examResult, setExamResult] = useState(null);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
-  const [reviewFilter, setReviewFilter] = useState('all'); // 'all' | 'incorrect' | 'flagged'
+  const [reviewFilter, setReviewFilter] = useState('all'); // 'all' | 'incorrect' | 'omitted' | 'flagged'
+  const [socraticNotes, setSocraticNotes] = useState({}); // { [questionId]: string }
+  const [socraticLoadingId, setSocraticLoadingId] = useState(null);
 
   const timerRef = useRef(null);
   const userAnswersRef = useRef(userAnswers);
@@ -48,15 +61,23 @@ export default function ExamSimulator() {
 
   // Initialize and start exam
   const handleStartExam = () => {
-    const examSet = questionBankService.getRandomExamSet(TOTAL_EXAM_QUESTIONS);
+    const examSet = questionBankService.getRandomExamSet(TOTAL_EXAM_QUESTIONS, {
+      fiveOptionMode,
+      shuffleOptions: true
+    });
     setQuestions(examSet);
     setCurrentIdx(0);
     setUserAnswers({});
     userAnswersRef.current = {};
+    setEliminatedOptions({});
     setFlaggedQuestions(new Set());
+    setScratchpadText('');
+    setShowScratchpad(false);
+    setSocraticNotes({});
     setTimeLeftSeconds(EXAM_DURATION_SECONDS);
     setExamResult(null);
     setShowSubmitModal(false);
+    setReviewFilter('all');
     setExamStage('in_progress');
   };
 
@@ -83,13 +104,45 @@ export default function ExamSimulator() {
     };
   }, [examStage]);
 
-  // Handle Option Select (deferred evaluation)
+  // Handle Option Select (deferred evaluation; clears strikethrough on selected option)
   const handleSelectOption = (questionId, optionIdx) => {
     if (examStage !== 'in_progress') return;
     setUserAnswers(prev => ({
       ...prev,
-      [questionId]: optionIdx
+      [questionId]: prev[questionId] === optionIdx ? undefined : optionIdx
     }));
+    setEliminatedOptions(prev => {
+      if (!prev[questionId]?.has(optionIdx)) return prev;
+      const nextSet = new Set(prev[questionId]);
+      nextSet.delete(optionIdx);
+      return { ...prev, [questionId]: nextSet };
+    });
+  };
+
+  // Toggle Strikethrough Elimination (排除划线法)
+  const handleToggleEliminate = (questionId, optionIdx, e) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (examStage !== 'in_progress') return;
+    setEliminatedOptions(prev => {
+      const nextSet = new Set(prev[questionId] || []);
+      if (nextSet.has(optionIdx)) {
+        nextSet.delete(optionIdx);
+      } else {
+        nextSet.add(optionIdx);
+        // Clear selection if user explicitly crosses it out
+        if (userAnswersRef.current?.[questionId] === optionIdx) {
+          setUserAnswers(ansPrev => {
+            const copy = { ...ansPrev };
+            delete copy[questionId];
+            return copy;
+          });
+        }
+      }
+      return { ...prev, [questionId]: nextSet };
+    });
   };
 
   // Toggle Flag Question
@@ -105,12 +158,14 @@ export default function ExamSimulator() {
     });
   };
 
-  // Calculate Polimi ARCHED Score (+1.5 correct, -0.25 wrong, 0 omitted)
+  // Calculate Polimi / CISIA ARCHED Score (+1.5 or +1.0 correct, -0.25 wrong, 0 omitted)
   const calculateExamScore = (answers = userAnswersRef.current) => {
     let correctCount = 0;
     let wrongCount = 0;
     let omittedCount = 0;
     const domainStats = {};
+    const questionOutcomes = [];
+    const correctPoints = scoringScale === 'cisia1' ? 1.0 : 1.5;
 
     questions.forEach(q => {
       const domain = q.domain || 'general';
@@ -123,30 +178,34 @@ export default function ExamSimulator() {
       if (selected === undefined || selected === null) {
         omittedCount++;
         domainStats[domain].omitted++;
+        questionOutcomes.push({ questionId: q.id, domain, isCorrect: false, omitted: true, selectedOption: null });
       } else if (selected === q.correctAnswer) {
         correctCount++;
         domainStats[domain].correct++;
+        questionOutcomes.push({ questionId: q.id, domain, isCorrect: true, omitted: false, selectedOption: selected });
       } else {
         wrongCount++;
         domainStats[domain].wrong++;
+        questionOutcomes.push({ questionId: q.id, domain, isCorrect: false, omitted: false, selectedOption: selected });
       }
     });
 
-    // Polimi formula: +1.5 for correct, -0.25 penalty for wrong, 0 for omitted
-    const rawScore = (correctCount * 1.5) - (wrongCount * 0.25);
+    const rawScore = (correctCount * correctPoints) - (wrongCount * 0.25);
     const finalScore = parseFloat(Math.max(0, rawScore).toFixed(2));
-    const maxScore = TOTAL_EXAM_QUESTIONS * 1.5; // 30.0 points
+    const maxScore = TOTAL_EXAM_QUESTIONS * correctPoints;
     const percentage = Math.round((Math.max(0, rawScore) / maxScore) * 100);
 
     return {
       rawScore,
       score: finalScore,
       maxScore,
+      correctPoints,
       percentage,
       correctCount,
       wrongCount,
       omittedCount,
       domainStats,
+      questionOutcomes,
       timeTakenSeconds: EXAM_DURATION_SECONDS - timeLeftSeconds,
       date: new Date().toISOString()
     };
@@ -159,31 +218,49 @@ export default function ExamSimulator() {
     setExamStage('submitted');
     setShowSubmitModal(false);
 
-    // Save to LocalStorage exam history
-    try {
-      const stored = globalThis.localStorage.getItem('progress') || '{"examHistory": []}';
-      const progress = JSON.parse(stored);
-      progress.examHistory = progress.examHistory || [];
-      const examRecord = {
-        date: result.date,
-        score: result.score,
-        maxScore: result.maxScore,
-        totalQuestions: TOTAL_EXAM_QUESTIONS,
-        correctCount: result.correctCount,
-        wrongCount: result.wrongCount,
-        omittedCount: result.omittedCount,
-        domainStats: result.domainStats
-      };
-      progress.examHistory.push(examRecord);
-      globalThis.localStorage.setItem('progress', JSON.stringify(progress));
-    } catch (e) {
-      console.warn('Could not save exam progress to LocalStorage:', e);
+    const examRecord = {
+      date: result.date,
+      score: result.score,
+      maxScore: result.maxScore,
+      percentage: result.percentage,
+      totalQuestions: TOTAL_EXAM_QUESTIONS,
+      correctCount: result.correctCount,
+      wrongCount: result.wrongCount,
+      omittedCount: result.omittedCount,
+      fiveOptionMode,
+      scoringScale,
+      timeTakenSeconds: result.timeTakenSeconds,
+      domainStats: result.domainStats
+    };
+
+    if (recordExamAttempt) {
+      recordExamAttempt(examRecord, result.questionOutcomes);
+    } else {
+      try {
+        const stored = globalThis.localStorage.getItem('artProgress') || '{}';
+        const prev = JSON.parse(stored);
+        prev.examHistory = [...(prev.examHistory || []), examRecord];
+        globalThis.localStorage.setItem('artProgress', JSON.stringify(prev));
+      } catch (e) {
+        console.warn('Could not save exam progress to LocalStorage:', e);
+      }
     }
 
     try {
       confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
     } catch {
       // Confetti non-fatal
+    }
+  };
+
+  const handleRunSocraticTutor = async (q, userAns) => {
+    if (socraticLoadingId) return;
+    setSocraticLoadingId(q.id);
+    try {
+      const analysis = await generateSocraticQuestionAnalysis(q, userAns, { isZh, archedTrack });
+      setSocraticNotes(prev => ({ ...prev, [q.id]: analysis }));
+    } finally {
+      setSocraticLoadingId(null);
     }
   };
 
@@ -259,13 +336,64 @@ export default function ExamSimulator() {
 
               <div style={{ backgroundColor: 'var(--bg-subtle)', padding: '1.25rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-hairline)' }}>
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', textTransform: 'uppercase', marginBottom: '0.4rem', fontWeight: 600 }}>
-                  {isZh ? 'Polimi 官方计分制' : 'Official Scoring Model'}
+                  {isZh ? '官方计分制' : 'Official Scoring Model'}
                 </div>
                 <div style={{ fontSize: '1.35rem', fontWeight: 650, color: 'var(--accent-terracotta)', fontFamily: 'var(--font-mono)' }}>
-                  +1.5 / -0.25 / 0
+                  +{scoringScale === 'cisia1' ? '1.0' : '1.5'} / -0.25 / 0
                 </div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
-                  {isZh ? '答对+1.5，答错倒扣0.25，不答得0' : 'Correct: +1.5, Wrong: -0.25, Omit: 0'}
+                  {isZh ? `答对+${scoringScale === 'cisia1' ? '1.0' : '1.5'}，答错倒扣0.25，不答得0` : `Correct: +${scoringScale === 'cisia1' ? '1.0' : '1.5'}, Wrong: -0.25, Omit: 0`}
+                </div>
+              </div>
+            </div>
+
+            {/* CISIA Format & Scoring Mode Selectors */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1.8rem' }}>
+              <div style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-hairline)', borderRadius: 'var(--radius-sm)', padding: '1rem 1.2rem' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', textTransform: 'uppercase', fontWeight: 600, marginBottom: '0.6rem' }}>
+                  {isZh ? '选项规格 (Option Format)' : 'Option Format'}
+                </div>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button
+                    type="button"
+                    className={`btn ${fiveOptionMode ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setFiveOptionMode(true)}
+                    style={{ flex: 1, fontSize: '0.78rem', padding: '0.42rem 0.7rem', borderRadius: 'var(--radius-pill)', justifyContent: 'center' }}
+                  >
+                    {isZh ? 'CISIA 5选1 (A–E)' : 'CISIA 5-Opt (A–E)'}
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn ${!fiveOptionMode ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setFiveOptionMode(false)}
+                    style={{ flex: 1, fontSize: '0.78rem', padding: '0.42rem 0.7rem', borderRadius: 'var(--radius-pill)', justifyContent: 'center' }}
+                  >
+                    {isZh ? '经典 4选1 (A–D)' : 'Standard 4-Opt (A–D)'}
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-hairline)', borderRadius: 'var(--radius-sm)', padding: '1rem 1.2rem' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', textTransform: 'uppercase', fontWeight: 600, marginBottom: '0.6rem' }}>
+                  {isZh ? '评分标准 (Scoring Scale)' : 'Scoring Scale'}
+                </div>
+                <div style={{ display: 'flex', gap: '6px' }}>
+                  <button
+                    type="button"
+                    className={`btn ${scoringScale === 'polimi30' ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setScoringScale('polimi30')}
+                    style={{ flex: 1, fontSize: '0.78rem', padding: '0.42rem 0.7rem', borderRadius: 'var(--radius-pill)', justifyContent: 'center' }}
+                  >
+                    {isZh ? 'Polimi 30分制 (+1.5)' : 'Polimi (+1.5)'}
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn ${scoringScale === 'cisia1' ? 'btn-primary' : 'btn-outline'}`}
+                    onClick={() => setScoringScale('cisia1')}
+                    style={{ flex: 1, fontSize: '0.78rem', padding: '0.42rem 0.7rem', borderRadius: 'var(--radius-pill)', justifyContent: 'center' }}
+                  >
+                    {isZh ? 'CISIA 原分制 (+1.0)' : 'CISIA (+1.0)'}
+                  </button>
                 </div>
               </div>
             </div>
@@ -366,7 +494,15 @@ export default function ExamSimulator() {
             <span>{formatTime(timeLeftSeconds)}</span>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <button
+              type="button"
+              className={`btn ${showScratchpad ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setShowScratchpad(s => !s)}
+              style={{ borderRadius: 'var(--radius-pill)', padding: '0.42rem 1rem', fontSize: '0.82rem' }}
+            >
+              <FileEdit size={13} /> {isZh ? '草稿便签' : 'Scratchpad'}
+            </button>
             <button
               type="button"
               className="btn btn-primary"
@@ -378,8 +514,8 @@ export default function ExamSimulator() {
           </div>
         </div>
 
-        {/* Main Grid: Question Card (Left) & Question Status Palette (Right) */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 280px', gap: '1.5rem', alignItems: 'start' }}>
+        {/* Main Grid: Question Card (Left) & Question Status Palette + Scratchpad (Right) */}
+        <div className="exam-workspace-grid">
           
           {/* Question Card */}
           <motion.div
@@ -452,33 +588,70 @@ export default function ExamSimulator() {
               {activePrompt}
             </h2>
 
-            {/* Options Matrix */}
+            {/* Options Matrix (Supports A-E & Strikethrough Elimination) */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '2rem' }}>
               {activeOptions.map((opt, idx) => {
                 const isSelected = userAnswers[currentQ.id] === idx;
+                const isEliminated = eliminatedOptions[currentQ.id]?.has(idx);
                 return (
-                  <button
+                  <div
                     key={idx}
-                    type="button"
-                    className="btn"
-                    onClick={() => handleSelectOption(currentQ.id, idx)}
+                    onContextMenu={(e) => handleToggleEliminate(currentQ.id, idx, e)}
                     style={{
-                      justifyContent: 'flex-start',
-                      textAlign: 'left',
-                      padding: '0.95rem 1.25rem',
-                      fontSize: '0.92rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px',
+                      padding: '0.82rem 1rem',
                       borderRadius: 'var(--radius-sm)',
                       border: isSelected ? '2px solid var(--accent-blue)' : '1px solid var(--border-subtle)',
                       backgroundColor: isSelected ? 'var(--accent-blue-subtle)' : 'var(--bg-surface)',
-                      color: 'var(--text-primary)',
-                      cursor: 'pointer'
+                      opacity: isEliminated ? 0.45 : 1,
+                      transition: 'opacity 0.16s ease, border-color 0.15s ease, background-color 0.15s ease'
                     }}
                   >
-                    <strong style={{ marginRight: '10px', color: isSelected ? 'var(--accent-blue)' : 'var(--text-secondary)' }}>
-                      {String.fromCharCode(65 + idx)}.
-                    </strong>
-                    <span>{opt}</span>
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectOption(currentQ.id, idx)}
+                      style={{
+                        flex: 1,
+                        display: 'flex',
+                        alignItems: 'flex-start',
+                        textAlign: 'left',
+                        background: 'transparent',
+                        border: 'none',
+                        padding: 0,
+                        fontSize: '0.92rem',
+                        color: 'var(--text-primary)',
+                        cursor: 'pointer',
+                        lineHeight: '1.55'
+                      }}
+                    >
+                      <strong style={{ marginRight: '10px', color: isSelected ? 'var(--accent-blue)' : 'var(--text-secondary)', flexShrink: 0 }}>
+                        {String.fromCharCode(65 + idx)}.
+                      </strong>
+                      <span style={{ textDecoration: isEliminated ? 'line-through' : 'none' }}>{opt}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => handleToggleEliminate(currentQ.id, idx, e)}
+                      aria-label={isZh ? '排除划线' : 'Cross out option'}
+                      style={{
+                        flexShrink: 0,
+                        width: '28px',
+                        height: '28px',
+                        borderRadius: 'var(--radius-xs)',
+                        border: '1px solid var(--border-hairline)',
+                        backgroundColor: isEliminated ? 'var(--bg-muted)' : 'transparent',
+                        color: isEliminated ? 'var(--text-primary)' : 'var(--text-tertiary)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <Strikethrough size={13} />
+                    </button>
+                  </div>
                 );
               })}
             </div>
@@ -514,17 +687,17 @@ export default function ExamSimulator() {
           </motion.div>
 
           {/* Question Status Palette Matrix (答题卡矩阵) */}
-          <div
-            className="card"
-            style={{
-              padding: '1.25rem',
-              backgroundColor: 'var(--bg-surface)',
-              border: '1px solid var(--border-hairline)',
-              borderRadius: 'var(--radius-sm)',
-              position: 'sticky',
-              top: '80px'
-            }}
-          >
+          {/* Right Sidebar: Question Status Palette + Collapsible Exam Scratchpad */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', position: 'sticky', top: '80px' }}>
+            <div
+              className="card"
+              style={{
+                padding: '1.25rem',
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border-hairline)',
+                borderRadius: 'var(--radius-sm)'
+              }}
+            >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.9rem', fontWeight: 650, marginBottom: '0.85rem' }}>
               <ListOrdered size={15} />
               <span>{isZh ? '答题状态矩阵 (Palette)' : 'Question Palette'}</span>
@@ -614,6 +787,53 @@ export default function ExamSimulator() {
               </div>
             </div>
           </div>
+
+          {showScratchpad && (
+            <div
+              className="card"
+              style={{
+                padding: '1.1rem',
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border-hairline)',
+                borderRadius: 'var(--radius-sm)',
+                marginTop: '1rem'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.55rem' }}>
+                <span style={{ fontSize: '0.84rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <FileEdit size={14} /> {isZh ? '考场草稿便签' : 'Exam Scratchpad'}
+                </span>
+                {scratchpadText && (
+                  <button
+                    type="button"
+                    onClick={() => setScratchpadText('')}
+                    style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)', background: 'none', border: 'none', cursor: 'pointer' }}
+                  >
+                    {isZh ? '清空' : 'Clear'}
+                  </button>
+                )}
+              </div>
+              <textarea
+                value={scratchpadText}
+                onChange={(e) => setScratchpadText(e.target.value)}
+                rows={5}
+                placeholder={isZh ? '记录年代序列、排除推演、建筑特征关键词...' : 'Jot dates, chronology notes, or structural deductions...'}
+                style={{
+                  width: '100%',
+                  resize: 'vertical',
+                  fontSize: '0.82rem',
+                  lineHeight: '1.5',
+                  padding: '0.6rem',
+                  borderRadius: 'var(--radius-xs)',
+                  border: '1px solid var(--border-subtle)',
+                  backgroundColor: 'var(--bg-subtle)',
+                  color: 'var(--text-primary)',
+                  fontFamily: 'var(--font-mono)'
+                }}
+              />
+            </div>
+          )}
+          </div>
         </div>
 
         {/* Submit Confirmation Modal */}
@@ -682,7 +902,7 @@ export default function ExamSimulator() {
   // VIEW 3: Post-Exam Diagnostic Results
   // ==========================================
   if (examStage === 'submitted' && examResult) {
-    const { score, maxScore, percentage, correctCount, wrongCount, omittedCount, domainStats } = examResult;
+    const { score, maxScore, correctPoints = 1.5, percentage, correctCount, wrongCount, omittedCount, domainStats } = examResult;
 
     // Filter review questions
     const filteredQuestions = questions.filter(q => {
@@ -709,7 +929,9 @@ export default function ExamSimulator() {
               {isZh ? 'ARCHED 模拟考试评估报告' : 'ARCHED Performance Diagnostic'}
             </h1>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.94rem', marginBottom: '1.8rem' }}>
-              {isZh ? '依据 Polimi ARCHED 官方加减分公式与考纲五大知识板块全面评估' : 'Evaluated under Polimi official scoring model: +1.5 / -0.25 / 0'}
+              {isZh
+                ? `依据 ARCHED 官方公式（+${correctPoints.toFixed(1)} / -0.25 / 0 · ${fiveOptionMode ? '5选1' : '4选1'}）与考纲五大知识板块全面评估`
+                : `Evaluated under official ARCHED scoring (+${correctPoints.toFixed(1)} / -0.25 / 0 · ${fiveOptionMode ? '5-Option' : '4-Option'})`}
             </p>
 
             {/* Score Big Badge */}
@@ -726,7 +948,7 @@ export default function ExamSimulator() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', maxWidth: '580px', margin: '0 auto 2rem auto' }}>
               <div style={{ padding: '0.85rem', backgroundColor: 'var(--accent-sage-subtle)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--accent-sage-border)' }}>
                 <div style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--accent-sage)' }}>{correctCount}</div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isZh ? '正确 (+1.5分/题)' : 'Correct (+1.5)'}</div>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{isZh ? `正确 (+${correctPoints.toFixed(1)}分/题)` : `Correct (+${correctPoints.toFixed(1)})`}</div>
               </div>
               <div style={{ padding: '0.85rem', backgroundColor: 'var(--accent-terracotta-subtle)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--accent-terracotta-border)' }}>
                 <div style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--accent-terracotta)' }}>{wrongCount}</div>
@@ -748,6 +970,15 @@ export default function ExamSimulator() {
               >
                 <RotateCcw size={14} /> {isZh ? '再测一次 (新考题卷)' : 'Retake New Exam'}
               </button>
+              {wrongCount > 0 && (
+                <Link
+                  to="/quiz?mode=mistakes"
+                  className="btn btn-outline"
+                  style={{ borderRadius: 'var(--radius-pill)', padding: '0.6rem 1.6rem', display: 'inline-flex', alignItems: 'center', gap: '6px', borderColor: 'var(--accent-terracotta-border)', color: 'var(--accent-terracotta)' }}
+                >
+                  <Target size={14} /> {isZh ? `错题攻坚重测 (${wrongCount})` : `Retest Mistakes (${wrongCount})`}
+                </Link>
+              )}
               <Link
                 to="/dashboard"
                 className="btn btn-outline"
@@ -919,6 +1150,29 @@ export default function ExamSimulator() {
                     <div style={{ backgroundColor: 'var(--bg-subtle)', padding: '0.85rem 1rem', borderRadius: 'var(--radius-xs)', fontSize: '0.86rem', color: 'var(--text-primary)', lineHeight: '1.6', borderLeft: '3px solid var(--accent-blue)' }}>
                       <strong>{isZh ? '考点解析：' : 'Explanation: '}</strong>
                       {isZh ? q.explanationZh : q.explanationEn}
+                    </div>
+
+                    {/* AI Socratic Tutor Dissection */}
+                    <div style={{ marginTop: '0.75rem' }}>
+                      {!socraticNotes[q.id] ? (
+                        <button
+                          type="button"
+                          className="btn btn-outline"
+                          onClick={() => handleRunSocraticTutor(q, userAns)}
+                          disabled={socraticLoadingId === q.id}
+                          style={{ borderRadius: 'var(--radius-pill)', padding: '0.35rem 0.9rem', fontSize: '0.76rem' }}
+                        >
+                          {socraticLoadingId === q.id ? (
+                            <><Loader2 size={12} className="animate-spin" /> {isZh ? 'AI 导师剖析中...' : 'Analyzing...'}</>
+                          ) : (
+                            <><Bot size={12} /> {isZh ? 'AI 导师剖析陷阱与考点' : 'AI Socratic Dissection'}</>
+                          )}
+                        </button>
+                      ) : (
+                        <div style={{ backgroundColor: 'var(--accent-blue-subtle)', border: '1px solid var(--accent-blue-border)', borderRadius: 'var(--radius-xs)', padding: '0.85rem 1rem', fontSize: '0.84rem', lineHeight: '1.65', color: 'var(--text-primary)', whiteSpace: 'pre-wrap' }}>
+                          {socraticNotes[q.id]}
+                        </div>
+                      )}
                     </div>
                   </div>
                 );

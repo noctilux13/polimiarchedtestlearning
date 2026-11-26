@@ -1,6 +1,6 @@
 // 20世纪西方现代艺术史与欧洲经典建筑史权威知识库
-// 涵盖 21 大流派阶段、50+ 位代表人物与 135+ 件代表作品/地标
-// 遵循学术客观原则：英文为主，中文释义并列
+// 涵盖 21 大流派阶段、66 位代表人物与 154 件代表作品/地标
+// 遵循学术客观原则：英文 / 意大利语规范名称与多语种释义并列
 
 export const artData = [
   {
@@ -44,7 +44,9 @@ export const artData = [
             ],
             "museum": "Basilica di Sant'Ambrogio",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://www.basilicasantambrogio.it"
+            "museumUrl": "https://www.basilicasantambrogio.it",
+            "titleIt": "Basilica di Sant'Ambrogio",
+            "titleEs": "Basílica de San Ambrosio"
           },
           {
             "id": "baptistery-parma",
@@ -62,7 +64,9 @@ export const artData = [
             ],
             "museum": "Battistero di Parma (Piazza Duomo)",
             "museumCity": "Parma, Italy",
-            "museumUrl": "https://www.piazzaduomoparma.com/battistero/"
+            "museumUrl": "https://www.piazzaduomoparma.com/battistero/",
+            "titleIt": "Battistero di Parma",
+            "titleEs": "Baptisterio de Parma"
           }
         ]
       },
@@ -90,7 +94,9 @@ export const artData = [
             ],
             "museum": "Opera della Primaziale Pisana (Piazza dei Miracoli)",
             "museumCity": "Pisa, Italy",
-            "museumUrl": "https://www.opapisa.it/en/"
+            "museumUrl": "https://www.opapisa.it/en/",
+            "titleIt": "Piazza dei Miracoli e Torre Pendente",
+            "titleEs": "Piazza dei Miracoli y Torre de Pisa"
           }
         ]
       },
@@ -104,7 +110,7 @@ export const artData = [
         "artworks": [
           {
             "id": "basilica-saint-remi",
-            "title": "Basilica of Saint-Remi, Reims (兰斯圣雷米圣殿)",
+            "title": "Basilica of Saint-Remi (兰斯圣雷米圣殿)",
             "titleEn": "Basilica of Saint-Remi",
             "titleZh": "兰斯圣雷米圣殿",
             "date": "c. 1000",
@@ -118,7 +124,9 @@ export const artData = [
             ],
             "museum": "Basilique Saint-Remi de Reims",
             "museumCity": "Reims, France",
-            "museumUrl": "https://www.reims.fr/culture-patrimoine/patrimoine-et-histoire/la-basilique-saint-remi"
+            "museumUrl": "https://www.reims.fr/culture-patrimoine/patrimoine-et-histoire/la-basilique-saint-remi",
+            "titleIt": "Basilica di Saint-Remi",
+            "titleEs": "Basílica de Saint-Remi"
           }
         ]
       },
@@ -132,7 +140,7 @@ export const artData = [
         "artworks": [
           {
             "id": "palazzo-vecchio",
-            "title": "Palazzo Vecchio / Old Palace (佛罗伦萨旧宫 / 领主宫)",
+            "title": "Palazzo Vecchio (佛罗伦萨旧宫 / 领主宫)",
             "titleEn": "Palazzo Vecchio",
             "titleZh": "佛罗伦萨旧宫 / 领主宫",
             "date": "1299",
@@ -146,7 +154,9 @@ export const artData = [
             ],
             "museum": "Museo di Palazzo Vecchio",
             "museumCity": "Florence, Italy",
-            "museumUrl": "https://cultura.comune.fi.it/pagina/musei-civici-fiorentini/museo-di-palazzo-vecchio"
+            "museumUrl": "https://cultura.comune.fi.it/pagina/musei-civici-fiorentini/museo-di-palazzo-vecchio",
+            "titleIt": "Palazzo Vecchio",
+            "titleEs": "Palazzo Vecchio"
           }
         ]
       }
@@ -197,7 +207,9 @@ export const artData = [
             ],
             "museum": "Cathédrale Notre-Dame d'Amiens",
             "museumCity": "Amiens, France",
-            "museumUrl": "https://www.cathedrale-amiens.fr"
+            "museumUrl": "https://www.cathedrale-amiens.fr",
+            "titleIt": "Cattedrale di Amiens",
+            "titleEs": "Catedral de Amiens"
           },
           {
             "id": "notre-dame-paris",
@@ -215,7 +227,9 @@ export const artData = [
             ],
             "museum": "Cathédrale Notre-Dame de Paris",
             "museumCity": "Paris, France",
-            "museumUrl": "https://www.notredamedeparis.fr"
+            "museumUrl": "https://www.notredamedeparis.fr",
+            "titleIt": "Cattedrale di Notre-Dame",
+            "titleEs": "Catedral de Notre Dame de París"
           }
         ]
       },
@@ -243,7 +257,9 @@ export const artData = [
             ],
             "museum": "Kölner Dom (Hohe Domkirche Sankt Petrus)",
             "museumCity": "Cologne, Germany",
-            "museumUrl": "https://www.koelner-dom.de"
+            "museumUrl": "https://www.koelner-dom.de",
+            "titleIt": "Duomo di Colonia",
+            "titleEs": "Catedral de Colonia"
           }
         ]
       },
@@ -257,7 +273,7 @@ export const artData = [
         "artworks": [
           {
             "id": "duomo-milano",
-            "title": "Milan Cathedral / Duomo di Milano (米兰大教堂)",
+            "title": "Milan Cathedral (米兰大教堂)",
             "titleEn": "Milan Cathedral",
             "titleZh": "米兰大教堂",
             "date": "1386 - 1965",
@@ -271,7 +287,9 @@ export const artData = [
             ],
             "museum": "Duomo di Milano (Veneranda Fabbrica del Duomo)",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://www.duomomilano.it/en/"
+            "museumUrl": "https://www.duomomilano.it/en/",
+            "titleIt": "Duomo di Milano",
+            "titleEs": "Catedral de Milán"
           },
           {
             "id": "siena-cathedral",
@@ -289,11 +307,13 @@ export const artData = [
             ],
             "museum": "Complesso Monumentale del Duomo di Siena",
             "museumCity": "Siena, Italy",
-            "museumUrl": "https://operaduomo.siena.it/en/"
+            "museumUrl": "https://operaduomo.siena.it/en/",
+            "titleIt": "Duomo di Siena",
+            "titleEs": "Catedral de Siena"
           },
           {
             "id": "doges-palace-venice",
-            "title": "Doge's Palace / Palazzo Ducale (威尼斯总督宫)",
+            "title": "Doge's Palace (威尼斯总督宫)",
             "titleEn": "Doge's Palace",
             "titleZh": "威尼斯总督宫",
             "date": "1340 - 1424",
@@ -307,7 +327,9 @@ export const artData = [
             ],
             "museum": "Palazzo Ducale (Fondazione Musei Civici di Venezia)",
             "museumCity": "Venice, Italy",
-            "museumUrl": "https://palazzoducale.visitmuve.it/en/"
+            "museumUrl": "https://palazzoducale.visitmuve.it/en/",
+            "titleIt": "Palazzo Ducale di Venezia",
+            "titleEs": "Palacio Ducal de Venecia"
           }
         ]
       }
@@ -358,7 +380,9 @@ export const artData = [
             ],
             "museum": "Opera di Santa Maria del Fiore",
             "museumCity": "Florence, Italy",
-            "museumUrl": "https://duomo.firenze.it/en"
+            "museumUrl": "https://duomo.firenze.it/en",
+            "titleIt": "Cupola di Santa Maria del Fiore",
+            "titleEs": "Cúpula de Santa María del Fiore"
           },
           {
             "id": "pazzi-chapel",
@@ -375,7 +399,9 @@ export const artData = [
             ],
             "museum": "Complesso Monumentale di Santa Croce (Cappella Pazzi)",
             "museumCity": "Florence, Italy",
-            "museumUrl": "https://www.santacroceopera.it"
+            "museumUrl": "https://www.santacroceopera.it",
+            "titleIt": "Cappella dei Pazzi",
+            "titleEs": "Capilla Pazzi"
           },
           {
             "id": "santo-spirito-florence",
@@ -392,7 +418,9 @@ export const artData = [
             ],
             "museum": "Basilica Santo Spirito",
             "museumCity": "Florence, Italy",
-            "museumUrl": "https://www.basilicasantospirito.it"
+            "museumUrl": "https://www.basilicasantospirito.it",
+            "titleIt": "Basilica di Santo Spirito",
+            "titleEs": "Basílica del Santo Espíritu"
           }
         ]
       },
@@ -420,7 +448,9 @@ export const artData = [
             ],
             "museum": "Museo dell'Opera del Duomo (Firenze)",
             "museumCity": "Florence, Italy",
-            "museumUrl": "https://duomo.firenze.it/en/discover/opera-duomo-museum"
+            "museumUrl": "https://duomo.firenze.it/en/discover/opera-duomo-museum",
+            "titleIt": "Porta del Paradiso",
+            "titleEs": "Puerta del Paraíso"
           }
         ]
       },
@@ -434,8 +464,8 @@ export const artData = [
         "artworks": [
           {
             "id": "tempietto-san-pietro",
-            "title": "Tempietto di San Pietro in Montorio (蒙托里奥圣彼得坦比哀多)",
-            "titleEn": "Tempietto di San Pietro in Montorio",
+            "title": "Tempietto of San Pietro in Montorio (蒙托里奥圣彼得坦比哀多)",
+            "titleEn": "Tempietto of San Pietro in Montorio",
             "titleZh": "蒙托里奥圣彼得坦比哀多",
             "date": "1502 - 1510",
             "location": "罗马 (Rome, Italy)",
@@ -447,11 +477,13 @@ export const artData = [
             ],
             "museum": "Real Academia de España en Roma (Tempietto del Bramante)",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://www.accademiaspagna.org/il-tempietto/"
+            "museumUrl": "https://www.accademiaspagna.org/il-tempietto/",
+            "titleIt": "Tempietto di San Pietro in Montorio",
+            "titleEs": "Tempietto de San Pietro in Montorio"
           },
           {
             "id": "santa-maria-delle-grazie-milan",
-            "title": "Santa Maria delle Grazie Tribune & Dome (米兰圣母感恩教堂东部穹顶后殿)",
+            "title": "Santa Maria delle Grazie Tribune (米兰圣母感恩教堂东部穹顶后殿)",
             "titleEn": "Santa Maria delle Grazie Tribune",
             "titleZh": "米兰圣母感恩教堂东部穹顶后殿",
             "date": "1492 - 1497",
@@ -464,7 +496,9 @@ export const artData = [
             ],
             "museum": "Complesso Monumentale di Santa Maria delle Grazie",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://cenacolovinciano.org"
+            "museumUrl": "https://cenacolovinciano.org",
+            "titleIt": "Tribuna di Santa Maria delle Grazie",
+            "titleEs": "Tribuna de Santa María delle Grazie"
           },
           {
             "id": "belvedere-courtyard",
@@ -481,7 +515,9 @@ export const artData = [
             ],
             "museum": "Vatican Museums (Cortile del Belvedere)",
             "museumCity": "Vatican City",
-            "museumUrl": "https://www.museivaticani.va"
+            "museumUrl": "https://www.museivaticani.va",
+            "titleIt": "Cortile del Belvedere",
+            "titleEs": "Patio del Belvedere"
           }
         ]
       },
@@ -495,7 +531,7 @@ export const artData = [
         "artworks": [
           {
             "id": "sant-andrea-mantua",
-            "title": "Basilica of Sant'Andrea, Mantua (曼图亚圣安德烈亚大教堂)",
+            "title": "Basilica of Sant'Andrea (曼图亚圣安德烈亚大教堂)",
             "titleEn": "Basilica of Sant'Andrea",
             "titleZh": "曼图亚圣安德烈亚大教堂",
             "date": "1472",
@@ -508,11 +544,13 @@ export const artData = [
             ],
             "museum": "Basilica Concattedrale di Sant'Andrea",
             "museumCity": "Mantua, Italy",
-            "museumUrl": "https://www.diocesidimantova.it"
+            "museumUrl": "https://www.diocesidimantova.it",
+            "titleIt": "Basilica di Sant'Andrea",
+            "titleEs": "Basílica de Sant'Andrea de Mantua"
           },
           {
             "id": "tempio-malatestiano",
-            "title": "Tempio Malatestiano, Rimini (里米尼马拉泰斯塔圣殿)",
+            "title": "Tempio Malatestiano (里米尼马拉泰斯塔圣殿)",
             "titleEn": "Tempio Malatestiano",
             "titleZh": "里米尼马拉泰斯塔圣殿",
             "date": "1468",
@@ -525,7 +563,9 @@ export const artData = [
             ],
             "museum": "Tempio Malatestiano (Cattedrale di Santa Colomba)",
             "museumCity": "Rimini, Italy",
-            "museumUrl": "https://www.diocesi.rimini.it"
+            "museumUrl": "https://www.diocesi.rimini.it",
+            "titleIt": "Tempio Malatestiano",
+            "titleEs": "Templo Malatestiano"
           }
         ]
       },
@@ -552,11 +592,13 @@ export const artData = [
             ],
             "museum": "Biblioteca Medicea Laurenziana",
             "museumCity": "Florence, Italy",
-            "museumUrl": "https://www.bmlonline.it"
+            "museumUrl": "https://www.bmlonline.it",
+            "titleIt": "Biblioteca Medicea Laurenziana",
+            "titleEs": "Biblioteca Laurenciana"
           },
           {
             "id": "porta-pia",
-            "title": "Porta Pia, Rome (罗马皮亚门)",
+            "title": "Porta Pia (罗马皮亚门)",
             "titleEn": "Porta Pia",
             "titleZh": "罗马皮亚门",
             "date": "1561 - 1565",
@@ -569,7 +611,9 @@ export const artData = [
             ],
             "museum": "Porta Pia (Museo Storico dei Bersaglieri)",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://www.sovraintendenzaroma.it/i_luoghi/roma_medioevale_e_moderna/mura/porta_pia"
+            "museumUrl": "https://www.sovraintendenzaroma.it/i_luoghi/roma_medioevale_e_moderna/mura/porta_pia",
+            "titleIt": "Porta Pia",
+            "titleEs": "Porta Pia"
           },
           {
             "id": "piazza-del-campidoglio",
@@ -586,11 +630,13 @@ export const artData = [
             ],
             "museum": "Musei Capitolini (Piazza del Campidoglio)",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://www.museicapitolini.org"
+            "museumUrl": "https://www.museicapitolini.org",
+            "titleIt": "Piazza del Campidoglio",
+            "titleEs": "Plaza del Campidoglio"
           },
           {
             "id": "st-peters-basilica-dome",
-            "title": "St. Peter's Basilica Dome & Plan (圣彼得大教堂穹顶与平面重构)",
+            "title": "St. Peter's Basilica Dome (圣彼得大教堂穹顶与平面重构)",
             "titleEn": "St. Peter's Basilica Dome",
             "titleZh": "圣彼得大教堂穹顶与平面重构",
             "date": "1547 - 1564",
@@ -604,7 +650,9 @@ export const artData = [
             ],
             "museum": "Basilica Papale di San Pietro in Vaticano",
             "museumCity": "Vatican City",
-            "museumUrl": "https://www.basilicasanpietro.va"
+            "museumUrl": "https://www.basilicasanpietro.va",
+            "titleIt": "Cupola della Basilica di San Pietro",
+            "titleEs": "Cúpula de la Basílica de San Pedro"
           }
         ]
       },
@@ -631,11 +679,13 @@ export const artData = [
             ],
             "museum": "Museo di Palazzo Medici Riccardi",
             "museumCity": "Florence, Italy",
-            "museumUrl": "https://www.palazzomediciriccardi.it"
+            "museumUrl": "https://www.palazzomediciriccardi.it",
+            "titleIt": "Palazzo Medici Riccardi",
+            "titleEs": "Palacio Medici Riccardi"
           },
           {
             "id": "palazzo-dei-diamanti",
-            "title": "Palazzo dei Diamanti, Ferrara (费拉拉钻石宫)",
+            "title": "Palazzo dei Diamanti (费拉拉钻石宫)",
             "titleEn": "Palazzo dei Diamanti",
             "titleZh": "费拉拉钻石宫",
             "date": "1493",
@@ -648,11 +698,13 @@ export const artData = [
             ],
             "museum": "Gallerie d'Arte Moderna e Contemporanea (Palazzo dei Diamanti)",
             "museumCity": "Ferrara, Italy",
-            "museumUrl": "https://www.palazzodiamanti.it"
+            "museumUrl": "https://www.palazzodiamanti.it",
+            "titleIt": "Palazzo dei Diamanti",
+            "titleEs": "Palacio de los Diamantes"
           },
           {
             "id": "palazzo-farnese",
-            "title": "Palazzo Farnese, Rome (罗马法尔内塞宫)",
+            "title": "Palazzo Farnese (罗马法尔内塞宫)",
             "titleEn": "Palazzo Farnese",
             "titleZh": "罗马法尔内塞宫",
             "date": "1517 - 1589",
@@ -665,7 +717,9 @@ export const artData = [
             ],
             "museum": "Palazzo Farnese (Ambassade de France en Italie)",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://it.ambafrance.org/-Palazzo-Farnese-"
+            "museumUrl": "https://it.ambafrance.org/-Palazzo-Farnese-",
+            "titleIt": "Palazzo Farnese",
+            "titleEs": "Palacio Farnesio"
           }
         ]
       },
@@ -679,7 +733,7 @@ export const artData = [
         "artworks": [
           {
             "id": "basilica-palladiana",
-            "title": "Basilica Palladiana, Vicenza (维琴察帕拉迪奥巴西利卡)",
+            "title": "Basilica Palladiana (维琴察帕拉迪奥巴西利卡)",
             "titleEn": "Basilica Palladiana",
             "titleZh": "维琴察帕拉迪奥巴西利卡",
             "date": "1549",
@@ -692,11 +746,13 @@ export const artData = [
             ],
             "museum": "Museo Civico di Palazzo Chiericati e Basilica Palladiana",
             "museumCity": "Vicenza, Italy",
-            "museumUrl": "https://www.museicivicivicenza.it/it/mcp/basilica_palladiana.php"
+            "museumUrl": "https://www.museicivicivicenza.it/it/mcp/basilica_palladiana.php",
+            "titleIt": "Basilica Palladiana",
+            "titleEs": "Basílica Palladiana"
           },
           {
             "id": "villa-la-rotonda",
-            "title": "Villa La Rotonda / Villa Capra (圆厅别墅 / 卡普拉别墅)",
+            "title": "Villa La Rotonda (圆厅别墅 / 卡普拉别墅)",
             "titleEn": "Villa La Rotonda",
             "titleZh": "圆厅别墅 / 卡普拉别墅",
             "date": "1551 - 1567",
@@ -710,7 +766,9 @@ export const artData = [
             ],
             "museum": "Villa La Rotonda (Fondazione Aldo e Fernando Valmarana)",
             "museumCity": "Vicenza, Italy",
-            "museumUrl": "https://www.villalarotonda.it"
+            "museumUrl": "https://www.villalarotonda.it",
+            "titleIt": "Villa Almerico Capra detta la Rotonda",
+            "titleEs": "Villa Capra / La Rotonda"
           }
         ]
       }
@@ -747,7 +805,7 @@ export const artData = [
         "artworks": [
           {
             "id": "church-of-the-gesu",
-            "title": "耶稣会总会教堂 (罗马耶稣堂)",
+            "title": "Church of the Gesù (罗马耶稣堂)",
             "date": "1568 - 1584",
             "location": "罗马 (Rome)",
             "image": "/images/artworks/church-of-the-gesu.jpg",
@@ -758,15 +816,17 @@ export const artData = [
               "由维尼奥拉设计主体，德拉·波尔塔完成宏伟双层立面与大涡卷",
               "巴洛克总体艺术天顶画《耶稣圣名之胜利》（巴奇恰绘）"
             ],
-            "titleEn": "耶稣会总会教堂",
+            "titleEn": "Church of the Gesù",
             "titleZh": "罗马耶稣堂",
             "museum": "Church of the Gesù (Chiesa del Gesù)",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://www.chiesadelgesu.org/"
+            "museumUrl": "https://www.chiesadelgesu.org/",
+            "titleIt": "Chiesa del Santissimo Nome di Gesù",
+            "titleEs": "Iglesia del Gesù"
           },
           {
             "id": "villa-giulia",
-            "title": "教宗朱利叶斯三世庄园 (茱莉亚别墅)",
+            "title": "Villa Giulia (茱莉亚别墅)",
             "date": "1551 - 1553",
             "location": "罗马 (Rome)",
             "image": "/images/artworks/villa-giulia.jpg",
@@ -776,11 +836,13 @@ export const artData = [
               "半圆形多立克/爱奥尼柱廊与视轴对称设计",
               "精巧的下沉式泉水神殿与石雕水景"
             ],
-            "titleEn": "教宗朱利叶斯三世庄园",
+            "titleEn": "Villa Giulia",
             "titleZh": "茱莉亚别墅",
             "museum": "Museo Nazionale Etrusco di Villa Giulia",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://www.museoetru.it/"
+            "museumUrl": "https://www.museoetru.it/",
+            "titleIt": "Villa Giulia",
+            "titleEs": "Villa Giulia"
           }
         ],
         "displayName": "Giacomo Barozzi da Vignola (贾科莫·巴罗齐·达·维尼奥拉)"
@@ -809,7 +871,9 @@ export const artData = [
             "titleZh": "耶稣堂立面",
             "museum": "Church of the Gesù",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://www.chiesadelgesu.org/"
+            "museumUrl": "https://www.chiesadelgesu.org/",
+            "titleIt": "Facciata della Chiesa del Gesù",
+            "titleEs": "Fachada de la Iglesia del Gesù"
           }
         ],
         "displayName": "Giacomo della Porta (贾科莫·德拉·波尔塔)"
@@ -824,7 +888,7 @@ export const artData = [
         "artworks": [
           {
             "id": "san-carlo-quattro-fontane",
-            "title": "圣卡利诺 (四喷泉圣卡罗教堂)",
+            "title": "San Carlo alle Quattro Fontane (四喷泉圣卡罗教堂)",
             "date": "1638 - 1646",
             "location": "罗马 (Rome)",
             "image": "/images/artworks/san-carlo-quattro-fontane.jpg",
@@ -834,15 +898,17 @@ export const artData = [
               "几何学构图：两个等边三角形相交组成的椭圆平面",
               "利用透视递减藻井营造虚幻深邃的穹顶天光"
             ],
-            "titleEn": "圣卡利诺",
+            "titleEn": "San Carlo alle Quattro Fontane",
             "titleZh": "四喷泉圣卡罗教堂",
             "museum": "Church of San Carlo alle Quattro Fontane",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://www.sancarlino.eu/"
+            "museumUrl": "https://www.sancarlino.eu/",
+            "titleIt": "Chiesa di San Carlo alle Quattro Fontane (San Carlino)",
+            "titleEs": "San Carlo alle Quattro Fontane"
           },
           {
             "id": "sant-ivo-alla-sapienza",
-            "title": "罗马智慧大学教堂 (圣依佛堂)",
+            "title": "Sant'Ivo alla Sapienza (圣依佛堂)",
             "date": "1642 - 1660",
             "location": "罗马 (Rome)",
             "image": "/images/artworks/sant-ivo-alla-sapienza.jpg",
@@ -852,11 +918,13 @@ export const artData = [
               "独具特色的螺旋形巴洛克塔尖（Spiral Spire）",
               "象征智慧与神圣理性的几何学代表作"
             ],
-            "titleEn": "罗马智慧大学教堂",
+            "titleEn": "Sant'Ivo alla Sapienza",
             "titleZh": "圣依佛堂",
             "museum": "Church of Sant’Ivo alla Sapienza",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://www.archiviodistatoroma.beniculturali.it/"
+            "museumUrl": "https://www.archiviodistatoroma.beniculturali.it/",
+            "titleIt": "Chiesa di Sant'Ivo alla Sapienza",
+            "titleEs": "Sant'Ivo alla Sapienza"
           }
         ],
         "displayName": "Francesco Borromini (弗朗切斯科·博罗米尼)"
@@ -871,7 +939,7 @@ export const artData = [
         "artworks": [
           {
             "id": "piazza-san-pietro",
-            "title": "Piazza San Pietro (梵蒂冈圣伯多禄大广场)",
+            "title": "St. Peter's Square (梵蒂冈圣伯多禄大广场)",
             "date": "1656 - 1667",
             "location": "梵蒂冈 / 罗马 (Vatican, Rome)",
             "image": "/images/artworks/piazza-san-pietro.jpg",
@@ -882,11 +950,13 @@ export const artData = [
               "梯形广场与椭圆形广场相连构成的光学透视校正",
               "象征教会'张开双臂拥抱全世界信徒'（Maternal Arms）"
             ],
-            "titleEn": "Piazza San Pietro",
+            "titleEn": "St. Peter's Square",
             "titleZh": "梵蒂冈圣伯多禄大广场",
             "museum": "St. Peter’s Square (Vatican City)",
             "museumCity": "Vatican City / Rome",
-            "museumUrl": "https://www.vatican.va/various/basiliche/san_pietro/index_it.htm"
+            "museumUrl": "https://www.vatican.va/various/basiliche/san_pietro/index_it.htm",
+            "titleIt": "Piazza San Pietro",
+            "titleEs": "Plaza de San Pedro"
           },
           {
             "id": "sant-andrea-quirinale",
@@ -904,7 +974,9 @@ export const artData = [
             "titleZh": "奎里纳尔圣安德肋堂",
             "museum": "Church of Sant’Andrea al Quirinale",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://www.gesuiti.it/"
+            "museumUrl": "https://www.gesuiti.it/",
+            "titleIt": "Chiesa di Sant'Andrea al Quirinale",
+            "titleEs": "Sant'Andrea al Quirinale"
           },
           {
             "id": "palazzo-montecitorio",
@@ -922,7 +994,9 @@ export const artData = [
             "titleZh": "蒙特奇托里奥宫",
             "museum": "Palazzo Montecitorio (Chamber of Deputies)",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://www.camera.it/"
+            "museumUrl": "https://www.camera.it/",
+            "titleIt": "Palazzo Montecitorio",
+            "titleEs": "Palacio Montecitorio"
           },
           {
             "id": "st-peters-baldachin",
@@ -940,7 +1014,9 @@ export const artData = [
             "titleZh": "圣彼得大教堂青铜华盖",
             "museum": "St. Peter’s Basilica",
             "museumCity": "Vatican City / Rome",
-            "museumUrl": "https://www.basilicasanpietro.va/"
+            "museumUrl": "https://www.basilicasanpietro.va/",
+            "titleIt": "Baldacchino di San Pietro",
+            "titleEs": "Baldaquino de San Pedro"
           }
         ],
         "displayName": "Gian Lorenzo Bernini (吉安·洛伦佐·贝尔尼尼)"
@@ -969,11 +1045,13 @@ export const artData = [
             "titleZh": "都灵卡里尼亚诺宫",
             "museum": "Museo Nazionale del Risorgimento Italiano (Palazzo Carignano)",
             "museumCity": "Turin, Italy",
-            "museumUrl": "https://www.museorisorgimentotorino.it/"
+            "museumUrl": "https://www.museorisorgimentotorino.it/",
+            "titleIt": "Palazzo Carignano",
+            "titleEs": "Palacio Carignano"
           },
           {
             "id": "chapel-holy-shroud",
-            "title": "圣裹尸布小堂 (裹尸布礼拜堂)",
+            "title": "Chapel of the Holy Shroud (裹尸布礼拜堂)",
             "date": "1668 - 1694",
             "location": "都灵主教座堂 (Turin Cathedral)",
             "image": "/images/artworks/chapel-holy-shroud.jpg",
@@ -983,11 +1061,13 @@ export const artData = [
               "黑色大理石与上方白光倾泻构成的耶稣受难与复活神学隐喻",
               "巴洛克结构工程学与高等数学几何结合的最高成就"
             ],
-            "titleEn": "圣裹尸布小堂",
+            "titleEn": "Chapel of the Holy Shroud",
             "titleZh": "裹尸布礼拜堂",
             "museum": "Turin Royal Museums (Musei Reali Torino)",
             "museumCity": "Turin, Italy",
-            "museumUrl": "https://museireali.beniculturali.it/cappella-della-sindone/"
+            "museumUrl": "https://museireali.beniculturali.it/cappella-della-sindone/",
+            "titleIt": "Cappella della Sacra Sindone",
+            "titleEs": "Capilla de la Sábana Santa"
           }
         ],
         "displayName": "Guarino Guarini (瓜里诺·瓜里尼)"
@@ -1040,7 +1120,9 @@ export const artData = [
             "titleZh": "苏佩尔加大教堂",
             "museum": "Basilica di Superga",
             "museumCity": "Turin, Italy",
-            "museumUrl": "https://www.basilicadisuperga.com/"
+            "museumUrl": "https://www.basilicadisuperga.com/",
+            "titleIt": "Basilica di Superga",
+            "titleEs": "Basílica de Superga"
           }
         ],
         "displayName": "Filippo Juvarra (菲利波·尤瓦拉)"
@@ -1069,7 +1151,9 @@ export const artData = [
             "titleZh": "卡塞塔王宫",
             "museum": "Reggia di Caserta (UNESCO World Heritage)",
             "museumCity": "Caserta, Italy",
-            "museumUrl": "https://reggiadicaserta.cultura.gov.it/"
+            "museumUrl": "https://reggiadicaserta.cultura.gov.it/",
+            "titleIt": "Reggia di Caserta",
+            "titleEs": "Palacio Real de Caserta"
           },
           {
             "id": "palace-of-naples",
@@ -1086,7 +1170,9 @@ export const artData = [
             "titleZh": "那不勒斯王宫",
             "museum": "Palazzo Reale di Napoli",
             "museumCity": "Naples, Italy",
-            "museumUrl": "https://palazzorealedinapoli.org/"
+            "museumUrl": "https://palazzorealedinapoli.org/",
+            "titleIt": "Palazzo Reale di Napoli",
+            "titleEs": "Palacio Real de Nápoles"
           }
         ],
         "displayName": "Luigi Vanvitelli (路易吉·万维泰利)"
@@ -1115,11 +1201,13 @@ export const artData = [
             "titleZh": "米兰斯卡拉大剧院",
             "museum": "Teatro alla Scala & Museo Teatrale",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://www.teatroallascala.org/"
+            "museumUrl": "https://www.teatroallascala.org/",
+            "titleIt": "Teatro alla Scala",
+            "titleEs": "Teatro alla Scala"
           },
           {
             "id": "royal-palace-milan",
-            "title": "Palazzo Reale (米兰王宫)",
+            "title": "Royal Palace of Milan (米兰王宫)",
             "date": "1773 - 1778",
             "location": "米兰大教堂广场旁 (Piazza del Duomo, Milan)",
             "image": "/images/artworks/royal-palace-milan.jpg",
@@ -1128,11 +1216,13 @@ export const artData = [
               "U型向大教堂开敞的古典荣誉庭院（Cour d'Honneur）",
               "严整的爱奥尼/科林斯壁柱节奏与平屋顶檐口"
             ],
-            "titleEn": "Palazzo Reale",
+            "titleEn": "Royal Palace of Milan",
             "titleZh": "米兰王宫",
             "museum": "Palazzo Reale di Milano",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://www.palazzorealemilano.it/"
+            "museumUrl": "https://www.palazzorealemilano.it/",
+            "titleIt": "Palazzo Reale di Milano",
+            "titleEs": "Palacio Real de Milán"
           }
         ],
         "displayName": "Giuseppe Piermarini (朱塞佩·皮尔马里尼)"
@@ -1161,7 +1251,9 @@ export const artData = [
             "titleZh": "巴黎拉维莱特圆亭",
             "museum": "La Rotonde Stalingrad (Claude-Nicolas Ledoux)",
             "museumCity": "Paris, France",
-            "museumUrl": "https://www.paris.fr/"
+            "museumUrl": "https://www.paris.fr/",
+            "titleIt": "Rotonda della Villette",
+            "titleEs": "La Rotonde de la Villette"
           }
         ],
         "displayName": "Claude Nicolas Ledoux (克洛德·尼古拉·勒杜)"
@@ -1190,11 +1282,13 @@ export const artData = [
             "titleZh": "巴黎雄狮凯旋门",
             "museum": "Centre des Monuments Nationaux (Arc de Triomphe)",
             "museumCity": "Paris, France",
-            "museumUrl": "https://www.paris-arc-de-triomphe.fr/"
+            "museumUrl": "https://www.paris-arc-de-triomphe.fr/",
+            "titleIt": "Arco di Trionfo di Parigi",
+            "titleEs": "Arco de Triunfo de París"
           },
           {
             "id": "simplon-gate",
-            "title": "辛普朗门 (米兰和平门)",
+            "title": "Arch of Peace (Arco della Pace) (米兰和平门)",
             "date": "1807 - 1838",
             "location": "米兰森皮奥内公园 (Parco Sempione, Milan)",
             "image": "/images/artworks/simplon-gate.jpg",
@@ -1204,11 +1298,13 @@ export const artData = [
               "顶立青铜和平女神与六马战车（Sestiga della Pace）",
               "米兰拿破仑城市轴线'森皮奥内大道'的标志性门楼"
             ],
-            "titleEn": "辛普朗门",
+            "titleEn": "Arch of Peace (Arco della Pace)",
             "titleZh": "米兰和平门",
             "museum": "Arco della Pace (Parco Sempione)",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://www.turismo.milano.it/"
+            "museumUrl": "https://www.turismo.milano.it/",
+            "titleIt": "Arco della Pace (Porta Sempione)",
+            "titleEs": "Arco de la Paz (Milán)"
           },
           {
             "id": "uva-rotunda",
@@ -1226,7 +1322,9 @@ export const artData = [
             "titleZh": "弗吉尼亚大学圆厅",
             "museum": "University of Virginia (UNESCO World Heritage)",
             "museumCity": "Charlottesville, USA",
-            "museumUrl": "https://rotunda.virginia.edu/"
+            "museumUrl": "https://rotunda.virginia.edu/",
+            "titleIt": "Rotonda dell'Università della Virginia",
+            "titleEs": "Rotonda de la Universidad de Virginia"
           },
           {
             "id": "white-house",
@@ -1244,11 +1342,13 @@ export const artData = [
             "titleZh": "美国白宫",
             "museum": "The White House Historical Association",
             "museumCity": "Washington, D.C., USA",
-            "museumUrl": "https://www.whitehousehistory.org/"
+            "museumUrl": "https://www.whitehousehistory.org/",
+            "titleIt": "Casa Bianca",
+            "titleEs": "La Casa Blanca"
           },
           {
             "id": "propylaea-munich",
-            "title": "Propylaea (慕尼黑国王广场山门)",
+            "title": "Propylaea of Munich (慕尼黑国王广场山门)",
             "date": "1854 - 1862",
             "location": "慕尼黑国王广场 (Königsplatz, Munich, Germany)",
             "image": "/images/artworks/propylaea-munich.jpg",
@@ -1258,11 +1358,13 @@ export const artData = [
               "古希腊多立克神庙门廊结合双侧厚重塔楼",
               "为纪念巴伐利亚与希腊独立建交而立的城门纪念碑"
             ],
-            "titleEn": "Propylaea",
+            "titleEn": "Propylaea of Munich",
             "titleZh": "慕尼黑国王广场山门",
             "museum": "Königsplatz & State Antiquities Collections",
             "museumCity": "Munich, Germany",
-            "museumUrl": "https://www.antike-am-koenigsplatz.mwn.de/"
+            "museumUrl": "https://www.antike-am-koenigsplatz.mwn.de/",
+            "titleIt": "Propilei di Monaco",
+            "titleEs": "Propileos de Múnich"
           }
         ],
         "displayName": "Neoclassical Monuments Masters (欧美新古典主义纪念碑群)"
@@ -1314,7 +1416,9 @@ export const artData = [
             "titleZh": "伦敦水晶宫",
             "museum": "The Crystal Palace Foundation Archives",
             "museumCity": "London, UK",
-            "museumUrl": "http://www.crystalpalacefoundation.org.uk/"
+            "museumUrl": "http://www.crystalpalacefoundation.org.uk/",
+            "titleIt": "Palazzo di Cristallo",
+            "titleEs": "Palacio de Cristal"
           }
         ],
         "displayName": "Joseph Paxton (约瑟夫·帕克斯顿)"
@@ -1343,7 +1447,9 @@ export const artData = [
             "titleZh": "埃菲尔铁塔",
             "museum": "La Tour Eiffel (Société d’Exploitation)",
             "museumCity": "Paris, France",
-            "museumUrl": "https://www.toureiffel.paris/"
+            "museumUrl": "https://www.toureiffel.paris/",
+            "titleIt": "Torre Eiffel",
+            "titleEs": "Torre Eiffel"
           }
         ],
         "displayName": "Gustave Eiffel (居斯塔夫·埃菲尔)"
@@ -1381,7 +1487,7 @@ export const artData = [
         "artworks": [
           {
             "id": "einstein-tower",
-            "title": "Einstein Tower (Einsteinturm) (爱因斯坦天文台)",
+            "title": "Einstein Tower (爱因斯坦天文台)",
             "date": "1920 - 1921",
             "location": "德国波茨坦 (Potsdam, Germany)",
             "image": "/images/artworks/einstein-tower.jpg",
@@ -1391,11 +1497,13 @@ export const artData = [
               "原设计为整体浇筑混凝土，实际由砖混抹灰精心塑形完成",
               "内部包含高精度的太阳望远镜与地下光学物理实验室"
             ],
-            "titleEn": "Einstein Tower (Einsteinturm)",
+            "titleEn": "Einstein Tower",
             "titleZh": "爱因斯坦天文台",
             "museum": "Leibniz Institute for Astrophysics Potsdam (AIP)",
             "museumCity": "Potsdam, Germany",
-            "museumUrl": "https://www.aip.de/en/institute/einsteinturm/"
+            "museumUrl": "https://www.aip.de/en/institute/einsteinturm/",
+            "titleIt": "Torre Einstein (Einsteinturm)",
+            "titleEs": "Torre Einstein"
           }
         ],
         "displayName": "Erich Mendelsohn (埃里希·门德尔松)"
@@ -1410,7 +1518,7 @@ export const artData = [
         "artworks": [
           {
             "id": "glass-pavilion",
-            "title": "Glass Pavilion (Glashaus) (科隆玻璃展馆)",
+            "title": "Glass Pavilion (科隆玻璃展馆)",
             "date": "1914",
             "location": "德国科隆德意志制造联盟展 (Cologne, Germany)",
             "image": "/images/artworks/glass-pavilion.jpg",
@@ -1420,11 +1528,13 @@ export const artData = [
               "双层多面体彩色玻璃菱形网格圆顶（Prismatic Glass Dome）",
               "万花筒般的内部彩色光影阶梯与机械水幕"
             ],
-            "titleEn": "Glass Pavilion (Glashaus)",
+            "titleEn": "Glass Pavilion",
             "titleZh": "科隆玻璃展馆",
             "museum": "Werkbundarchiv – Museum der Dinge",
             "museumCity": "Berlin / Cologne, Germany",
-            "museumUrl": "https://www.museumderdinge.de/"
+            "museumUrl": "https://www.museumderdinge.de/",
+            "titleIt": "Padiglione di Vetro (Glashaus)",
+            "titleEs": "Pabellón de Cristal"
           }
         ],
         "displayName": "Bruno Taut (布鲁诺·陶特)"
@@ -1439,7 +1549,7 @@ export const artData = [
         "artworks": [
           {
             "id": "sagrada-familia",
-            "title": "圣家堂 (圣家族大教堂)",
+            "title": "Sagrada Família (圣家族大教堂)",
             "date": "1882 - 至今在建",
             "location": "西班牙巴塞罗那 (Barcelona, Spain)",
             "image": "/images/artworks/sagrada-familia.jpg",
@@ -1450,15 +1560,17 @@ export const artData = [
               "森林状分叉立柱（树状柱）与悬链线双曲抛物面结构",
               "高迪遗体安葬于圣家堂地下圣堂（Crypt）"
             ],
-            "titleEn": "圣家堂",
+            "titleEn": "Sagrada Família",
             "titleZh": "圣家族大教堂",
             "museum": "Basílica de la Sagrada Família (UNESCO World Heritage)",
             "museumCity": "Barcelona, Spain",
-            "museumUrl": "https://sagradafamilia.org/en/"
+            "museumUrl": "https://sagradafamilia.org/en/",
+            "titleIt": "Tempio Espiatorio della Sacra Famiglia (Sagrada Família)",
+            "titleEs": "Templo Expiatorio de la Sagrada Familia"
           },
           {
             "id": "casa-mila",
-            "title": "采石场 (米拉之家)",
+            "title": "Casa Milà (La Pedrera) (米拉之家)",
             "date": "1906 - 1912",
             "location": "西班牙巴塞罗那格拉西亚大道 (Passeig de Gràcia, Barcelona)",
             "image": "/images/artworks/casa-mila.jpg",
@@ -1468,15 +1580,17 @@ export const artData = [
               "波浪形起伏石材外立面与废铁扭曲锻造阳台栏杆",
               "魔幻屋顶露台：由武士头盔造型烟囱与排气道构成的雕塑花园"
             ],
-            "titleEn": "采石场",
+            "titleEn": "Casa Milà (La Pedrera)",
             "titleZh": "米拉之家",
             "museum": "Fundació Catalunya La Pedrera (Casa Milà)",
             "museumCity": "Barcelona, Spain",
-            "museumUrl": "https://www.lapedrera.com/en"
+            "museumUrl": "https://www.lapedrera.com/en",
+            "titleIt": "Casa Milà (La Pedrera)",
+            "titleEs": "Casa Milà (La Pedrera)"
           },
           {
             "id": "casa-batllo",
-            "title": "Casa Batlló (巴特罗之家 (骨之屋)",
+            "title": "Casa Batlló (巴特罗之家（骨之屋）)",
             "date": "1904 - 1906",
             "location": "西班牙巴塞罗那格拉西亚大道 (Passeig de Gràcia, Barcelona)",
             "image": "/images/artworks/casa-batllo.jpg",
@@ -1487,10 +1601,12 @@ export const artData = [
               "骨骼形态支撑柱与波浪曲面玻璃大窗，无一处生硬直角"
             ],
             "titleEn": "Casa Batlló",
-            "titleZh": "巴特罗之家 (骨之屋",
+            "titleZh": "巴特罗之家（骨之屋）",
             "museum": "Casa Batlló (Antoni Gaudí / UNESCO World Heritage)",
             "museumCity": "Barcelona, Spain",
-            "museumUrl": "https://www.casabatllo.es/en/"
+            "museumUrl": "https://www.casabatllo.es/en/",
+            "titleIt": "Casa Batlló",
+            "titleEs": "Casa Batlló"
           }
         ],
         "displayName": "Antoni Gaudí (安东尼·高迪)"
@@ -1542,7 +1658,9 @@ export const artData = [
             "titleZh": "塔塞尔公馆",
             "museum": "Hôtel Tassel (Victor Horta / UNESCO World Heritage)",
             "museumCity": "Brussels, Belgium",
-            "museumUrl": "https://whc.unesco.org/en/list/1005/"
+            "museumUrl": "https://whc.unesco.org/en/list/1005/",
+            "titleIt": "Hôtel Tassel",
+            "titleEs": "Casa Tassel"
           }
         ],
         "displayName": "Victor Horta (维克多·奥塔)"
@@ -1571,7 +1689,9 @@ export const artData = [
             "titleZh": "维也纳分离派展览馆",
             "museum": "Secession Building (Association of Visual Artists)",
             "museumCity": "Vienna, Austria",
-            "museumUrl": "https://secession.at/en/"
+            "museumUrl": "https://secession.at/en/",
+            "titleIt": "Palazzo della Secessione",
+            "titleEs": "Pabellón de la Secesión"
           }
         ],
         "displayName": "Joseph Maria Olbrich (约瑟夫·玛丽亚·奥尔布里希)"
@@ -1586,7 +1706,7 @@ export const artData = [
         "artworks": [
           {
             "id": "paris-metro-entrances",
-            "title": "Stazione metropolitana (巴黎地铁站出入口)",
+            "title": "Paris Métro Entrances (巴黎地铁站出入口)",
             "date": "1899 - 1904",
             "location": "巴黎各主要地铁站 (Paris, France)",
             "image": "/images/artworks/paris-metro-entrances.jpg",
@@ -1596,11 +1716,13 @@ export const artData = [
               "由模数化铸铁构件工业批量浇铸而成的植物形态（Edicules & Portiques）",
               "著名的独创'新艺术地铁字体'（Metropolitain Lettering）"
             ],
-            "titleEn": "Stazione metropolitana",
+            "titleEn": "Paris Métro Entrances",
             "titleZh": "巴黎地铁站出入口",
             "museum": "RATP Heritage & Musée d’Orsay",
             "museumCity": "Paris, France",
-            "museumUrl": "https://www.ratp.fr/"
+            "museumUrl": "https://www.ratp.fr/",
+            "titleIt": "Ingressi della Metropolitana di Parigi",
+            "titleEs": "Entradas del Metro de París"
           }
         ],
         "displayName": "Hector Guimard (埃克托尔·吉马尔)"
@@ -1653,7 +1775,9 @@ export const artData = [
             ],
             "museum": "Chicago Architecture Center (CAC)",
             "museumCity": "Chicago, USA",
-            "museumUrl": "https://www.architecture.org"
+            "museumUrl": "https://www.architecture.org",
+            "titleIt": "Scuola di Chicago (Grattacieli)",
+            "titleEs": "Escuela de Chicago (Rascacielos)"
           }
         ]
       },
@@ -1682,7 +1806,9 @@ export const artData = [
             ],
             "museum": "Bauhaus Dessau Foundation",
             "museumCity": "Dessau, Germany",
-            "museumUrl": "https://www.bauhaus-dessau.de/en/"
+            "museumUrl": "https://www.bauhaus-dessau.de/en/",
+            "titleIt": "Sede del Bauhaus a Dessau",
+            "titleEs": "Edificio de la Bauhaus en Dessau"
           }
         ]
       },
@@ -1709,7 +1835,9 @@ export const artData = [
             ],
             "museum": "Museum of Modern Art (MoMA Architecture Collection)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/81335"
+            "museumUrl": "https://www.moma.org/collection/works/81335",
+            "titleIt": "Progetto di Casa di Campagna in Mattoni",
+            "titleEs": "Proyecto de Casa de Campo de Ladrillo"
           },
           {
             "id": "barcelona-pavilion",
@@ -1727,7 +1855,9 @@ export const artData = [
             ],
             "museum": "Fundació Mies van der Rohe (Pavelló Mies van der Rohe)",
             "museumCity": "Barcelona, Spain",
-            "museumUrl": "https://miesbcn.com"
+            "museumUrl": "https://miesbcn.com",
+            "titleIt": "Padiglione di Barcellona",
+            "titleEs": "Pabellón de Alemania en Barcelona"
           },
           {
             "id": "farnsworth-house",
@@ -1744,7 +1874,9 @@ export const artData = [
             ],
             "museum": "Edith Farnsworth House (National Trust for Historic Preservation)",
             "museumCity": "Plano, Illinois, USA",
-            "museumUrl": "https://edithfarnsworthhouse.org"
+            "museumUrl": "https://edithfarnsworthhouse.org",
+            "titleIt": "Casa Farnsworth",
+            "titleEs": "Casa Farnsworth"
           },
           {
             "id": "seagram-building",
@@ -1762,7 +1894,9 @@ export const artData = [
             ],
             "museum": "Seagram Building (375 Park Avenue)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.nycgo.com/attractions/seagram-building/"
+            "museumUrl": "https://www.nycgo.com/attractions/seagram-building/",
+            "titleIt": "Seagram Building",
+            "titleEs": "Edificio Seagram"
           },
           {
             "id": "neue-nationalgalerie",
@@ -1780,7 +1914,9 @@ export const artData = [
             ],
             "museum": "Neue Nationalgalerie (Staatliche Museen zu Berlin)",
             "museumCity": "Berlin, Germany",
-            "museumUrl": "https://www.smb.museum/en/museums-institutions/neue-nationalgalerie/home/"
+            "museumUrl": "https://www.smb.museum/en/museums-institutions/neue-nationalgalerie/home/",
+            "titleIt": "Neue Nationalgalerie",
+            "titleEs": "Neue Nationalgalerie"
           }
         ]
       },
@@ -1808,7 +1944,9 @@ export const artData = [
             ],
             "museum": "Frederick C. Robie House (Frank Lloyd Wright Trust)",
             "museumCity": "Chicago, Illinois, USA",
-            "museumUrl": "https://flwright.org/researchexplore/robiehouse"
+            "museumUrl": "https://flwright.org/researchexplore/robiehouse",
+            "titleIt": "Casa Robie",
+            "titleEs": "Casa Robie"
           },
           {
             "id": "fallingwater",
@@ -1827,12 +1965,14 @@ export const artData = [
             ],
             "museum": "Fallingwater (Western Pennsylvania Conservancy)",
             "museumCity": "Mill Run, Pennsylvania, USA",
-            "museumUrl": "https://fallingwater.org"
+            "museumUrl": "https://fallingwater.org",
+            "titleIt": "Casa sulla cascata (Fallingwater)",
+            "titleEs": "Casa de la Cascada"
           },
           {
             "id": "guggenheim-museum-ny",
-            "title": "The Solomon R. Guggenheim Museum (纽约古根海姆博物馆)",
-            "titleEn": "The Solomon R. Guggenheim Museum",
+            "title": "Solomon R. Guggenheim Museum (纽约古根海姆博物馆)",
+            "titleEn": "Solomon R. Guggenheim Museum",
             "titleZh": "纽约古根海姆博物馆",
             "date": "1937 / 1959",
             "location": "纽约曼哈顿第五大道 (New York, USA)",
@@ -1845,7 +1985,9 @@ export const artData = [
             ],
             "museum": "Solomon R. Guggenheim Museum",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.guggenheim.org"
+            "museumUrl": "https://www.guggenheim.org",
+            "titleIt": "Museo Solomon R. Guggenheim di New York",
+            "titleEs": "Museo Solomon R. Guggenheim"
           }
         ]
       },
@@ -1873,7 +2015,9 @@ export const artData = [
             ],
             "museum": "Villa Savoye (Centre des monuments nationaux)",
             "museumCity": "Poissy, France",
-            "museumUrl": "https://www.villa-savoye.fr"
+            "museumUrl": "https://www.villa-savoye.fr",
+            "titleIt": "Villa Savoye",
+            "titleEs": "Villa Savoye"
           },
           {
             "id": "unite-dhabitation",
@@ -1892,11 +2036,13 @@ export const artData = [
             ],
             "museum": "Cité Radieuse (Unité d'Habitation de Marseille)",
             "museumCity": "Marseille, France",
-            "museumUrl": "https://www.marseille-tourisme.com"
+            "museumUrl": "https://www.marseille-tourisme.com",
+            "titleIt": "Unità d'abitazione di Marsiglia",
+            "titleEs": "Unidad de Habitación de Marsella"
           },
           {
             "id": "notre-dame-du-haut",
-            "title": "Chapelle Notre-Dame du Haut, Ronchamp (朗香教堂 / 穹顶圣母圣殿)",
+            "title": "Notre-Dame du Haut, Ronchamp (朗香教堂 / 穹顶圣母圣殿)",
             "titleEn": "Notre-Dame du Haut, Ronchamp",
             "titleZh": "朗香教堂 / 穹顶圣母圣殿",
             "date": "1955",
@@ -1911,7 +2057,9 @@ export const artData = [
             ],
             "museum": "Colline Notre-Dame du Haut (Association des Amis de Sainte-Barbe)",
             "museumCity": "Ronchamp, France",
-            "museumUrl": "https://www.collinenotredameduhaut.com"
+            "museumUrl": "https://www.collinenotredameduhaut.com",
+            "titleIt": "Cappella di Notre-Dame du Haut a Ronchamp",
+            "titleEs": "Capilla de Notre-Dame du Haut"
           }
         ]
       },
@@ -1938,11 +2086,13 @@ export const artData = [
             ],
             "museum": "Rufer House (Schlickgasse / Adolf Loos Archive)",
             "museumCity": "Vienna, Austria",
-            "museumUrl": "https://www.wien.info/en"
+            "museumUrl": "https://www.wien.info/en",
+            "titleIt": "Casa Rufer",
+            "titleEs": "Casa Rufer"
           },
           {
             "id": "villa-muller",
-            "title": "Villa Müller, Prague (米勒别墅)",
+            "title": "Villa Müller (米勒别墅)",
             "titleEn": "Villa Müller",
             "titleZh": "米勒别墅",
             "date": "1930",
@@ -1955,7 +2105,9 @@ export const artData = [
             ],
             "museum": "City of Prague Museum (Villa Müller)",
             "museumCity": "Prague, Czech Republic",
-            "museumUrl": "https://www.muzeumprahy.cz/en/villa-muller"
+            "museumUrl": "https://www.muzeumprahy.cz/en/villa-muller",
+            "titleIt": "Villa Müller",
+            "titleEs": "Villa Müller"
           }
         ]
       }
@@ -2004,7 +2156,9 @@ export const artData = [
             "titleZh": "崛起中的城市",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/79865"
+            "museumUrl": "https://www.moma.org/collection/works/79865",
+            "titleIt": "La città che sale",
+            "titleEs": "La ciudad se levanta"
           },
           {
             "id": "riot-gallery",
@@ -2021,7 +2175,9 @@ export const artData = [
             "titleZh": "长廊骚乱",
             "museum": "Pinacoteca di Brera",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://pinacotecabrera.org/en/collezione-online/opere/rissa-in-galleria/"
+            "museumUrl": "https://pinacotecabrera.org/en/collezione-online/opere/rissa-in-galleria/",
+            "titleIt": "Rissa in galleria",
+            "titleEs": "Riña en la galería"
           },
           {
             "id": "simultaneous-visions",
@@ -2038,7 +2194,9 @@ export const artData = [
             "titleZh": "同时发生的景象",
             "museum": "Von der Heydt-Museum",
             "museumCity": "Wuppertal, Germany",
-            "museumUrl": "https://von-der-heydt-museum.de/"
+            "museumUrl": "https://von-der-heydt-museum.de/",
+            "titleIt": "Visioni simultanee",
+            "titleEs": "Visiones simultáneas"
           },
           {
             "id": "dynamism-cyclist",
@@ -2055,7 +2213,9 @@ export const artData = [
             "titleZh": "自行车手的动力",
             "museum": "Peggy Guggenheim Collection",
             "museumCity": "Venice, Italy",
-            "museumUrl": "https://www.guggenheim-venice.it/en/art/works/dynamism-of-a-cyclist/"
+            "museumUrl": "https://www.guggenheim-venice.it/en/art/works/dynamism-of-a-cyclist/",
+            "titleIt": "Dinamismo di un ciclista",
+            "titleEs": "Dinamismo de un ciclista"
           },
           {
             "id": "unique-forms",
@@ -2073,7 +2233,9 @@ export const artData = [
             "titleZh": "空间中连续性的独特形式",
             "museum": "Museo del Novecento / MoMA",
             "museumCity": "Milan / New York",
-            "museumUrl": "https://www.moma.org/collection/works/81179"
+            "museumUrl": "https://www.moma.org/collection/works/81179",
+            "titleIt": "Forme uniche della continuità nello spazio",
+            "titleEs": "Formas únicas de continuidad en el espacio"
           },
           {
             "id": "development-bottle",
@@ -2090,7 +2252,9 @@ export const artData = [
             "titleZh": "瓶子在空间中的展开",
             "museum": "Metropolitan Museum of Art",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.metmuseum.org/art/collection/search/488583"
+            "museumUrl": "https://www.metmuseum.org/art/collection/search/488583",
+            "titleIt": "Sviluppo di una bottiglia nello spazio",
+            "titleEs": "Desarrollo de una botella en el espacio"
           }
         ],
         "displayName": "Umberto Boccioni (翁贝托·波丘尼)"
@@ -2105,7 +2269,7 @@ export const artData = [
         "artworks": [
           {
             "id": "piazza-duomo",
-            "title": "Piazza del Duomo a Milano (米兰大教堂广场)",
+            "title": "Piazza del Duomo, Milan (米兰大教堂广场)",
             "date": "1909",
             "location": "私人收藏",
             "image": "/images/artworks/piazza-duomo.jpg",
@@ -2114,15 +2278,17 @@ export const artData = [
               "展现未来主义对都市现代化交通的崇拜",
               "后印象派色彩点彩与速度感线的结合"
             ],
-            "titleEn": "Piazza del Duomo a Milano",
+            "titleEn": "Piazza del Duomo, Milan",
             "titleZh": "米兰大教堂广场",
             "museum": "Pinacoteca di Brera",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://pinacotecabrera.org/"
+            "museumUrl": "https://pinacotecabrera.org/",
+            "titleIt": "Piazza del Duomo a Milano",
+            "titleEs": "Piazza del Duomo de Milán"
           },
           {
             "id": "theater-exit",
-            "title": "Theater Exit (剧院出口)",
+            "title": "Leaving the Theater (剧院出口)",
             "date": "1910",
             "location": "伦敦埃斯托里克意大利现代艺术收藏馆",
             "image": "/images/artworks/theater-exit.jpg",
@@ -2130,11 +2296,13 @@ export const artData = [
             "knowledgePoints": [
               "色彩分割与光感气氛的探索"
             ],
-            "titleEn": "Theater Exit",
+            "titleEn": "Leaving the Theater",
             "titleZh": "剧院出口",
             "museum": "Pinacoteca di Brera (Mattioli Collection)",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://pinacotecabrera.org/"
+            "museumUrl": "https://pinacotecabrera.org/",
+            "titleIt": "L'uscita dal teatro",
+            "titleEs": "Saliendo del teatro"
           },
           {
             "id": "funeral-galli",
@@ -2151,7 +2319,9 @@ export const artData = [
             "titleZh": "无政府主义者加里之葬",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/78694"
+            "museumUrl": "https://www.moma.org/collection/works/78694",
+            "titleIt": "I funerali dell'anarchico Galli",
+            "titleEs": "Los funerales del anarquista Galli"
           },
           {
             "id": "interventionist-demo",
@@ -2168,11 +2338,13 @@ export const artData = [
             "titleZh": "主张参战的示威",
             "museum": "Peggy Guggenheim Collection",
             "museumCity": "Venice, Italy",
-            "museumUrl": "https://www.guggenheim-venice.it/en/art/works/manifestazione-interventista/"
+            "museumUrl": "https://www.guggenheim-venice.it/en/art/works/manifestazione-interventista/",
+            "titleIt": "Manifestazione interventista",
+            "titleEs": "Manifestación intervencionista"
           },
           {
             "id": "knight-western-spirit",
-            "title": "Il cavaliere dello spirito occidentale (西方精神骑士)",
+            "title": "The Knight of the Western Spirit (西方精神骑士)",
             "date": "1917",
             "location": "私人收藏",
             "image": "/images/artworks/knight-western-spirit.jpg",
@@ -2181,11 +2353,13 @@ export const artData = [
               "未来主义向形而上主义转变的关键过渡画作",
               "几何人偶与立体构图的引入"
             ],
-            "titleEn": "Il cavaliere dello spirito occidentale",
+            "titleEn": "The Knight of the Western Spirit",
             "titleZh": "西方精神骑士",
             "museum": "Private Collection",
             "museumCity": "Turin, Italy",
-            "museumUrl": "https://en.wikipedia.org/wiki/Carlo_Carr%C3%A0"
+            "museumUrl": "https://en.wikipedia.org/wiki/Carlo_Carr%C3%A0",
+            "titleIt": "Il cavaliere dello spirito occidentale",
+            "titleEs": "El caballero del espíritu occidental"
           },
           {
             "id": "metaphysical-muse",
@@ -2202,7 +2376,9 @@ export const artData = [
             "titleZh": "形而上缪斯",
             "museum": "Pinacoteca di Brera (Mattioli Collection)",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://pinacotecabrera.org/"
+            "museumUrl": "https://pinacotecabrera.org/",
+            "titleIt": "La musa metafisica",
+            "titleEs": "La musa metafísica"
           }
         ],
         "displayName": "Carlo Carrà (卡洛·卡拉)"
@@ -2252,11 +2428,13 @@ export const artData = [
             "titleZh": "无限的乡愁",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/80407"
+            "museumUrl": "https://www.moma.org/collection/works/80407",
+            "titleIt": "La nostalgia dell'infinito",
+            "titleEs": "La nostalgia del infinito"
           },
           {
             "id": "piazza-d-italia",
-            "title": "Piazza of Italy (意大利广场)",
+            "title": "Piazza d'Italia (意大利广场)",
             "date": "1913",
             "location": "安大略美术馆",
             "image": "/images/artworks/piazza-d-italia.jpg",
@@ -2265,11 +2443,13 @@ export const artData = [
               "基里科最具标志性的'意大利广场'题材",
               "古典建筑与现代蒸汽火车的时空错位叠加"
             ],
-            "titleEn": "Piazza of Italy",
+            "titleEn": "Piazza d'Italia",
             "titleZh": "意大利广场",
             "museum": "Art Gallery of Ontario (AGO)",
             "museumCity": "Toronto, Canada",
-            "museumUrl": "https://ago.ca/"
+            "museumUrl": "https://ago.ca/",
+            "titleIt": "Piazza d'Italia",
+            "titleEs": "Piazza d'Italia"
           },
           {
             "id": "mystery-melancholy-street",
@@ -2286,7 +2466,9 @@ export const artData = [
             "titleZh": "一条街的神秘与忧郁",
             "museum": "Private Collection",
             "museumCity": "Rome / Geneva",
-            "museumUrl": "https://en.wikipedia.org/wiki/Mystery_and_Melancholy_of_a_Street"
+            "museumUrl": "https://en.wikipedia.org/wiki/Mystery_and_Melancholy_of_a_Street",
+            "titleIt": "Mistero e malinconia di una strada",
+            "titleEs": "Misterio y melancolía de una calle"
           },
           {
             "id": "disquieting-muses",
@@ -2303,7 +2485,9 @@ export const artData = [
             "titleZh": "令人不安的缪斯",
             "museum": "Pinacoteca di Brera (Mattioli Collection)",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://pinacotecabrera.org/"
+            "museumUrl": "https://pinacotecabrera.org/",
+            "titleIt": "Le muse inquietanti",
+            "titleEs": "Las musas inquietantes"
           },
           {
             "id": "hector-and-andromache",
@@ -2320,7 +2504,9 @@ export const artData = [
             "titleZh": "赫克托尔与安德洛玛刻",
             "museum": "Galleria Nazionale d’Arte Moderna",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://lagallerianazionale.com/"
+            "museumUrl": "https://lagallerianazionale.com/",
+            "titleIt": "Ettore e Andromaca",
+            "titleEs": "Héctor y Andrómaca"
           },
           {
             "id": "song-of-love",
@@ -2337,7 +2523,9 @@ export const artData = [
             "titleZh": "爱之歌",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/80419"
+            "museumUrl": "https://www.moma.org/collection/works/80419",
+            "titleIt": "Canto d'amore",
+            "titleEs": "Canto de amor"
           }
         ],
         "displayName": "Giorgio de Chirico (乔治·德·基里科)"
@@ -2374,7 +2562,7 @@ export const artData = [
         "artworks": [
           {
             "id": "counter-composition-xiii",
-            "title": "Counter Composition XIII (反向构图第13号)",
+            "title": "Counter-Composition XIII (反向构图第13号)",
             "date": "1929",
             "location": "荷兰阿姆斯特丹市立博物馆",
             "image": "/images/artworks/counter-composition-xiii.jpg",
@@ -2383,15 +2571,17 @@ export const artData = [
               "要素主义（Elementarism）代表作",
               "打破纯粹垂直水平线的倾斜动态探索"
             ],
-            "titleEn": "Counter Composition XIII",
+            "titleEn": "Counter-Composition XIII",
             "titleZh": "反向构图第13号",
             "museum": "Stedelijk Museum Amsterdam",
             "museumCity": "Amsterdam, Netherlands",
-            "museumUrl": "https://www.stedelijk.nl/en"
+            "museumUrl": "https://www.stedelijk.nl/en",
+            "titleIt": "Contro-composizione XIII",
+            "titleEs": "Contracomposición XIII"
           },
           {
             "id": "composition-decentralisee",
-            "title": "Composition decentralizzata (分散构图)",
+            "title": "Decentralized Composition (分散构图)",
             "date": "1924",
             "location": "私人收藏",
             "image": "/images/artworks/composition-decentralisee.jpg",
@@ -2399,11 +2589,13 @@ export const artData = [
             "knowledgePoints": [
               "去中心化构图与平面非对称平衡"
             ],
-            "titleEn": "Composition decentralizzata",
+            "titleEn": "Decentralized Composition",
             "titleZh": "分散构图",
             "museum": "Private Collection",
             "museumCity": "The Hague, Netherlands",
-            "museumUrl": "https://en.wikipedia.org/wiki/Theo_van_Doesburg"
+            "museumUrl": "https://en.wikipedia.org/wiki/Theo_van_Doesburg",
+            "titleIt": "Composizione decentralizzata",
+            "titleEs": "Composición descentralizada"
           }
         ],
         "displayName": "Theo van Doesburg (特奥·范·杜斯堡)"
@@ -2418,7 +2610,7 @@ export const artData = [
         "artworks": [
           {
             "id": "gray-tree",
-            "title": "Albero grigio (灰树)",
+            "title": "The Gray Tree (灰树)",
             "date": "1911",
             "location": "荷兰海牙市立博物馆",
             "image": "/images/artworks/gray-tree.jpg",
@@ -2427,15 +2619,17 @@ export const artData = [
               "具象向几何抽象演变的至关重要里程碑画作",
               "分析立体主义向纯粹线条演进的见造"
             ],
-            "titleEn": "Albero grigio",
+            "titleEn": "The Gray Tree",
             "titleZh": "灰树",
             "museum": "Kunstmuseum Den Haag",
             "museumCity": "The Hague, Netherlands",
-            "museumUrl": "https://www.kunstmuseum.nl/en/collection/gray-tree"
+            "museumUrl": "https://www.kunstmuseum.nl/en/collection/gray-tree",
+            "titleIt": "L'albero grigio",
+            "titleEs": "El árbol gris"
           },
           {
             "id": "composition-red-blue-yellow",
-            "title": "Composition with Red, Blue and Yellow (红黄蓝构图)",
+            "title": "Composition with Red, Blue, and Yellow (红黄蓝构图)",
             "date": "1930",
             "location": "纽约现代艺术博物馆 (MoMA)",
             "image": "/images/artworks/composition-red-blue-yellow.jpg",
@@ -2445,11 +2639,13 @@ export const artData = [
               "非对称但达到极致和谐的色块重量平衡",
               "影响了后世所有现代平面对齐与网页设计格栅网格"
             ],
-            "titleEn": "Composition with Red, Blue and Yellow",
+            "titleEn": "Composition with Red, Blue, and Yellow",
             "titleZh": "红黄蓝构图",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/79817"
+            "museumUrl": "https://www.moma.org/collection/works/79817",
+            "titleIt": "Composizione con rosso, blu e giallo",
+            "titleEs": "Composición en rojo, amarillo y azul"
           },
           {
             "id": "broadway-boogie-woogie",
@@ -2466,7 +2662,9 @@ export const artData = [
             "titleZh": "百老汇爵士乐",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/78682"
+            "museumUrl": "https://www.moma.org/collection/works/78682",
+            "titleIt": "Broadway Boogie-Woogie",
+            "titleEs": "Broadway Boogie-Woogie"
           }
         ],
         "displayName": "Piet Mondrian (皮特·蒙德里安)"
@@ -2503,7 +2701,7 @@ export const artData = [
         "artworks": [
           {
             "id": "nude-descending",
-            "title": "Nudo che scende le scale n. 2 (炸弹般的名作《下楼梯的裸女2号)",
+            "title": "Nude Descending a Staircase, No. 2 (下楼梯的裸女2号)",
             "date": "1912",
             "location": "费城艺术博物馆 (Philadelphia Museum of Art)",
             "image": "/images/artworks/nude-descending.jpg",
@@ -2513,15 +2711,17 @@ export const artData = [
               "立体主义与未来主义跨界融会的代表作",
               "军械库展览（Armory Show）成名战"
             ],
-            "titleEn": "Nudo che scende le scale n. 2",
-            "titleZh": "炸弹般的名作《下楼梯的裸女2号",
+            "titleEn": "Nude Descending a Staircase, No. 2",
+            "titleZh": "下楼梯的裸女2号",
             "museum": "Philadelphia Museum of Art",
             "museumCity": "Philadelphia, USA",
-            "museumUrl": "https://www.philamuseum.org/collection/object/51449"
+            "museumUrl": "https://www.philamuseum.org/collection/object/51449",
+            "titleIt": "Nudo che scende le scale n. 2",
+            "titleEs": "Desnudo bajando una escalera nº 2"
           },
           {
             "id": "fountain",
-            "title": "Fountain - 现成品艺术终极形态 (泉)",
+            "title": "Fountain (泉)",
             "date": "1917",
             "location": "原件丢失 / 复制品存于泰特现代美术馆等",
             "image": "/images/artworks/fountain.jpg",
@@ -2531,11 +2731,13 @@ export const artData = [
               "彻底打破传统艺术与工业制成品的界限",
               "开创现代概念艺术（Conceptual Art）先河"
             ],
-            "titleEn": "Fountain - 现成品艺术终极形态",
+            "titleEn": "Fountain",
             "titleZh": "泉",
             "museum": "Tate Modern (Authorized Replica)",
             "museumCity": "London, UK",
-            "museumUrl": "https://www.tate.org.uk/art/artworks/duchamp-fountain-t07573"
+            "museumUrl": "https://www.tate.org.uk/art/artworks/duchamp-fountain-t07573",
+            "titleIt": "Fontana",
+            "titleEs": "La fuente"
           },
           {
             "id": "lhooq",
@@ -2552,11 +2754,13 @@ export const artData = [
             "titleZh": "带有胡须的蒙娜丽莎",
             "museum": "Centre Pompidou",
             "museumCity": "Paris, France",
-            "museumUrl": "https://www.centrepompidou.fr/en/ressources/oeuvre/c6r4y9A"
+            "museumUrl": "https://www.centrepompidou.fr/en/ressources/oeuvre/c6r4y9A",
+            "titleIt": "L.H.O.O.Q.",
+            "titleEs": "L.H.O.O.Q."
           },
           {
             "id": "shelter",
-            "title": "Shelter (遮蔽物)",
+            "title": "Shelter (Trébuchet) (遮蔽物)",
             "date": "1919",
             "location": "私人收藏",
             "image": "/images/artworks/shelter.jpg",
@@ -2564,11 +2768,13 @@ export const artData = [
             "knowledgePoints": [
               "对日常生活物品的几何解构与重新定义"
             ],
-            "titleEn": "Shelter",
+            "titleEn": "Shelter (Trébuchet)",
             "titleZh": "遮蔽物",
             "museum": "Private Collection",
             "museumCity": "Paris, France",
-            "museumUrl": "https://en.wikipedia.org/wiki/Marcel_Duchamp"
+            "museumUrl": "https://en.wikipedia.org/wiki/Marcel_Duchamp",
+            "titleIt": "Trébuchet (Trabocchetto)",
+            "titleEs": "Trampa (Trébuchet)"
           },
           {
             "id": "bicycle-wheel",
@@ -2585,7 +2791,9 @@ export const artData = [
             "titleZh": "自行车轮",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/81631"
+            "museumUrl": "https://www.moma.org/collection/works/81631",
+            "titleIt": "Ruota di bicicletta",
+            "titleEs": "Rueda de bicicleta"
           }
         ],
         "displayName": "Marcel Duchamp (马塞尔·杜尚)"
@@ -2600,7 +2808,7 @@ export const artData = [
         "artworks": [
           {
             "id": "violon-dingres",
-            "title": "Ingres's Violin (安格尔的小提琴)",
+            "title": "Le Violon d'Ingres (安格尔的小提琴)",
             "date": "1924",
             "location": "洛杉矶保罗·盖蒂博物馆",
             "image": "/images/artworks/violon-dingres.jpg",
@@ -2610,11 +2818,13 @@ export const artData = [
               "向新古典主义大师安格尔致敬并赋予达达式幽默",
               "探讨人体形态与器物符号的重叠结合"
             ],
-            "titleEn": "Ingres's Violin",
+            "titleEn": "Le Violon d'Ingres",
             "titleZh": "安格尔的小提琴",
             "museum": "J. Paul Getty Museum",
             "museumCity": "Los Angeles, USA",
-            "museumUrl": "https://www.getty.edu/art/collection/object/104P58"
+            "museumUrl": "https://www.getty.edu/art/collection/object/104P58",
+            "titleIt": "Le Violon d'Ingres",
+            "titleEs": "El violín de Ingres"
           }
         ],
         "displayName": "Man Ray (曼·雷)"
@@ -2665,7 +2875,9 @@ export const artData = [
             "titleZh": "记忆的永恒",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/79018"
+            "museumUrl": "https://www.moma.org/collection/works/79018",
+            "titleIt": "La persistenza della memoria",
+            "titleEs": "La persistencia de la memoria"
           },
           {
             "id": "great-masturbator",
@@ -2682,7 +2894,9 @@ export const artData = [
             "titleZh": "伟大的手淫者",
             "museum": "Museo Nacional Centro de Arte Reina Sofía",
             "museumCity": "Madrid, Spain",
-            "museumUrl": "https://www.museoreinasofia.es/en/collection/artwork/monument-visage-grand-masturbateur-visage-grand-masturbateur-monumento-rostro-gran"
+            "museumUrl": "https://www.museoreinasofia.es/en/collection/artwork/monument-visage-grand-masturbateur-visage-grand-masturbateur-monumento-rostro-gran",
+            "titleIt": "Il grande masturbatore",
+            "titleEs": "El gran masturbador"
           },
           {
             "id": "temptation-st-anthony",
@@ -2699,7 +2913,9 @@ export const artData = [
             "titleZh": "圣安东尼的诱惑",
             "museum": "Royal Museums of Fine Arts of Belgium",
             "museumCity": "Brussels, Belgium",
-            "museumUrl": "https://fine-arts-museum.be/en/collection/artwork/la-tentation-de-saint-antoine"
+            "museumUrl": "https://fine-arts-museum.be/en/collection/artwork/la-tentation-de-saint-antoine",
+            "titleIt": "La tentazione di Sant'Antonio",
+            "titleEs": "La tentación de San Antonio"
           }
         ],
         "displayName": "Salvador Dalí (萨尔瓦多·达利)"
@@ -2727,7 +2943,9 @@ export const artData = [
             "titleZh": "我与村庄",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/78984"
+            "museumUrl": "https://www.moma.org/collection/works/78984",
+            "titleIt": "Io e il villaggio",
+            "titleEs": "Yo y la aldea"
           },
           {
             "id": "chagall-birthday",
@@ -2744,11 +2962,13 @@ export const artData = [
             "titleZh": "生日",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/79249"
+            "museumUrl": "https://www.moma.org/collection/works/79249",
+            "titleIt": "Il compleanno",
+            "titleEs": "El cumpleaños"
           },
           {
             "id": "romeo-juliette",
-            "title": "Romeo and Juliette (罗密欧与朱丽叶)",
+            "title": "Romeo and Juliet (罗密欧与朱丽叶)",
             "date": "1964",
             "location": "巴黎歌剧院穹顶画草稿/私人收藏",
             "image": "/images/artworks/romeo-juliette.jpg",
@@ -2757,11 +2977,13 @@ export const artData = [
               "公共建筑天顶画艺术与舞台美术设计的巅峰展示",
               "将音乐、戏剧与超现实色彩梦境无缝统合"
             ],
-            "titleEn": "Romeo and Juliette",
+            "titleEn": "Romeo and Juliet",
             "titleZh": "罗密欧与朱丽叶",
             "museum": "Opéra Garnier (Ceiling Sketch) / Private Collection",
             "museumCity": "Paris, France",
-            "museumUrl": "https://www.operadeparis.fr/en/magazine/the-chagall-ceiling"
+            "museumUrl": "https://www.operadeparis.fr/en/magazine/the-chagall-ceiling",
+            "titleIt": "Romeo e Giulietta",
+            "titleEs": "Romeo y Julieta"
           }
         ],
         "displayName": "Marc Chagall (马克·夏加尔)"
@@ -2776,7 +2998,7 @@ export const artData = [
         "artworks": [
           {
             "id": "treachery-of-images",
-            "title": "The Treachery of Images - 这不是烟斗 (形象的叛逆)",
+            "title": "The Treachery of Images (形象的叛逆)",
             "date": "1929",
             "location": "洛杉矶县立艺术博物馆 (LACMA)",
             "image": "/images/artworks/treachery-of-images.jpg",
@@ -2786,11 +3008,13 @@ export const artData = [
               "揭示图像（Representation）、文字与实体物之间的断裂",
               "对后现代观念艺术与波普艺术产生深远启发"
             ],
-            "titleEn": "The Treachery of Images - 这不是烟斗",
+            "titleEn": "The Treachery of Images",
             "titleZh": "形象的叛逆",
             "museum": "Los Angeles County Museum of Art (LACMA)",
             "museumCity": "Los Angeles, USA",
-            "museumUrl": "https://collections.lacma.org/node/239578"
+            "museumUrl": "https://collections.lacma.org/node/239578",
+            "titleIt": "Il tradimento delle immagini",
+            "titleEs": "La traición de las imágenes"
           },
           {
             "id": "the-lovers",
@@ -2807,11 +3031,13 @@ export const artData = [
             "titleZh": "恋人",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/79933"
+            "museumUrl": "https://www.moma.org/collection/works/79933",
+            "titleIt": "Gli amanti",
+            "titleEs": "Los amantes"
           },
           {
             "id": "golconda",
-            "title": "雨般降落的圆顶帽子绅士 (戈尔孔达)",
+            "title": "Golconda (戈尔孔达)",
             "date": "1953",
             "location": "休斯顿梅尼尔收藏馆 (The Menil Collection)",
             "image": "/images/artworks/golconda.jpg",
@@ -2820,11 +3046,13 @@ export const artData = [
               "标志性戴圆顶礼帽绅士形象的重复阵列",
               "将日常平庸的社会群体符号转化为超现实奇观"
             ],
-            "titleEn": "雨般降落的圆顶帽子绅士",
+            "titleEn": "Golconda",
             "titleZh": "戈尔孔达",
             "museum": "The Menil Collection",
             "museumCity": "Houston, USA",
-            "museumUrl": "https://www.menil.org/collection/objects/1980-043-golconda-golconde"
+            "museumUrl": "https://www.menil.org/collection/objects/1980-043-golconda-golconde",
+            "titleIt": "Golconda",
+            "titleEs": "Golconda"
           },
           {
             "id": "menaced-assassin",
@@ -2841,7 +3069,9 @@ export const artData = [
             "titleZh": "受威胁的凶手",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/79889"
+            "museumUrl": "https://www.moma.org/collection/works/79889",
+            "titleIt": "L'assassino minacciato",
+            "titleEs": "El asesino amenazado"
           },
           {
             "id": "not-to-be-reproduced",
@@ -2858,7 +3088,9 @@ export const artData = [
             "titleZh": "禁止复制",
             "museum": "Museum Boijmans Van Beuningen",
             "museumCity": "Rotterdam, Netherlands",
-            "museumUrl": "https://www.boijmans.nl/en/collection/artworks/4060/la-reproduction-interdite"
+            "museumUrl": "https://www.boijmans.nl/en/collection/artworks/4060/la-reproduction-interdite",
+            "titleIt": "La riproduzione vietata",
+            "titleEs": "Prohibido reproducir"
           },
           {
             "id": "son-of-man",
@@ -2875,7 +3107,9 @@ export const artData = [
             "titleZh": "人子",
             "museum": "Private Collection",
             "museumCity": "New York / Brussels",
-            "museumUrl": "https://en.wikipedia.org/wiki/The_Son_of_Man"
+            "museumUrl": "https://en.wikipedia.org/wiki/The_Son_of_Man",
+            "titleIt": "Il figlio dell'uomo",
+            "titleEs": "El hijo del hombre"
           }
         ],
         "displayName": "René Magritte (雷内·马格里特)"
@@ -2903,7 +3137,9 @@ export const artData = [
             "titleZh": "农场",
             "museum": "National Gallery of Art",
             "museumCity": "Washington, D.C., USA",
-            "museumUrl": "https://www.nga.gov/collection/art-object-page.69342.html"
+            "museumUrl": "https://www.nga.gov/collection/art-object-page.69342.html",
+            "titleIt": "La fattoria",
+            "titleEs": "La masía"
           },
           {
             "id": "the-tilled-field",
@@ -2920,7 +3156,9 @@ export const artData = [
             "titleZh": "耕地",
             "museum": "Solomon R. Guggenheim Museum",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.guggenheim.org/artwork/2934"
+            "museumUrl": "https://www.guggenheim.org/artwork/2934",
+            "titleIt": "Il campo arato",
+            "titleEs": "Tierra labrada"
           },
           {
             "id": "maternity",
@@ -2937,7 +3175,9 @@ export const artData = [
             "titleZh": "母性",
             "museum": "National Galleries of Scotland",
             "museumCity": "Edinburgh, UK",
-            "museumUrl": "https://www.nationalgalleries.org/art-and-artists/676/maternity"
+            "museumUrl": "https://www.nationalgalleries.org/art-and-artists/676/maternity",
+            "titleIt": "Maternità",
+            "titleEs": "Maternidad"
           },
           {
             "id": "smile-flamboyant-wings",
@@ -2953,11 +3193,13 @@ export const artData = [
             "titleZh": "绚丽翅膀的微笑",
             "museum": "Fundació Joan Miró / Private Collection",
             "museumCity": "Barcelona, Spain",
-            "museumUrl": "https://www.fmirobcn.org/en/"
+            "museumUrl": "https://www.fmirobcn.org/en/",
+            "titleIt": "Il sorriso dalle ali fiammeggianti",
+            "titleEs": "La sonrisa de las alas flamígeras"
           },
           {
             "id": "woman-and-bird",
-            "title": "Woman and Bird 巨型户外雕塑 (女人与鸟)",
+            "title": "Woman and Bird (女人与鸟)",
             "date": "1983",
             "location": "巴塞罗那胡安·米罗公园",
             "image": "/images/artworks/woman-and-bird.jpg",
@@ -2966,11 +3208,13 @@ export const artData = [
               "超现实主义雕塑向公共艺术（Public Art）的重大延伸",
               "彩色碎瓷拼贴（Trencadís）与米罗符号的结合"
             ],
-            "titleEn": "Woman and Bird 巨型户外雕塑",
+            "titleEn": "Woman and Bird",
             "titleZh": "女人与鸟",
             "museum": "Parc de Joan Miró",
             "museumCity": "Barcelona, Spain",
-            "museumUrl": "https://www.barcelona.cat/en/what-to-do-in-bcn/parks-and-gardens/joan-miro-park_92086011921.html"
+            "museumUrl": "https://www.barcelona.cat/en/what-to-do-in-bcn/parks-and-gardens/joan-miro-park_92086011921.html",
+            "titleIt": "Dona i ocell (Donna e uccello)",
+            "titleEs": "Mujer y pájaro"
           }
         ],
         "displayName": "Joan Miró (胡安·米罗)"
@@ -2985,7 +3229,7 @@ export const artData = [
         "artworks": [
           {
             "id": "walking-man-i",
-            "title": "L'Homme qui marche I (行走的人)",
+            "title": "Walking Man I (L'Homme qui marche I) (行走的人)",
             "date": "1960",
             "location": "多处顶级博物馆/拍卖史上最高价雕塑之一",
             "image": "/images/artworks/walking-man-i.jpg",
@@ -2995,11 +3239,13 @@ export const artData = [
               "消解物质体量，塑造空间侵蚀下的孤独个体",
               "拍卖史上最昂贵的艺术雕塑作品之一"
             ],
-            "titleEn": "L'Homme qui marche I",
+            "titleEn": "Walking Man I (L'Homme qui marche I)",
             "titleZh": "行走的人",
             "museum": "Fondation Giacometti / Tate Modern / Albright-Knox",
             "museumCity": "Paris / London / Buffalo",
-            "museumUrl": "https://www.fondation-giacometti.fr/en/database/artwork/3874/homme-qui-marche-i"
+            "museumUrl": "https://www.fondation-giacometti.fr/en/database/artwork/3874/homme-qui-marche-i",
+            "titleIt": "L'uomo che cammina I",
+            "titleEs": "El hombre que camina I"
           }
         ],
         "displayName": "Alberto Giacometti (阿尔贝托·贾科梅蒂)"
@@ -3041,7 +3287,7 @@ export const artData = [
         "artworks": [
           {
             "id": "casa-del-fascio",
-            "title": "Casa del Fascio of Como (科莫法西斯宫 / 现普契尼之家)",
+            "title": "Casa del Fascio, Como (科莫法西斯宫)",
             "date": "1932 - 1936",
             "location": "科莫 (Como, Italy)",
             "image": "/images/artworks/casa-del-fascio.jpg",
@@ -3052,11 +3298,13 @@ export const artData = [
               "大面积玻璃砖、博蒂奇诺大理石（Botticino）与钢框玻璃材质",
               "与抽象画家 Mario Radice 几何壁画的总体艺术融合"
             ],
-            "titleEn": "Casa del Fascio of Como",
+            "titleEn": "Casa del Fascio, Como",
             "titleZh": "科莫法西斯宫",
             "museum": "Casa del Fascio (Palazzo Terragni)",
             "museumCity": "Como, Italy",
-            "museumUrl": "https://www.lombardiabeniculturali.it/architetture/schede/3m080-00049/"
+            "museumUrl": "https://www.lombardiabeniculturali.it/architetture/schede/3m080-00049/",
+            "titleIt": "Casa del Fascio di Como",
+            "titleEs": "Casa del Fascio de Como"
           }
         ]
       },
@@ -3084,7 +3332,9 @@ export const artData = [
             "titleZh": "菲吉尼别墅",
             "museum": "Villa Figini (Private Landmark)",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://www.lombardiabeniculturali.it/architetture/schede/3m080-00050/"
+            "museumUrl": "https://www.lombardiabeniculturali.it/architetture/schede/3m080-00050/",
+            "titleIt": "Villa Figini",
+            "titleEs": "Villa Figini"
           }
         ]
       },
@@ -3098,7 +3348,7 @@ export const artData = [
         "artworks": [
           {
             "id": "pirelli-tower",
-            "title": "Pirelli Tower (倍耐力大厦 / 普雷利大楼)",
+            "title": "Pirelli Tower (倍耐力大厦)",
             "date": "1956 - 1958 (1960)",
             "location": "米兰中央车站前广场 (Piazza Duca d'Aosta, Milan)",
             "image": "/images/artworks/pirelli-tower.jpg",
@@ -3113,7 +3363,9 @@ export const artData = [
             "titleZh": "倍耐力大厦",
             "museum": "Palazzo Pirelli (Regione Lombardia)",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://www.consiglio.regione.lombardia.it/"
+            "museumUrl": "https://www.consiglio.regione.lombardia.it/",
+            "titleIt": "Grattacielo Pirelli (Pirellone)",
+            "titleEs": "Torre Pirelli"
           }
         ]
       },
@@ -3127,7 +3379,7 @@ export const artData = [
         "artworks": [
           {
             "id": "velasca-tower",
-            "title": "Velasca Tower (维拉斯加塔 / 韦拉斯卡大楼)",
+            "title": "Velasca Tower (维拉斯加塔)",
             "date": "1956 - 1958",
             "location": "米兰市中心 (Piazza Velasca, Milan)",
             "image": "/images/artworks/velasca-tower.jpg",
@@ -3142,7 +3394,9 @@ export const artData = [
             "titleZh": "维拉斯加塔",
             "museum": "Torre Velasca (Milan Landmark)",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://www.lombardiabeniculturali.it/architetture/schede/3m080-00051/"
+            "museumUrl": "https://www.lombardiabeniculturali.it/architetture/schede/3m080-00051/",
+            "titleIt": "Torre Velasca",
+            "titleEs": "Torre Velasca"
           }
         ]
       }
@@ -3187,7 +3441,9 @@ export const artData = [
             "titleZh": "少女浪漫连环画",
             "museum": "Roy Lichtenstein Foundation / Private Collection",
             "museumCity": "New York, USA",
-            "museumUrl": "https://lichtensteinfoundation.org/"
+            "museumUrl": "https://lichtensteinfoundation.org/",
+            "titleIt": "Girls' Romances",
+            "titleEs": "Girls' Romances"
           },
           {
             "id": "look-mickey",
@@ -3204,7 +3460,9 @@ export const artData = [
             "titleZh": "看，米奇！",
             "museum": "National Gallery of Art",
             "museumCity": "Washington, D.C., USA",
-            "museumUrl": "https://www.nga.gov/collection/art-object-page.71479.html"
+            "museumUrl": "https://www.nga.gov/collection/art-object-page.71479.html",
+            "titleIt": "Guarda Topolino (Look Mickey)",
+            "titleEs": "¡Mira Mickey!"
           }
         ],
         "displayName": "Roy Lichtenstein (罗伊·利希滕斯坦)"
@@ -3219,7 +3477,7 @@ export const artData = [
         "artworks": [
           {
             "id": "campbell-soup",
-            "title": "Campbell's Soup I (坎贝尔罐头汤)",
+            "title": "Campbell's Soup Cans (坎贝尔罐头汤)",
             "date": "1968",
             "location": "纽约现代艺术博物馆 (MoMA)",
             "image": "/images/artworks/campbell-soup.jpg",
@@ -3229,11 +3487,13 @@ export const artData = [
               "用机械丝网印刷消解艺术家个人独创手触",
               "对消费主义社会高度标准化与批量复制的宣示"
             ],
-            "titleEn": "Campbell's Soup I",
+            "titleEn": "Campbell's Soup Cans",
             "titleZh": "坎贝尔罐头汤",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/79739"
+            "museumUrl": "https://www.moma.org/collection/works/79739",
+            "titleIt": "Zuppa Campbell (Campbell's Soup)",
+            "titleEs": "Latas de sopa Campbell"
           },
           {
             "id": "shot-marilyns",
@@ -3251,11 +3511,13 @@ export const artData = [
             "titleZh": "枪击玛丽莲·梦露",
             "museum": "Private Collection (Sold at Christie’s 2022)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.christies.com/en/lot/lot-6367500"
+            "museumUrl": "https://www.christies.com/en/lot/lot-6367500",
+            "titleIt": "Shot Marilyns",
+            "titleEs": "Marilyn (Shot Marilyns)"
           },
           {
             "id": "la-banana",
-            "title": "地下丝绒乐队专辑封面 (著名的黄色大香蕉)",
+            "title": "The Velvet Underground & Nico (Banana) (地下丝绒大香蕉)",
             "date": "1967",
             "location": "专辑封面与设计艺术",
             "image": "/images/artworks/la-banana.jpg",
@@ -3264,15 +3526,17 @@ export const artData = [
               "波普艺术与摇滚流行乐跨界交融的经典例子",
               "极简商业图案的流行文化符号传播"
             ],
-            "titleEn": "地下丝绒乐队专辑封面",
-            "titleZh": "著名的黄色大香蕉",
+            "titleEn": "The Velvet Underground & Nico (Banana)",
+            "titleZh": "地下丝绒大香蕉",
             "museum": "The Andy Warhol Museum",
             "museumCity": "Pittsburgh, USA",
-            "museumUrl": "https://www.warhol.org/"
+            "museumUrl": "https://www.warhol.org/",
+            "titleIt": "La Banana (The Velvet Underground)",
+            "titleEs": "The Velvet Underground & Nico"
           },
           {
             "id": "elvis-presley",
-            "title": "Elvis Presley (猫王埃尔维斯·普雷斯利)",
+            "title": "Triple Elvis (猫王埃尔维斯·普雷斯利)",
             "date": "1963",
             "location": "多处博物馆",
             "image": "/images/artworks/elvis-presley.jpg",
@@ -3280,15 +3544,17 @@ export const artData = [
             "knowledgePoints": [
               "摇滚巨星符号与银色电影梦幻感"
             ],
-            "titleEn": "Elvis Presley",
+            "titleEn": "Triple Elvis",
             "titleZh": "猫王埃尔维斯·普雷斯利",
             "museum": "Art Gallery of Ontario / MoMA",
             "museumCity": "Toronto / New York",
-            "museumUrl": "https://www.moma.org/collection/works/79905"
+            "museumUrl": "https://www.moma.org/collection/works/79905",
+            "titleIt": "Elvis Presley (Triple Elvis)",
+            "titleEs": "Triple Elvis"
           },
           {
             "id": "coca-cola",
-            "title": "Coca cola (绿色可口可乐瓶)",
+            "title": "Green Coca-Cola Bottles (绿色可口可乐瓶)",
             "date": "1962",
             "location": "惠特尼美国艺术博物馆",
             "image": "/images/artworks/coca-cola.jpg",
@@ -3297,11 +3563,13 @@ export const artData = [
               "消费社会人人平等的商品哲学阐释",
               "大众工业符号阵列化"
             ],
-            "titleEn": "Coca cola",
+            "titleEn": "Green Coca-Cola Bottles",
             "titleZh": "绿色可口可乐瓶",
             "museum": "Whitney Museum of American Art",
             "museumCity": "New York, USA",
-            "museumUrl": "https://whitney.org/collection/works/1531"
+            "museumUrl": "https://whitney.org/collection/works/1531",
+            "titleIt": "Bottiglie verdi di Coca-Cola",
+            "titleEs": "Botellas verdes de Coca-Cola"
           }
         ],
         "displayName": "Andy Warhol (安迪·沃霍尔)"
@@ -3356,11 +3624,13 @@ export const artData = [
             "titleZh": "巴西利亚大教堂",
             "museum": "Catedral Metropolitana de Brasília",
             "museumCity": "Brasília, Brazil",
-            "museumUrl": "https://catedral.org.br/"
+            "museumUrl": "https://catedral.org.br/",
+            "titleIt": "Cattedrale di Brasilia",
+            "titleEs": "Catedral de Brasilia"
           },
           {
             "id": "niteroi-contemporary-art-museum",
-            "title": "Niterói Contemporary Art Museum (尼泰罗伊当代艺术博物馆 / MAC)",
+            "title": "Niterói Contemporary Art Museum (尼泰罗伊当代艺术博物馆)",
             "date": "1996",
             "location": "里约热内卢尼泰罗伊 (Niterói, Rio de Janeiro, Brazil)",
             "image": "/images/artworks/niteroi-contemporary-art-museum.jpg",
@@ -3374,7 +3644,9 @@ export const artData = [
             "titleZh": "尼泰罗伊当代艺术博物馆",
             "museum": "Museu de Arte Contemporânea de Niterói",
             "museumCity": "Niterói, Brazil",
-            "museumUrl": "http://culturavaniteroi.com.br/macniteroi/"
+            "museumUrl": "http://culturavaniteroi.com.br/macniteroi/",
+            "titleIt": "Museo d'Arte Contemporanea di Niterói",
+            "titleEs": "Museo de Arte Contemporáneo de Niterói"
           }
         ]
       }
@@ -3406,7 +3678,7 @@ export const artData = [
         "artworks": [
           {
             "id": "autumn-rhythm",
-            "title": "Autumn Rhythm: Number 30 (秋天的节奏)",
+            "title": "Autumn Rhythm (Number 30) (秋天的节奏)",
             "date": "1950",
             "location": "纽约大都会艺术博物馆 (Metropolitan Museum of Art)",
             "image": "/images/artworks/autumn-rhythm.jpg",
@@ -3416,11 +3688,13 @@ export const artData = [
               "全形态绘画（All-over painting）消解中心与边际",
               "展现创作过程中肢体能量与颜料自由重力的碰撞"
             ],
-            "titleEn": "Autumn Rhythm: Number 30",
+            "titleEn": "Autumn Rhythm (Number 30)",
             "titleZh": "秋天的节奏",
             "museum": "Metropolitan Museum of Art",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.metmuseum.org/art/collection/search/488978"
+            "museumUrl": "https://www.metmuseum.org/art/collection/search/488978",
+            "titleIt": "Ritmo d'autunno (Numero 30)",
+            "titleEs": "Ritmo de otoño (Número 30)"
           },
           {
             "id": "one-number-31",
@@ -3437,7 +3711,9 @@ export const artData = [
             "titleZh": "第一号：1950年第31号",
             "museum": "Museum of Modern Art (MoMA)",
             "museumCity": "New York, USA",
-            "museumUrl": "https://www.moma.org/collection/works/78386"
+            "museumUrl": "https://www.moma.org/collection/works/78386",
+            "titleIt": "Uno: Numero 31, 1950",
+            "titleEs": "Uno: Número 31, 1950"
           }
         ],
         "displayName": "Paul Jackson Pollock (保罗·杰克逊·波洛克)"
@@ -3452,7 +3728,7 @@ export const artData = [
         "artworks": [
           {
             "id": "concetto-spaziale-punctures",
-            "title": "打孔系列 (空间概念)",
+            "title": "Spatial Concept (Buchi / Punctures) (空间概念（孔洞系列）)",
             "date": "1950s",
             "location": "多处博物馆收藏",
             "image": "/images/artworks/concetto-spaziale-punctures.jpg",
@@ -3461,15 +3737,17 @@ export const artData = [
               "空间主义（Spatialism）打孔探索",
               "突破二维绘画框限，将三维光影与透洞结合"
             ],
-            "titleEn": "打孔系列",
-            "titleZh": "空间概念",
+            "titleEn": "Spatial Concept (Buchi / Punctures)",
+            "titleZh": "空间概念（孔洞系列）",
             "museum": "Fondazione Lucio Fontana / Tate Modern",
             "museumCity": "Milan / London",
-            "museumUrl": "https://fondazioneluciofontana.it/en/"
+            "museumUrl": "https://fondazioneluciofontana.it/en/",
+            "titleIt": "Concetto spaziale (Buchi)",
+            "titleEs": "Concepto espacial (Agujeros)"
           },
           {
             "id": "concetto-spaziale-slashes",
-            "title": "割痕系列 - 划破画布 (空间概念)",
+            "title": "Spatial Concept, Waiting (Tagli / Slashes) (空间概念（等待 / 割痕系列）)",
             "date": "1960s",
             "location": "多处顶级博物馆收藏",
             "image": "/images/artworks/concetto-spaziale-slashes.jpg",
@@ -3479,11 +3757,13 @@ export const artData = [
               "打破绘画与雕塑边界，将虚无空间引入绘画",
               "象征对传统艺术所有先决条件的彻底拒绝"
             ],
-            "titleEn": "割痕系列 - 划破画布",
-            "titleZh": "空间概念",
+            "titleEn": "Spatial Concept, Waiting (Tagli / Slashes)",
+            "titleZh": "空间概念（等待 / 割痕系列）",
             "museum": "Centre Pompidou / Peggy Guggenheim Collection",
             "museumCity": "Paris / Venice",
-            "museumUrl": "https://www.centrepompidou.fr/"
+            "museumUrl": "https://www.centrepompidou.fr/",
+            "titleIt": "Concetto spaziale, Attese (Tagli)",
+            "titleEs": "Concepto espacial, Esperas (Cortes)"
           }
         ],
         "displayName": "Lucio Fontana (卢齐欧·封塔纳)"
@@ -3512,7 +3792,9 @@ export const artData = [
             "titleZh": "艺术家之粪",
             "museum": "Tate Modern / Centre Pompidou / Museo del Novecento",
             "museumCity": "London / Paris / Milan",
-            "museumUrl": "https://www.tate.org.uk/art/artworks/manzoni-artists-shit-t07667"
+            "museumUrl": "https://www.tate.org.uk/art/artworks/manzoni-artists-shit-t07667",
+            "titleIt": "Merda d'artista",
+            "titleEs": "Mierda de artista"
           }
         ],
         "displayName": "Piero Manzoni (皮耶罗·曼佐尼)"
@@ -3568,7 +3850,9 @@ export const artData = [
             "titleZh": "巴黎蓬皮杜艺术中心",
             "museum": "Centre Pompidou",
             "museumCity": "Paris, France",
-            "museumUrl": "https://www.centrepompidou.fr/"
+            "museumUrl": "https://www.centrepompidou.fr/",
+            "titleIt": "Centro Georges Pompidou",
+            "titleEs": "Centro Georges Pompidou"
           },
           {
             "id": "tjibaou-cultural-centre",
@@ -3586,7 +3870,9 @@ export const artData = [
             "titleZh": "吉巴欧文化中心",
             "museum": "Centre Culturel Tjibaou",
             "museumCity": "Nouméa, New Caledonia",
-            "museumUrl": "https://www.adck.nc/"
+            "museumUrl": "https://www.adck.nc/",
+            "titleIt": "Centro Culturale Jean-Marie Tjibaou",
+            "titleEs": "Centro Cultural Jean-Marie Tjibaou"
           },
           {
             "id": "auditorium-parco-della-musica",
@@ -3604,7 +3890,9 @@ export const artData = [
             "titleZh": "罗马音乐公园礼堂",
             "museum": "Auditorium Parco della Musica Ennio Morricone",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://www.auditorium.com/"
+            "museumUrl": "https://www.auditorium.com/",
+            "titleIt": "Auditorium Parco della Musica",
+            "titleEs": "Auditorium Parco della Musica"
           }
         ]
       }
@@ -3640,7 +3928,7 @@ export const artData = [
         "artworks": [
           {
             "id": "dancing-house",
-            "title": "Dancing House (跳舞的房子 / 布拉格弗莱德与琴吉大楼)",
+            "title": "Dancing House (跳舞的房子)",
             "date": "1992 - 1996",
             "location": "布拉格伏尔塔瓦河畔 (Prague, Czech Republic)",
             "image": "/images/artworks/dancing-house.jpg",
@@ -3654,7 +3942,9 @@ export const artData = [
             "titleZh": "跳舞的房子",
             "museum": "Tančící dům (Dancing House Gallery)",
             "museumCity": "Prague, Czech Republic",
-            "museumUrl": "https://www.tancici-dum.cz/"
+            "museumUrl": "https://www.tancici-dum.cz/",
+            "titleIt": "Casa Danzante",
+            "titleEs": "Casa Danzante"
           },
           {
             "id": "guggenheim-bilbao",
@@ -3672,11 +3962,13 @@ export const artData = [
             "titleZh": "毕尔巴鄂古根海姆博物馆",
             "museum": "Museo Guggenheim Bilbao",
             "museumCity": "Bilbao, Spain",
-            "museumUrl": "https://www.guggenheim-bilbao.eus/"
+            "museumUrl": "https://www.guggenheim-bilbao.eus/",
+            "titleIt": "Museo Guggenheim di Bilbao",
+            "titleEs": "Museo Guggenheim Bilbao"
           },
           {
             "id": "walt-disney-concert-hall",
-            "title": "Walt Disney Concert Hall (洛杉矶华特·迪士尼音乐厅)",
+            "title": "Walt Disney Concert Hall (华特·迪士尼音乐厅)",
             "date": "1999 - 2003",
             "location": "洛杉矶市中心 (Los Angeles, California, USA)",
             "image": "/images/artworks/walt-disney-concert-hall.jpg",
@@ -3690,7 +3982,9 @@ export const artData = [
             "titleZh": "华特·迪士尼音乐厅",
             "museum": "Music Center / Los Angeles Philharmonic",
             "museumCity": "Los Angeles, USA",
-            "museumUrl": "https://www.laphil.com/about/our-venues/walt-disney-concert-hall"
+            "museumUrl": "https://www.laphil.com/about/our-venues/walt-disney-concert-hall",
+            "titleIt": "Walt Disney Concert Hall",
+            "titleEs": "Walt Disney Concert Hall"
           }
         ]
       }
@@ -3740,11 +4034,13 @@ export const artData = [
             "titleZh": "柏林犹太博物馆",
             "museum": "Jüdisches Museum Berlin",
             "museumCity": "Berlin, Germany",
-            "museumUrl": "https://www.jmberlin.de/"
+            "museumUrl": "https://www.jmberlin.de/",
+            "titleIt": "Museo Ebraico di Berlino",
+            "titleEs": "Museo Judío de Berlín"
           },
           {
             "id": "one-world-trade-center",
-            "title": "One World Trade Center (世界贸易中心一号大楼 / 自由塔总体规划)",
+            "title": "One World Trade Center (世界贸易中心一号大楼)",
             "date": "2002 - 2014",
             "location": "纽约曼哈顿下城 (New York City, USA)",
             "image": "/images/artworks/one-world-trade-center.jpg",
@@ -3758,7 +4054,9 @@ export const artData = [
             "titleZh": "世界贸易中心一号大楼",
             "museum": "One World Observatory",
             "museumCity": "New York City, USA",
-            "museumUrl": "https://www.oneworldobservatory.com/"
+            "museumUrl": "https://www.oneworldobservatory.com/",
+            "titleIt": "One World Trade Center",
+            "titleEs": "One World Trade Center"
           }
         ]
       },
@@ -3786,7 +4084,9 @@ export const artData = [
             "titleZh": "柏林德国国会大厦玻璃穹顶",
             "museum": "Deutscher Bundestag (Reichstagsgebäude)",
             "museumCity": "Berlin, Germany",
-            "museumUrl": "https://www.bundestag.de/besuche/kuppel-und-dachterrasse"
+            "museumUrl": "https://www.bundestag.de/besuche/kuppel-und-dachterrasse",
+            "titleIt": "Cupola del Reichstag",
+            "titleEs": "Cúpula del Reichstag"
           }
         ]
       },
@@ -3800,7 +4100,7 @@ export const artData = [
         "artworks": [
           {
             "id": "bac-de-roda-bridge",
-            "title": "Bac de Roda Bridge (巴克·德·罗达桥 / 菲利佩二世大桥)",
+            "title": "Bac de Roda Bridge (巴克·德·罗达桥)",
             "date": "1984 - 1987",
             "location": "巴塞罗那 (Barcelona, Spain)",
             "image": "/images/artworks/bac-de-roda-bridge.jpg",
@@ -3814,11 +4114,13 @@ export const artData = [
             "titleZh": "巴克·德·罗达桥",
             "museum": "Pont de Bac de Roda (Public Landmark)",
             "museumCity": "Barcelona, Spain",
-            "museumUrl": "https://www.barcelona.cat/"
+            "museumUrl": "https://www.barcelona.cat/",
+            "titleIt": "Ponte di Bac de Roda",
+            "titleEs": "Puente de Bac de Roda"
           },
           {
             "id": "zurich-stadelhofen-station",
-            "title": "Zurich Stadelhofen Railway Station (苏黎世施塔德霍芬火车站)",
+            "title": "Zurich Stadelhofen Station (苏黎世施塔德霍芬火车站)",
             "date": "1983 - 1990",
             "location": "苏黎世市中心 (Zurich, Switzerland)",
             "image": "/images/artworks/zurich-stadelhofen-station.jpg",
@@ -3828,11 +4130,13 @@ export const artData = [
               "仿生肋骨架（Ribbed Framework）悬臂结构与活动遮阳格栅",
               "混凝土、钢构与玻璃精雕细琢的无缝工业手工质感"
             ],
-            "titleEn": "Zurich Stadelhofen Railway Station",
+            "titleEn": "Zurich Stadelhofen Station",
             "titleZh": "苏黎世施塔德霍芬火车站",
             "museum": "Bahnhof Zürich Stadelhofen",
             "museumCity": "Zurich, Switzerland",
-            "museumUrl": "https://www.sbb.ch/"
+            "museumUrl": "https://www.sbb.ch/",
+            "titleIt": "Stazione di Zurigo Stadelhofen",
+            "titleEs": "Estación de Zúrich Stadelhofen"
           }
         ]
       },
@@ -3846,7 +4150,7 @@ export const artData = [
         "artworks": [
           {
             "id": "maxxi-rome",
-            "title": "MAXXI (罗马国立二十一世纪艺术博物馆)",
+            "title": "MAXXI Museum (罗马国立二十一世纪艺术博物馆)",
             "date": "1998 - 2009 (2010)",
             "location": "罗马弗拉米尼奥区 (Rome, Italy)",
             "image": "/images/artworks/maxxi-rome.jpg",
@@ -3856,15 +4160,17 @@ export const artData = [
               "连续浇筑的清水混凝土弯曲'流动墙体'（Flowing Concrete Ribbons）",
               "自由穿插的黑色发光悬挂楼梯与悬臂式出挑展厅"
             ],
-            "titleEn": "MAXXI National Museum of 21st Century Arts",
+            "titleEn": "MAXXI Museum",
             "titleZh": "罗马国立二十一世纪艺术博物馆",
             "museum": "Museo nazionale delle arti del XXI secolo (MAXXI)",
             "museumCity": "Rome, Italy",
-            "museumUrl": "https://www.maxxi.art/"
+            "museumUrl": "https://www.maxxi.art/",
+            "titleIt": "MAXXI - Museo nazionale delle arti del XXI secolo",
+            "titleEs": "MAXXI Roma"
           },
           {
             "id": "citylife-milan",
-            "title": "CityLife Milan - Hadid Tower & Residences (米兰CityLife 哈迪德塔与流线公寓群)",
+            "title": "CityLife Milan (Hadid Tower) (米兰CityLife 哈迪德塔与流线公寓群)",
             "date": "2014 - 2020 (2025)",
             "location": "米兰三塔城 (CityLife, Milan, Italy)",
             "image": "/images/artworks/citylife-milan.jpg",
@@ -3874,11 +4180,13 @@ export const artData = [
               "CityLife三塔汇聚之作（Isozaki 阿里安兹塔 / Hadid 忠利塔 / Libeskind 普华永道塔）",
               "流线型自然木质阳台与现代绿色环保建筑最高认证 LEED 白金级"
             ],
-            "titleEn": "CityLife Milan - Hadid Tower & Residences",
+            "titleEn": "CityLife Milan (Hadid Tower)",
             "titleZh": "米兰CityLife 哈迪德塔与流线公寓群",
             "museum": "CityLife Milano District (Piazza Tre Torri)",
             "museumCity": "Milan, Italy",
-            "museumUrl": "https://www.city-life.it/"
+            "museumUrl": "https://www.city-life.it/",
+            "titleIt": "CityLife Milano (Torre Hadid)",
+            "titleEs": "CityLife Milán (Torre Hadid)"
           }
         ]
       }
@@ -4014,3 +4322,4 @@ export const getQuizQuestions = (category = 'all') => {
 
   return questions.sort(() => 0.5 - Math.random()).slice(0, 10);
 };
+

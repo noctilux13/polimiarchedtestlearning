@@ -245,19 +245,102 @@ ${knowledgePoints && knowledgePoints.length > 0 ? `- 核心要点：${knowledgeP
  */
 export async function generateStudyReport(progressData) {
   const systemPrompt = `你是一位精炼严谨的艺术史教学导师。
-【准则】直奔要点，杜绝客套废话，结构清晰，篇幅控制在 250 字内。`;
+【准则】直奔要点，杜绝客套废话，结构清晰，篇幅控制在 300 字内。`;
+
+  const domainLines = Object.entries(progressData.domainStats || {})
+    .map(([dom, stat]) => {
+      const acc = stat.total > 0 ? Math.round((stat.correct / stat.total) * 100) : 0;
+      return `  * ${dom}: ${stat.correct}/${stat.total} (${acc}%)`;
+    })
+    .join('\n');
+  const activeWrongCount = Object.values(progressData.wrongQuestions || {}).filter(w => w.status === 'active').length;
+  const examCount = (progressData.examHistory || []).length;
 
   const prompt = `请根据研考学习数据生成精要复习建议：
-- 已研读作品数：${progressData.viewedArtworks.length} 件
+- 已研读作品数：${(progressData.viewedArtworks || []).length} 件
 - 综合掌握度：${Math.round(progressData.masteryLevel || 0)}%
-- 测验轮次：${progressData.quizScores.length} 次
+- 测验轮次：${(progressData.quizScores || []).length} 次 · 全真模考：${examCount} 场
+- 当前待消错题数：${activeWrongCount} 题
+${domainLines ? `- 五大考纲分域统计：\n${domainLines}` : ''}
 
 按三项要点精炼列出：
 1. 【进度与掌握度评估】
-2. 【重点查漏补缺方向】
-3. 【后续高效复习建议】`;
+2. 【薄弱考点与查漏方向】
+3. 【后续冲刺突破建议】`;
 
   return await callAiService({ prompt, systemPrompt });
+}
+
+/**
+ * Socratic Tutor: Dissect why the user's selected option was a trap vs the correct ARCHED principle.
+ * Includes a deterministic offline academic fallback when no API key is configured.
+ */
+export async function generateSocraticQuestionAnalysis(question, selectedIdx = null, { isZh = true, archedTrack = 'en' } = {}) {
+  const stem = isZh ? (question.questionZh || question.questionEn) : (question.questionEn || question.questionZh);
+  const opts = isZh ? (question.optionsZh || question.optionsEn || []) : (question.optionsEn || question.optionsZh || []);
+  const correctOpt = opts[question.correctAnswer] || '';
+  const selectedOpt = (selectedIdx !== null && selectedIdx !== undefined) ? opts[selectedIdx] : null;
+  const isWrong = selectedIdx !== null && selectedIdx !== undefined && selectedIdx !== question.correctAnswer;
+  const letters = ['A', 'B', 'C', 'D', 'E'];
+
+  const hasKey = Boolean(getAiApiKey().trim() || getCloudflareWorkerUrl().trim());
+  const isOnline = typeof navigator === 'undefined' ? true : navigator.onLine;
+
+  const buildDeterministicSocratic = () => {
+    const exp = isZh ? (question.explanationZh || question.explanationEn) : (question.explanationEn || question.explanationZh);
+    const domainLabels = {
+      chronology: isZh ? '年代序列与史纲演变 (Chronology)' : 'Chronological Evolution',
+      visual_id: isZh ? '图像识别与作者归属 (Visual ID)' : 'Visual Recognition',
+      avant_garde: isZh ? '20世纪先锋艺术与现代主义建筑' : '20th-Century Avant-Garde',
+      artist_movement: isZh ? '流派归属与理论体系' : 'Movement Categorization',
+      renaissance_classical: isZh ? '文艺复兴与古典/巴洛克体系' : 'Renaissance & Classical'
+    };
+    const domainName = domainLabels[question.domain] || question.domain || 'ARCHED Core';
+
+    if (isZh) {
+      return [
+        `【苏格拉底考点透视 · ${domainName}】`,
+        isWrong && selectedOpt
+          ? `1. 干扰项拆解：你选择了 ${letters[selectedIdx] || '?'}「${selectedOpt}」。这类选项往往在年代分期、地理归属或流派特征上构成高频混淆陷阱。`
+          : `1. 题干锚点：本题考查「${question.subCategory || domainName}」，注意锁定关键年代 (${question.era || '考纲分期'}) 与核心特征。`,
+        `2. 正解逻辑 (${letters[question.correctAnswer] || 'A'})：「${correctOpt}」—— ${exp}`,
+        `3. 记忆锚点 (${archedTrack === 'it' ? '意语ARCHED视域' : '英语ARCHED视域'})：关联标签 ${(question.tags || []).slice(0, 4).join(' / ')}，建议在时间轴中对比前后代流派差异避免混淆。`
+      ].join('\n\n');
+    }
+
+    return [
+      `[Socratic Diagnostic · ${domainName}]`,
+      isWrong && selectedOpt
+        ? `1. Distractor Trap: You picked ${letters[selectedIdx] || '?'} ("${selectedOpt}"). In CISIA ARCHED exams, plausible distractors often invert chronological sequence or swap neighboring movements.`
+        : `1. Core Focus: This item tests "${question.subCategory || domainName}". Anchor your recall on period cues (${question.era || 'ARCHED syllabus'}).`,
+      `2. Verification (${letters[question.correctAnswer] || 'A'}): "${correctOpt}" — ${exp}`,
+      `3. Retrieval Anchor: Cross-link tags [${(question.tags || []).slice(0, 4).join(', ')}] within your timeline & flashcard review.`
+    ].join('\n\n');
+  };
+
+  if (!hasKey || !isOnline) {
+    return buildDeterministicSocratic();
+  }
+
+  try {
+    const systemPrompt = isZh
+      ? `你是米兰理工大学 ARCHED 建筑与艺术史苏格拉底式备考导师（当前偏好命名轨：${archedTrack === 'it' ? '意大利语规范' : '英语规范'}）。严禁寒暄客套，直接剖析考生错因与干扰项陷阱，总篇幅 180-260 字。`
+      : `You are a concise Politecnico di Milano ARCHED Socratic tutor (${archedTrack === 'it' ? 'Italian' : 'English'} canon naming). No greetings; pinpoint the exact distractor trap and core principle in 120-180 words.`;
+
+    const prompt = [
+      `题目 / Question: ${stem}`,
+      `选项 / Options:\n${opts.map((o, i) => `${letters[i] || i}. ${o}`).join('\n')}`,
+      `标准答案 / Correct: ${letters[question.correctAnswer]} (${correctOpt})`,
+      isWrong && selectedOpt ? `考生错选 / Selected Trap: ${letters[selectedIdx]} (${selectedOpt})` : '考生请求深度考点拆解',
+      isZh
+        ? `请按以下三段直接拆解：\n1. 【为何选项是干扰陷阱】（指出核心时代/构造/流派混淆点）\n2. 【正解核心依据】\n3. 【ARCHED 同类题避坑口诀】`
+        : `Dissect concisely in 3 parts:\n1. [Why the distractor misleads]\n2. [Core scholarly proof]\n3. [Exam heuristic for similar items]`
+    ].join('\n\n');
+
+    return await callAiService({ prompt, systemPrompt });
+  } catch {
+    return buildDeterministicSocratic();
+  }
 }
 
 /**

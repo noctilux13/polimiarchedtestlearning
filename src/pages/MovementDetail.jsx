@@ -12,7 +12,7 @@ const EASE = [0.16, 1, 0.3, 1];
 
 export default function MovementDetail() {
   const { id } = useParams();
-  const { resolveArtistAvatar, t, l, lArray } = useContext(AppContext) || {};
+  const { resolveArtistAvatar, t, l, lArray, formatArtworkTitle } = useContext(AppContext) || {};
   const movement = artData.find(m => m.id === id);
 
   if (!movement) {
@@ -173,7 +173,12 @@ export default function MovementDetail() {
                       {/* Artwork Preview */}
                       {firstArtwork && (
                         <div className="image-box" style={{ height: '145px', marginBottom: '1rem' }}>
-                          <ArtworkImage artworkId={firstArtwork.id} alt={firstArtwork.title} className="w-full h-full object-cover" />
+                          <ArtworkImage
+                            artworkId={firstArtwork.id}
+                            alt={formatArtworkTitle ? formatArtworkTitle(firstArtwork) : firstArtwork.title}
+                            title={formatArtworkTitle ? formatArtworkTitle(firstArtwork) : firstArtwork.title}
+                            className="w-full h-full object-cover"
+                          />
                         </div>
                       )}
 

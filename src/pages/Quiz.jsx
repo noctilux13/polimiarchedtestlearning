@@ -1,10 +1,11 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Link, useSearchParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
 import { AppContext } from '../context/AppContext';
 import { questionBankService } from '../services/questionBankService';
 import { getQuizQuestions } from '../data/artData';
-import { generateAiQuizFromContent } from '../services/aiService';
+import { generateAiQuizFromContent, generateSocraticQuestionAnalysis } from '../services/aiService';
 import MouseSpotlight from '../components/MouseSpotlight';
 import {
   Brain,
@@ -20,17 +21,30 @@ import {
   Clock,
   Eye,
   Layers,
-  HelpCircle
+  HelpCircle,
+  Target,
+  Bot,
+  Loader2,
+  Trash2
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 
 const EASE = [0.16, 1, 0.3, 1];
 
 export default function Quiz() {
-  const { apiKey, addQuizScore, t, language } = useContext(AppContext);
+  const { apiKey, addQuizScore, recordQuestionOutcome, clearWrongQuestion, progress, language, archedTrack } = useContext(AppContext);
   const isZh = !language || language.startsWith('zh');
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const initialCat = (() => {
+    const mode = searchParams.get('mode');
+    if (mode === 'mistakes') return 'mistakes';
+    const dom = searchParams.get('domain');
+    if (dom && ['chronology', 'visual_id', 'avant_garde', 'artist_movement', 'renaissance_classical'].includes(dom)) return dom;
+    return 'all';
+  })();
+
+  const [selectedCategory, setSelectedCategory] = useState(initialCat);
+  const [fiveOptionMode, setFiveOptionMode] = useState(false);
   const [questions, setQuestions] = useState([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
@@ -41,24 +55,64 @@ export default function Quiz() {
   const [aiGenerated, setAiGenerated] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [showBilingual, setShowBilingual] = useState(false);
+  const [socraticText, setSocraticText] = useState('');
+  const [socraticLoading, setSocraticLoading] = useState(false);
+
+  const activeMistakeEntries = useMemo(() => {
+    return Object.values(progress?.wrongQuestions || {})
+      .filter(entry => entry && entry.status === 'active')
+      .sort((a, b) => (b.lastWrongAt || 0) - (a.lastWrongAt || 0));
+  }, [progress?.wrongQuestions]);
+
+  const activeMistakeIds = useMemo(() => activeMistakeEntries.map(e => e.id), [activeMistakeEntries]);
+
+  // Sync URL search params (e.g., when navigating from AI Assistant or ExamSimulator CTA)
+  useEffect(() => {
+    const mode = searchParams.get('mode');
+    const dom = searchParams.get('domain');
+    if (mode === 'mistakes') {
+      setSelectedCategory('mistakes');
+    } else if (dom && ['chronology', 'visual_id', 'avant_garde', 'artist_movement', 'renaissance_classical'].includes(dom)) {
+      setSelectedCategory(dom);
+    }
+  }, [searchParams]);
 
   const DOMAIN_CATEGORIES = [
-    { key: 'all', label: isZh ? '全部考点 (All)' : 'All Domains', icon: Brain },
-    { key: 'chronology', label: isZh ? '年代序列 (Chronology)' : 'Chronology', icon: Clock },
-    { key: 'visual_id', label: isZh ? '图像识别 (Visual ID)' : 'Visual ID', icon: Eye },
-    { key: 'avant_garde', label: isZh ? '20世纪先锋 (Avant-Garde)' : 'Avant-Garde', icon: Layers },
-    { key: 'artist_movement', label: isZh ? '流派归属 (Movements)' : 'Movements', icon: Palette },
-    { key: 'renaissance_classical', label: isZh ? '文艺复兴与古典 (Classical)' : 'Classical', icon: Landmark },
+    { key: 'all', label: isZh ? '全部考点' : 'All Domains', icon: Brain },
+    { key: 'mistakes', label: isZh ? `错题攻坚 (${activeMistakeIds.length})` : `Mistakes (${activeMistakeIds.length})`, icon: Target },
+    { key: 'chronology', label: isZh ? '年代序列' : 'Chronology', icon: Clock },
+    { key: 'visual_id', label: isZh ? '图像识别' : 'Visual ID', icon: Eye },
+    { key: 'avant_garde', label: isZh ? '20世纪先锋' : 'Avant-Garde', icon: Layers },
+    { key: 'artist_movement', label: isZh ? '流派归属' : 'Movements', icon: Palette },
+    { key: 'renaissance_classical', label: isZh ? '文艺复兴与古典' : 'Classical', icon: Landmark },
   ];
 
   useEffect(() => {
     loadQuestions(selectedCategory);
-  }, [selectedCategory]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedCategory, fiveOptionMode]);
 
   const loadQuestions = (cat = 'all', count = 10) => {
     try {
       const effectiveCount = count > 0 ? count : 10;
       let rawQs = [];
+
+      if (cat === 'mistakes') {
+        rawQs = questionBankService.getQuestionsByIds(activeMistakeIds, {
+          fiveOptionMode,
+          shuffleOptions: fiveOptionMode
+        });
+        setQuestions(rawQs);
+        setCurrentIdx(0);
+        setScore(0);
+        setSelectedOption(null);
+        setShowExplanation(false);
+        setSocraticText('');
+        setFinished(false);
+        setAiGenerated(false);
+        setErrorMsg('');
+        return;
+      }
 
       if (cat === 'all') {
         rawQs = questionBankService.getAllQuestions();
@@ -70,21 +124,23 @@ export default function Quiz() {
         rawQs = questionBankService.getAllQuestions();
       }
 
-      // Shuffle and clamp to requested count
+      // Shuffle and clamp to requested count, apply 5-option prep when active
       const shuffled = [...rawQs].sort(() => Math.random() - 0.5);
-      const selected = shuffled.slice(0, Math.min(effectiveCount, rawQs.length));
+      const selected = shuffled.slice(0, Math.min(effectiveCount, rawQs.length)).map(q =>
+        fiveOptionMode ? questionBankService.prepareQuestionOptions(q, { fiveOptionMode: true, shuffleOptions: true }) : q
+      );
 
       setQuestions(selected);
       setCurrentIdx(0);
       setScore(0);
       setSelectedOption(null);
       setShowExplanation(false);
+      setSocraticText('');
       setFinished(false);
       setAiGenerated(false);
       setErrorMsg('');
     } catch (err) {
       console.error('Failed to load quiz questions:', err);
-      // Fallback to legacy built-in questions
       const fallback = getQuizQuestions('all');
       setQuestions(fallback.slice(0, 10));
     }
@@ -125,10 +181,20 @@ export default function Quiz() {
     if (selectedOption !== null || !questions[currentIdx]) return;
     setSelectedOption(idx);
     setShowExplanation(true);
+    setSocraticText('');
 
-    const isCorrect = idx === questions[currentIdx].correctAnswer;
+    const q = questions[currentIdx];
+    const isCorrect = idx === q.correctAnswer;
     if (isCorrect) {
       setScore(prev => prev + 1);
+    }
+    if (recordQuestionOutcome) {
+      recordQuestionOutcome({
+        questionId: q.id,
+        domain: q.domain || selectedCategory,
+        isCorrect,
+        selectedOption: idx
+      });
     }
   };
 
@@ -137,6 +203,7 @@ export default function Quiz() {
       setCurrentIdx(prev => prev + 1);
       setSelectedOption(null);
       setShowExplanation(false);
+      setSocraticText('');
     } else {
       const total = questions.length;
       const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
@@ -149,6 +216,17 @@ export default function Quiz() {
       } catch (e) {
         // Confetti non-fatal
       }
+    }
+  };
+
+  const handleSocraticAnalyze = async () => {
+    if (!questions[currentIdx] || socraticLoading) return;
+    setSocraticLoading(true);
+    try {
+      const res = await generateSocraticQuestionAnalysis(questions[currentIdx], selectedOption, { isZh, archedTrack });
+      setSocraticText(res);
+    } finally {
+      setSocraticLoading(false);
     }
   };
 
@@ -244,22 +322,24 @@ export default function Quiz() {
   }
 
   const currentQ = questions[currentIdx];
-  if (!currentQ) return null;
+  const currentMistakeEntry = currentQ ? progress?.wrongQuestions?.[currentQ.id] : null;
 
-  // Resolve bilingual content
-  const promptZh = currentQ.questionZh || currentQ.question || currentQ.text || '';
-  const promptEn = currentQ.questionEn || currentQ.question || currentQ.text || '';
+  // Resolve bilingual content safely even when questions array is empty (e.g. empty mistakes notebook)
+  const promptZh = currentQ ? (currentQ.questionZh || currentQ.question || currentQ.text || '') : '';
+  const promptEn = currentQ ? (currentQ.questionEn || currentQ.question || currentQ.text || '') : '';
   const activePrompt = isZh ? promptZh : (promptEn || promptZh);
 
-  const rawOptionsZh = currentQ.optionsZh || currentQ.options || [];
-  const rawOptionsEn = currentQ.optionsEn || currentQ.options || [];
+  const rawOptionsZh = currentQ ? (currentQ.optionsZh || currentQ.options || []) : [];
+  const rawOptionsEn = currentQ ? (currentQ.optionsEn || currentQ.options || []) : [];
   const activeOptions = isZh ? rawOptionsZh : (rawOptionsEn.length ? rawOptionsEn : rawOptionsZh);
 
-  const activeExplanation = isZh
-    ? (currentQ.explanationZh || currentQ.explanation || '请参考历史背景与大纲解析。')
-    : (currentQ.explanationEn || currentQ.explanation || 'Refer to the historical syllabus context.');
+  const activeExplanation = currentQ
+    ? (isZh
+      ? (currentQ.explanationZh || currentQ.explanation || '请参考历史背景与大纲解析。')
+      : (currentQ.explanationEn || currentQ.explanation || 'Refer to the historical syllabus context.'))
+    : '';
 
-  const hasImage = Boolean(currentQ.image || currentQ.fallbackImage);
+  const hasImage = Boolean(currentQ?.image || currentQ?.fallbackImage);
 
   return (
     <MouseSpotlight>
@@ -280,19 +360,26 @@ export default function Quiz() {
               {isZh ? '知识掌握度自测' : 'Knowledge Mastery Check'}
             </h1>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: '0.25rem 0 0 0' }}>
-              {isZh ? '官方米理建筑与艺术史大纲五大板块专项题库' : 'Polimi ARCHED Syllabus 5 Core Knowledge Domains'}
+              {isZh ? '官方米理建筑与艺术史大纲五大板块专项题库与错题攻坚' : 'Polimi ARCHED 5 Core Domains & Mistakes Notebook'}
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className={`btn ${fiveOptionMode ? 'btn-primary' : 'btn-outline'}`}
+              onClick={() => setFiveOptionMode(v => !v)}
+              style={{ borderRadius: 'var(--radius-pill)', fontSize: '0.78rem', padding: '0.35rem 0.75rem' }}
+            >
+              {fiveOptionMode ? (isZh ? '5选1 (CISIA)' : '5-Opt (A–E)') : (isZh ? '4选1 (A–D)' : '4-Opt (A–D)')}
+            </button>
             <button
               type="button"
               className="btn btn-outline"
               onClick={() => setShowBilingual(!showBilingual)}
-              style={{ borderRadius: 'var(--radius-pill)', fontSize: '0.8rem', padding: '0.35rem 0.75rem' }}
-              title="Toggle Bilingual Prompts"
+              style={{ borderRadius: 'var(--radius-pill)', fontSize: '0.78rem', padding: '0.35rem 0.75rem' }}
             >
-              {showBilingual ? (isZh ? '单语显示' : 'Single Language') : (isZh ? '中英双语' : 'Bilingual')}
+              {showBilingual ? (isZh ? '单语显示' : 'Single') : (isZh ? '中英双语' : 'Bilingual')}
             </button>
             <motion.button
               className="btn btn-primary"
@@ -302,7 +389,7 @@ export default function Quiz() {
               whileTap={{ scale: 0.975 }}
               style={{ borderRadius: 'var(--radius-pill)', fontSize: '0.82rem' }}
             >
-              <Sparkles size={13} /> {isZh ? 'AI 动态出题' : 'AI Quiz'}
+              <Sparkles size={13} /> {aiGenerated ? (isZh ? '再出5道AI题' : 'More AI Quiz') : (isZh ? 'AI 动态出题' : 'AI Quiz')}
             </motion.button>
           </div>
         </div>
@@ -328,7 +415,10 @@ export default function Quiz() {
                 type="button"
                 className={`tab-item ${isActive ? 'active' : ''}`}
                 style={{ borderRadius: 'var(--radius-pill)', padding: '6px 14px', flexShrink: 0 }}
-                onClick={() => setSelectedCategory(cat.key)}
+                onClick={() => {
+                  setSearchParams({});
+                  setSelectedCategory(cat.key);
+                }}
               >
                 {isActive && (
                   <motion.div
@@ -353,38 +443,95 @@ export default function Quiz() {
           </div>
         )}
 
-        {/* Question Card */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentIdx}
-            initial={{ opacity: 0, x: 12 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -12 }}
-            transition={{ duration: 0.28, ease: EASE }}
-            className="card-editorial"
-            style={{ padding: '2.2rem' }}
-          >
-            {/* Header / Badges */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text-tertiary)', fontSize: '0.82rem', fontWeight: 550, marginBottom: '1.2rem', flexWrap: 'wrap', gap: '0.5rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontFamily: 'var(--font-mono)' }}>
-                  {isZh ? '题目' : 'Question'} {currentIdx + 1} / {questions.length}
-                </span>
-                {currentQ.domain && (
-                  <span className="chip chip-blue" style={{ fontSize: '0.72rem' }}>
-                    {currentQ.domain}
-                  </span>
-                )}
-                {currentQ.difficulty && (
-                  <span className="chip chip-neutral" style={{ fontSize: '0.72rem' }}>
-                    Diff: {currentQ.difficulty}
-                  </span>
-                )}
-              </div>
-              <span className="chip chip-ochre">
-                {isZh ? '当前得分' : 'Score'}: {score}
-              </span>
+        {/* Empty Mistakes Notebook View */}
+        {selectedCategory === 'mistakes' && !currentQ && (
+          <div className="card-editorial" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
+            <Target size={42} style={{ color: 'var(--accent-sage)', marginBottom: '0.9rem' }} />
+            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.45rem', marginBottom: '0.5rem' }}>
+              {isZh ? '待消错题本已清零' : 'Mistakes Notebook Clear'}
+            </h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', maxWidth: '460px', margin: '0 auto 1.6rem auto', lineHeight: '1.6' }}>
+              {isZh
+                ? '您在专项自测或全真模考中做错的题目会自动收录于此；重测连续答对 2 次将自动消错归档。'
+                : 'Missed questions from Quiz or Exam Simulator are collected here and auto-archived after 2 consecutive correct answers.'}
+            </p>
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setSelectedCategory('all')}
+                style={{ borderRadius: 'var(--radius-pill)' }}
+              >
+                {isZh ? '进入全部考点练习' : 'Practice All Domains'}
+              </button>
+              <Link to="/simulator" className="btn btn-outline" style={{ borderRadius: 'var(--radius-pill)' }}>
+                <Landmark size={14} /> {isZh ? '全真 ARCHED 模考' : 'Exam Simulator'}
+              </Link>
             </div>
+          </div>
+        )}
+
+        {/* Question Card */}
+        {currentQ && (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={currentQ.id + '-' + currentIdx}
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.28, ease: EASE }}
+              className="card-editorial"
+              style={{ padding: '2.2rem' }}
+            >
+              {/* Header / Badges */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text-tertiary)', fontSize: '0.82rem', fontWeight: 550, marginBottom: '1.2rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)' }}>
+                    {isZh ? '题目' : 'Question'} {currentIdx + 1} / {questions.length}
+                  </span>
+                  {currentQ.domain && (
+                    <span className="chip chip-blue" style={{ fontSize: '0.72rem' }}>
+                      {currentQ.domain}
+                    </span>
+                  )}
+                  {currentQ.difficulty && (
+                    <span className="chip chip-neutral" style={{ fontSize: '0.72rem' }}>
+                      Diff: {currentQ.difficulty}
+                    </span>
+                  )}
+                  {currentMistakeEntry && currentMistakeEntry.status === 'active' && (
+                    <span className="chip chip-terracotta" style={{ fontSize: '0.72rem' }}>
+                      {isZh
+                        ? `错题消错进度 ${currentMistakeEntry.consecutiveCorrect || 0}/2`
+                        : `Resolve ${currentMistakeEntry.consecutiveCorrect || 0}/2`}
+                    </span>
+                  )}
+                  {currentMistakeEntry && currentMistakeEntry.status === 'resolved' && (
+                    <span className="chip chip-green" style={{ fontSize: '0.72rem' }}>
+                      {isZh ? '已连续答对2次 · 消错归档' : 'Resolved (2/2)'}
+                    </span>
+                  )}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  {selectedCategory === 'mistakes' && clearWrongQuestion && (
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={() => {
+                        clearWrongQuestion(currentQ.id);
+                        handleNextQuestion();
+                      }}
+                      style={{ padding: '2px 8px', fontSize: '0.72rem', borderRadius: 'var(--radius-pill)' }}
+                      title={isZh ? '手动移出错题本' : 'Remove from mistakes'}
+                    >
+                      <Trash2 size={11} />
+                    </button>
+                  )}
+                  <span className="chip chip-ochre">
+                    {isZh ? '当前得分' : 'Score'}: {score}
+                  </span>
+                </div>
+              </div>
 
             {/* Visual Stimulus Container (if question has image) */}
             {hasImage && (
@@ -514,7 +661,23 @@ export default function Quiz() {
                   )}
                 </div>
 
-                <div style={{ textAlign: 'right' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}>
+                  {!socraticText ? (
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      onClick={handleSocraticAnalyze}
+                      disabled={socraticLoading}
+                      style={{ borderRadius: 'var(--radius-pill)', fontSize: '0.78rem', padding: '0.4rem 0.95rem' }}
+                    >
+                      {socraticLoading ? (
+                        <><Loader2 size={13} className="animate-spin" /> {isZh ? 'AI 导师深度剖析中...' : 'Analyzing Trap...'}</>
+                      ) : (
+                        <><Bot size={13} /> {isZh ? 'AI 导师剖析陷阱与考点' : 'AI Socratic Tutor'}</>
+                      )}
+                    </button>
+                  ) : <span />}
+
                   <motion.button
                     className="btn btn-primary"
                     onClick={handleNextQuestion}
@@ -526,10 +689,17 @@ export default function Quiz() {
                     <ArrowRight size={14} />
                   </motion.button>
                 </div>
+
+                {socraticText && (
+                  <div style={{ marginTop: '1rem', backgroundColor: 'var(--accent-blue-subtle)', border: '1px solid var(--accent-blue-border)', borderRadius: 'var(--radius-sm)', padding: '1rem 1.2rem', fontSize: '0.86rem', lineHeight: '1.68', color: 'var(--text-primary)', whiteSpace: 'pre-wrap' }}>
+                    {socraticText}
+                  </div>
+                )}
               </motion.div>
             )}
           </motion.div>
         </AnimatePresence>
+        )}
       </motion.div>
     </MouseSpotlight>
   );

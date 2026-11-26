@@ -203,10 +203,60 @@ function shuffleArray(arr) {
 }
 
 /**
+ * Expand a canonical 4-option question to official CISIA 5-option format (A–E)
+ * and optionally shuffle options jointly while preserving answer index mapping.
+ */
+export function prepareQuestionOptions(question, { fiveOptionMode = false, shuffleOptions = false } = {}) {
+  if (!question || !Array.isArray(question.optionsEn) || !Array.isArray(question.optionsZh)) {
+    return question;
+  }
+
+  let optsZh = [...question.optionsZh];
+  let optsEn = [...question.optionsEn];
+  let correctIdx = Number.isInteger(question.correctAnswer) ? question.correctAnswer : 0;
+
+  if (fiveOptionMode && optsEn.length === 4 && question.option5En && question.option5Zh) {
+    optsEn.push(question.option5En);
+    optsZh.push(question.option5Zh);
+  }
+
+  if (shuffleOptions && optsEn.length === optsZh.length && optsEn.length > 1) {
+    const indices = Array.from({ length: optsEn.length }, (_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    optsEn = indices.map(i => optsEn[i]);
+    optsZh = indices.map(i => optsZh[i]);
+    correctIdx = indices.indexOf(correctIdx);
+  }
+
+  return {
+    ...question,
+    optionsEn: optsEn,
+    optionsZh: optsZh,
+    correctAnswer: correctIdx
+  };
+}
+
+/**
+ * Retrieve ordered list of questions by array of IDs (e.g. Mistakes Notebook or Sprint).
+ */
+export function getQuestionsByIds(ids = [], options = {}) {
+  if (!Array.isArray(ids) || ids.length === 0) return [];
+  const all = getAllQuestions();
+  const byId = new Map(all.map(q => [q.id, q]));
+  return ids
+    .map(id => byId.get(id))
+    .filter(Boolean)
+    .map(q => (options.fiveOptionMode || options.shuffleOptions) ? prepareQuestionOptions(q, options) : q);
+}
+
+/**
  * Generate a randomized exam set balanced evenly across the 5 domains.
  * Idempotent in size: always returns an array of exactly `count` questions.
  */
-export function getRandomExamSet(count = 20, _options = {}) {
+export function getRandomExamSet(count = 20, options = {}) {
   const totalWanted = Math.max(1, Number(count) || 20);
   const DOMAINS = ['chronology', 'visual_id', 'avant_garde', 'artist_movement', 'renaissance_classical'];
   
@@ -254,7 +304,14 @@ export function getRandomExamSet(count = 20, _options = {}) {
   }
 
   // Shuffle final set so questions from same domain aren't grouped together
-  return shuffleArray(selected).slice(0, totalWanted);
+  const finalSet = shuffleArray(selected).slice(0, totalWanted);
+  if (options?.fiveOptionMode || options?.shuffleOptions) {
+    return finalSet.map(q => prepareQuestionOptions(q, {
+      fiveOptionMode: Boolean(options.fiveOptionMode),
+      shuffleOptions: options.shuffleOptions !== false
+    }));
+  }
+  return finalSet;
 }
 
 /**
@@ -463,9 +520,11 @@ export const questionBankService = {
   getQuestionsByDomain,
   getQuestionsByDifficulty,
   getQuestionById,
+  getQuestionsByIds,
   getCustomQuestions,
   queryQuestions,
   getRandomExamSet,
+  prepareQuestionOptions,
   getSummary,
   addCustomQuestion,
   updateQuestion,

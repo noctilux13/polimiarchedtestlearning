@@ -13,7 +13,7 @@ const EASE = [0.16, 1, 0.3, 1];
 
 export default function ArtistDetail() {
   const { movementId, id } = useParams();
-  const { resolveArtistAvatar, customImages, t, l } = useContext(AppContext) || {};
+  const { resolveArtistAvatar, customImages, t, l, formatArtworkTitle, getArtworkTitleParts } = useContext(AppContext) || {};
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [artworkModalTarget, setArtworkModalTarget] = useState(null);
 
@@ -154,7 +154,7 @@ export default function ArtistDetail() {
             onClose={() => setArtworkModalTarget(null)}
             targetType="artwork"
             targetId={artworkModalTarget.id}
-            title={artworkModalTarget.title}
+            title={formatArtworkTitle ? formatArtworkTitle(artworkModalTarget) : artworkModalTarget.title}
           />
         )}
 
@@ -176,6 +176,9 @@ export default function ArtistDetail() {
         <div className="grid">
           {artist.artworks.map((work, wIdx) => {
             const hasCustomImg = Boolean(customImages?.[`artwork:${work.id}`] || customImages?.[work.id]);
+            const titleParts = getArtworkTitleParts
+              ? getArtworkTitleParts(work)
+              : { primary: work.title, translation: null, full: work.title, hasTranslation: false };
             return (
               <motion.div
                 key={work.id}
@@ -190,7 +193,7 @@ export default function ArtistDetail() {
                     <div>
                       {/* Image Stage with Quick Replace Button */}
                       <div className="image-box" style={{ height: '210px', marginBottom: '1.1rem', position: 'relative' }}>
-                        <ArtworkImage artworkId={work.id} alt={work.title} className="w-full h-full object-cover" showMetaBadge={true} />
+                        <ArtworkImage artworkId={work.id} alt={titleParts.full} className="w-full h-full object-cover" showMetaBadge={true} />
                         
                         <button
                           type="button"
@@ -229,7 +232,12 @@ export default function ArtistDetail() {
                       </div>
 
                       <h3 style={{ fontSize: '1.12rem', fontFamily: 'var(--font-serif)', marginBottom: '0.25rem', fontWeight: 600 }}>
-                        {work.title}
+                        {titleParts.primary}
+                        {titleParts.hasTranslation && (
+                          <span style={{ fontSize: '0.84em', fontWeight: 400, color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)', marginLeft: '0.35rem' }}>
+                            ({titleParts.translation})
+                          </span>
+                        )}
                       </h3>
 
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', marginBottom: '0.75rem' }}>

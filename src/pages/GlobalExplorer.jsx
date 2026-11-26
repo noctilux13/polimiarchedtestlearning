@@ -18,8 +18,32 @@ import {
   Layers,
   Compass,
   ChevronRight,
-  ShieldAlert
+  ShieldAlert,
+  Clock
 } from 'lucide-react';
+
+const ERA_TIMELINES = [
+  { id: 'all', nameZh: '全部历史跨度', nameEn: 'All Eras', range: [300, 2020] },
+  { id: 'renaissance', nameZh: '文艺复兴 (1400–1550)', nameEn: 'Renaissance (1400-1550)', range: [1400, 1550] },
+  { id: 'baroque', nameZh: '巴洛克与矫饰 (1550–1750)', nameEn: 'Baroque & Mannerism (1550-1750)', range: [1550, 1750] },
+  { id: 'neoclassical', nameZh: '新古典与启蒙 (1750–1880)', nameEn: 'Neoclassical & 19th c. (1750-1880)', range: [1750, 1880] },
+  { id: 'modernism', nameZh: '现代先锋与战后 (1880–1980)', nameEn: 'Modernism & Avant-Garde (1880-1980)', range: [1880, 1980] }
+];
+
+function parseArtworkYearRange(dateStr) {
+  if (!dateStr || typeof dateStr !== 'string') return [1400, 1980];
+  const matches = dateStr.match(/\b\d{3,4}\b/g);
+  if (!matches || matches.length === 0) return [1400, 1980];
+  const years = matches.map(m => parseInt(m, 10)).filter(y => y >= 300 && y <= 2100);
+  if (years.length === 0) return [1400, 1980];
+  if (years.length === 1) return [years[0], years[0]];
+  return [Math.min(...years), Math.max(...years)];
+}
+
+function isArtworkInEra(artwork, [startYear, endYear]) {
+  const [artStart, artEnd] = parseArtworkYearRange(artwork.date);
+  return artStart <= endYear && artEnd >= startYear;
+}
 
 // Math helper: Lat/Lng to 3D Cartesian coordinates on sphere
 function latLngToVector3(lat, lng, radius) {
@@ -251,7 +275,7 @@ const CONTINENT_POLYGONS = [
 ];
 
 export default function GlobalExplorer() {
-  const { isDark } = useContext(AppContext);
+  const { isDark, formatArtworkTitle } = useContext(AppContext);
 
   const mountRef = useRef(null);
   const sceneRef = useRef(null);
@@ -267,6 +291,31 @@ export default function GlobalExplorer() {
   const [europeNavMode, setEuropeNavMode] = useState('artwork_view'); // 'artwork_view' by default; 'country_select' triggered by fist when facing Europe
   const [activeCountryIndex, setActiveCountryIndex] = useState(0);
   const [isAirBrakeActive, setIsAirBrakeActive] = useState(false);
+
+  // 4D Spatiotemporal Timeline Scrubber State (1400 - 1980)
+  const [selectedEra, setSelectedEra] = useState('all');
+  const activeYearRange = useMemo(() => {
+    return ERA_TIMELINES.find(e => e.id === selectedEra)?.range || [300, 2020];
+  }, [selectedEra]);
+  const activeYearRangeRef = useRef(activeYearRange);
+  useEffect(() => {
+    activeYearRangeRef.current = activeYearRange;
+  }, [activeYearRange]);
+
+  const isEraActive = selectedEra !== 'all';
+  const displayedArtworks = useMemo(() => {
+    if (!isEraActive) return selectedRegion.artworks.map(w => ({ ...w, isMatchingEra: true }));
+    const matching = [];
+    const others = [];
+    selectedRegion.artworks.forEach(w => {
+      if (isArtworkInEra(w, activeYearRange)) {
+        matching.push({ ...w, isMatchingEra: true });
+      } else {
+        others.push({ ...w, isMatchingEra: false });
+      }
+    });
+    return [...matching, ...others];
+  }, [selectedRegion, isEraActive, activeYearRange]);
 
   // Decoupled Zero-React-Re-render City Labels: Direct GPU transform DOM element cache
   const cityLabelsLayerRef = useRef(null);
@@ -1423,14 +1472,21 @@ export default function GlobalExplorer() {
       // Pulse wave ring animation on planar pins
       const currentSelected = selectedRegionRef.current;
       const currentHovered = hoveredRegionRef.current;
+      const currentYearRange = activeYearRangeRef.current;
+      const isEraFiltered = currentYearRange[0] > 300 || currentYearRange[1] < 2020;
 
-      pinMeshesRef.current.forEach(({ ring, region }) => {
+      pinMeshesRef.current.forEach(({ dot, ring, region }) => {
         const isSel = currentSelected?.id === region.id;
         const isHov = currentHovered?.id === region.id;
-        const baseScale = isSel ? 1.6 : isHov ? 1.3 : 1.0;
-        const wave = 1 + 0.35 * Math.sin(elapsed * 4 + region.lat);
+        const hasMatching = !isEraFiltered || region.artworks.some(w => isArtworkInEra(w, currentYearRange));
+
+        const baseScale = isSel ? 1.6 : isHov ? 1.3 : hasMatching ? 1.0 : 0.45;
+        const wave = hasMatching ? (1 + 0.35 * Math.sin(elapsed * 4 + region.lat)) : 1.0;
         ring.scale.set(baseScale * wave, baseScale * wave, 1);
-        ring.material.opacity = isSel ? 0.95 : isHov ? 0.85 : 0.55;
+        ring.material.opacity = !hasMatching ? 0.12 : isSel ? 0.95 : isHov ? 0.85 : 0.55;
+        if (dot?.material) {
+          dot.material.opacity = !hasMatching ? 0.2 : 0.95;
+        }
       });
 
       // Zero-React-Re-render City Labels: Direct GPU DOM Updates via translate3d
@@ -1460,7 +1516,9 @@ export default function GlobalExplorer() {
           const sx = ((_screenPos.x + 1) / 2) * w;
           const sy = ((-_screenPos.y + 1) / 2) * h;
           const edgeFade = Math.min(1, Math.max(0, (dot - 0.12) / 0.25));
-          const finalOpacity = Math.round((zoomOpacity * edgeFade) * 100) / 100;
+          const hasMatchingInEra = !isEraFiltered || item.region.artworks.some(w => isArtworkInEra(w, currentYearRange));
+          const eraMultiplier = hasMatchingInEra ? 1.0 : 0.25;
+          const finalOpacity = Math.round((zoomOpacity * edgeFade * eraMultiplier) * 100) / 100;
 
           if (finalOpacity > 0.02) {
             if (dom.style.display !== 'block') dom.style.display = 'block';
@@ -1749,6 +1807,26 @@ export default function GlobalExplorer() {
               <span>👆 单指滑动旋转 · 双指捏合缩放</span>
             </div>
           </div>
+
+          {/* 4D Spatiotemporal Era Scrubber (1400 - 1980) */}
+          <div className="globe-timeline-scrubber">
+            <span style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)', display: 'inline-flex', alignItems: 'center', gap: '4px', whiteSpace: 'nowrap', paddingRight: '4px' }}>
+              <Clock size={11} style={{ color: 'var(--accent-blue)' }} /> 4D 时空轴
+            </span>
+            {ERA_TIMELINES.map(era => {
+              const isActive = selectedEra === era.id;
+              return (
+                <button
+                  key={era.id}
+                  type="button"
+                  className={`globe-timeline-btn ${isActive ? 'active' : ''}`}
+                  onClick={() => setSelectedEra(era.id)}
+                >
+                  {era.nameZh}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Right Column: Dedicated Region Inspector Sidebar */}
@@ -1951,32 +2029,40 @@ export default function GlobalExplorer() {
 
             {/* Scrollable Masterworks List */}
             <div className="explorer-sidebar-body">
-              {selectedRegion.artworks.map((item) => (
+              {displayedArtworks.map((item) => (
                 <motion.div
                   key={item.id}
                   className="inspector-artwork-card"
+                  style={{ opacity: isEraActive && !item.isMatchingEra ? 0.45 : 1 }}
                   whileHover={{ y: -3, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
                   whileTap={{ scale: 0.985 }}
                 >
                   {/* Artwork Image Frame */}
                   <div className="image-box" style={{ height: '145px', borderRadius: '8px', overflow: 'hidden' }}>
-                    <ArtworkImage artworkId={item.id} alt={item.title} fit="cover" />
+                    <ArtworkImage artworkId={item.id} alt={formatArtworkTitle ? formatArtworkTitle(item) : (item.titleZh || item.title)} fit="cover" />
                   </div>
 
                   {/* Info Header */}
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
-                      <span className={item.category === 'architecture' ? 'chip chip-green' : 'chip chip-blue'} style={{ fontSize: '0.68rem', padding: '2px 7px' }}>
-                        {item.category === 'architecture' ? <Landmark size={10} /> : <Palette size={10} />}
-                        {item.movementName}
-                      </span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem', flexWrap: 'wrap', gap: '4px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <span className={item.category === 'architecture' ? 'chip chip-green' : 'chip chip-blue'} style={{ fontSize: '0.68rem', padding: '2px 7px' }}>
+                          {item.category === 'architecture' ? <Landmark size={10} /> : <Palette size={10} />}
+                          {item.movementName}
+                        </span>
+                        {isEraActive && item.isMatchingEra && (
+                          <span className="chip chip-sage" style={{ fontSize: '0.62rem', padding: '1px 6px' }}>
+                            时期契合
+                          </span>
+                        )}
+                      </div>
                       <span style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>
                         {item.date}
                       </span>
                     </div>
 
                     <h3 style={{ fontSize: '0.98rem', fontFamily: 'var(--font-serif)', fontWeight: 600, margin: '0 0 0.2rem 0', color: 'var(--text-primary)' }}>
-                      {item.titleZh || item.title}
+                      {formatArtworkTitle ? formatArtworkTitle(item) : (item.titleZh || item.title)}
                     </h3>
                     <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '0.45rem' }}>
                       {item.artistEnglishName || item.artistName}

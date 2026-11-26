@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext, useCallback } from 'react';
+import React, { useState, useEffect, useContext, useCallback, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { artData } from '../data/artData';
 import { questionBankService } from '../services/questionBankService';
@@ -6,7 +6,6 @@ import { AppContext } from '../context/AppContext';
 import MouseSpotlight from '../components/MouseSpotlight';
 import { ArtworkImage } from '../components/ArtworkImage';
 import {
-  RotateCw,
   ArrowLeft,
   ArrowRight,
   Shuffle,
@@ -16,28 +15,48 @@ import {
   Sparkles,
   Check,
   BookmarkCheck,
-  BookmarkPlus
+  BookmarkPlus,
+  Clock
 } from 'lucide-react';
 
 const EASE = [0.16, 1, 0.3, 1];
 
 export default function Flashcards() {
-  const { language } = useContext(AppContext);
+  const { language, progress, updateFlashcardSrs, formatArtworkTitle } = useContext(AppContext) || {};
   const isZh = !language || language.startsWith('zh');
 
   const [activeDeckType, setActiveDeckType] = useState('arched'); // 'arched' | 'artworks'
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [srsFilter, setSrsFilter] = useState('all'); // 'all' | 'due' | 'review'
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
-  const [masteredCards, setMasteredCards] = useState(() => new Set());
-  const [reviewCards, setReviewCards] = useState(() => new Set());
+  const [shuffleSeed, setShuffleSeed] = useState(0);
   const [touchStartX, setTouchStartX] = useState(null);
   const [touchCurrentX, setTouchCurrentX] = useState(null);
   const [touchStartY, setTouchStartY] = useState(null);
   const [touchCurrentY, setTouchCurrentY] = useState(null);
 
+  const srsCards = useMemo(() => progress?.srsCards || {}, [progress?.srsCards]);
+
+  // Persistent sets derived from AppContext Leitner SRS state
+  const masteredCards = useMemo(() => {
+    const s = new Set();
+    Object.entries(srsCards).forEach(([id, meta]) => {
+      if (meta?.status === 'mastered') s.add(id);
+    });
+    return s;
+  }, [srsCards]);
+
+  const reviewCards = useMemo(() => {
+    const s = new Set();
+    Object.entries(srsCards).forEach(([id, meta]) => {
+      if (meta?.status === 'review') s.add(id);
+    });
+    return s;
+  }, [srsCards]);
+
   // ARCHED question cards conversion
-  const getArchedCards = (category) => {
+  const getArchedCards = useCallback((category) => {
     let raw = [];
     if (category === 'all') {
       raw = questionBankService.getAllQuestions();
@@ -64,37 +83,78 @@ export default function Flashcards() {
       tags: q.tags || [],
       difficulty: q.difficulty || 2
     }));
-  };
+  }, []);
 
-  // Legacy artwork visual cards
-  const getArtworkCards = (category) => {
+  // Legacy artwork visual cards (respects ARCHED EN/IT Track + UI language translation)
+  const getArtworkCards = useCallback((category) => {
     let pool = artData;
     if (category !== 'all') pool = artData.filter(m => m.category === category);
     return pool.flatMap(m =>
       m.artists.flatMap(a =>
-        a.artworks.map(w => ({
-          id: w.id,
-          cardType: 'artwork',
-          title: w.title,
-          artistName: a.name,
-          artistEnglish: a.englishName,
-          movementName: m.name,
-          category: m.category,
-          date: w.date,
-          location: w.location,
-          notes: w.notes,
-          knowledgePoints: w.knowledgePoints || [],
-          frontZh: `请识别这件${m.category === 'architecture' ? '经典建筑地标' : '艺术名作'}的作者与流派背景`,
-          frontEn: `Identify the artist/architect and movement of this ${m.category === 'architecture' ? 'landmark' : 'artwork'}`,
-          backZh: `${w.title} (${a.name} / ${a.englishName}, ${w.date})\n流派：${m.name}\n${w.notes || ''}`,
-          backEn: `${w.title} (${a.englishName}, ${w.date})\nMovement: ${m.name}\n${w.notes || ''}`,
-          artworkId: w.id
-        }))
+        a.artworks.map(w => {
+          const resolvedTitle = formatArtworkTitle ? formatArtworkTitle(w) : w.title;
+          return {
+            id: w.id,
+            cardType: 'artwork',
+            title: resolvedTitle,
+            artistName: a.name,
+            artistEnglish: a.englishName,
+            movementName: m.name,
+            category: m.category,
+            date: w.date,
+            location: w.location,
+            notes: w.notes,
+            knowledgePoints: w.knowledgePoints || [],
+            frontZh: `请识别这件${m.category === 'architecture' ? '经典建筑地标' : '艺术名作'}的作者与流派背景`,
+            frontEn: `Identify the artist/architect and movement of this ${m.category === 'architecture' ? 'landmark' : 'artwork'}`,
+            backZh: `${resolvedTitle} (${a.name} / ${a.englishName}, ${w.date})\n流派：${m.name}\n${w.notes || ''}`,
+            backEn: `${resolvedTitle} (${a.englishName}, ${w.date})\nMovement: ${m.englishName}\n${w.notes || ''}`,
+            correctOptionZh: `${resolvedTitle} · ${a.name}`,
+            correctOptionEn: `${resolvedTitle} · ${a.englishName}`,
+            artworkId: w.id
+          };
+        })
       )
     );
-  };
+  }, [formatArtworkTitle]);
 
-  const [cards, setCards] = useState(() => getArchedCards('all'));
+  const baseCards = useMemo(() => {
+    return activeDeckType === 'arched' ? getArchedCards(selectedCategory) : getArtworkCards(selectedCategory);
+  }, [activeDeckType, selectedCategory, getArchedCards, getArtworkCards]);
+
+  const cards = useMemo(() => {
+    const now = Date.now();
+    let list = baseCards;
+    if (srsFilter === 'due') {
+      list = baseCards.filter(c => {
+        const meta = srsCards[c.id];
+        if (!meta) return true; // unseen cards are due
+        return !meta.nextReviewAt || meta.nextReviewAt <= now;
+      });
+    } else if (srsFilter === 'review') {
+      list = baseCards.filter(c => srsCards[c.id]?.status === 'review');
+    }
+    if (shuffleSeed > 0) {
+      return [...list].sort(() => Math.random() - 0.5);
+    }
+    return list;
+  }, [baseCards, srsFilter, srsCards, shuffleSeed]);
+
+  const dueCount = useMemo(() => {
+    const now = Date.now();
+    return baseCards.filter(c => {
+      const meta = srsCards[c.id];
+      return !meta || !meta.nextReviewAt || meta.nextReviewAt <= now;
+    }).length;
+  }, [baseCards, srsCards]);
+
+  // Clamp index if filtering changes length
+  useEffect(() => {
+    if (cards.length > 0 && currentIndex >= cards.length) {
+      setCurrentIndex(0);
+      setIsFlipped(false);
+    }
+  }, [cards.length, currentIndex]);
 
   const CATEGORIES = activeDeckType === 'arched'
     ? [
@@ -114,16 +174,12 @@ export default function Flashcards() {
   const handleDeckTypeChange = (type) => {
     setActiveDeckType(type);
     setSelectedCategory('all');
-    const newCards = type === 'arched' ? getArchedCards('all') : getArtworkCards('all');
-    setCards(newCards);
     setCurrentIndex(0);
     setIsFlipped(false);
   };
 
   const handleCategoryChange = (cat) => {
     setSelectedCategory(cat);
-    const newCards = activeDeckType === 'arched' ? getArchedCards(cat) : getArtworkCards(cat);
-    setCards(newCards);
     setCurrentIndex(0);
     setIsFlipped(false);
   };
@@ -143,45 +199,27 @@ export default function Flashcards() {
   const handleShuffle = () => {
     if (cards.length === 0) return;
     setIsFlipped(false);
-    setCards([...cards].sort(() => Math.random() - 0.5));
+    setShuffleSeed(s => s + 1);
     setCurrentIndex(0);
   };
 
-  // Spaced Repetition Mastery Tracking
+  // Persistent Leitner Spaced Repetition Mastery Tracking
   const toggleMastered = (cardId) => {
-    setMasteredCards(prev => {
-      const next = new Set(prev);
-      if (next.has(cardId)) {
-        next.delete(cardId);
-      } else {
-        next.add(cardId);
-        // Remove from review if mastered
-        setReviewCards(r => {
-          const nextR = new Set(r);
-          nextR.delete(cardId);
-          return nextR;
-        });
-      }
-      return next;
-    });
+    if (!updateFlashcardSrs) return;
+    if (masteredCards.has(cardId)) {
+      updateFlashcardSrs(cardId, 'reset');
+    } else {
+      updateFlashcardSrs(cardId, 'mastered');
+    }
   };
 
   const toggleReview = (cardId) => {
-    setReviewCards(prev => {
-      const next = new Set(prev);
-      if (next.has(cardId)) {
-        next.delete(cardId);
-      } else {
-        next.add(cardId);
-        // Remove from mastered if needs review
-        setMasteredCards(m => {
-          const nextM = new Set(m);
-          nextM.delete(cardId);
-          return nextM;
-        });
-      }
-      return next;
-    });
+    if (!updateFlashcardSrs) return;
+    if (reviewCards.has(cardId)) {
+      updateFlashcardSrs(cardId, 'reset');
+    } else {
+      updateFlashcardSrs(cardId, 'review');
+    }
   };
 
   // Keyboard navigation
@@ -250,6 +288,7 @@ export default function Flashcards() {
   const currentCard = cards.length > 0 ? cards[currentIndex] : null;
   const isCurrentMastered = currentCard && masteredCards.has(currentCard.id);
   const isCurrentReview = currentCard && reviewCards.has(currentCard.id);
+  const currentSrsMeta = currentCard ? srsCards[currentCard.id] : null;
 
   return (
     <MouseSpotlight>
@@ -263,18 +302,11 @@ export default function Flashcards() {
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: '1.8rem' }}>
           <div className="chip chip-terracotta" style={{ marginBottom: '0.65rem' }}>
-            <Layers size={11} /> {isZh ? '3D 记忆抽认卡' : '3D Study Flashcards'}
+            <Layers size={11} /> {isZh ? '3D 间隔记忆抽认卡 (SRS)' : '3D Spaced Repetition Flashcards'}
           </div>
-          <h1 style={{ marginBottom: '0.35rem', fontSize: '2rem' }}>
-            {isZh ? '沉浸式大纲核心记忆卡' : 'Interactive Knowledge Flashcards'}
+          <h1 style={{ marginBottom: '0.85rem', fontSize: '2rem' }}>
+            {isZh ? '大纲核心记忆卡片库' : 'Knowledge Flashcards'}
           </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '1.2rem' }}>
-            {isZh ? (
-              <>点击卡片或按 <strong>空格键</strong> 翻转 · 按 <strong>← →</strong> 或<strong>左右滑动</strong>快速切题</>
-            ) : (
-              <>Tap card or press <strong>Space</strong> to flip · Press <strong>← →</strong> or <strong>swipe</strong> to navigate</>
-            )}
-          </p>
 
           {/* Mode Selector (ARCHED Syllabus vs Artwork Gallery) */}
           <div style={{ display: 'inline-flex', padding: '4px', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-pill)', border: '1px solid var(--border-hairline)', marginBottom: '1.1rem' }}>
@@ -336,20 +368,41 @@ export default function Flashcards() {
           </div>
         </div>
 
-        {/* Spaced Repetition Session Progress */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '640px', margin: '0 auto 1rem auto', padding: '0 0.5rem', fontSize: '0.82rem', color: 'var(--text-tertiary)', flexWrap: 'wrap', gap: '0.5rem' }}>
-          <div>
-            {isZh ? '进度：' : 'Card: '}
-            <strong style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>
-              {cards.length > 0 ? currentIndex + 1 : 0}
-            </strong> / {cards.length}
+        {/* Spaced Repetition Filter & Progress Strip */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '640px', margin: '0 auto 1rem auto', padding: '0 0.25rem', fontSize: '0.8rem', color: 'var(--text-tertiary)', flexWrap: 'wrap', gap: '0.65rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            {[
+              { id: 'all', label: isZh ? `全部 (${baseCards.length})` : `All (${baseCards.length})` },
+              { id: 'due', label: isZh ? `到期复习 (${dueCount})` : `Due (${dueCount})` },
+              { id: 'review', label: isZh ? `待加强 (${reviewCards.size})` : `Review (${reviewCards.size})` }
+            ].map(f => (
+              <button
+                key={f.id}
+                type="button"
+                className={`btn ${srsFilter === f.id ? 'btn-primary' : 'btn-outline'}`}
+                onClick={() => {
+                  setSrsFilter(f.id);
+                  setCurrentIndex(0);
+                  setIsFlipped(false);
+                }}
+                style={{ borderRadius: 'var(--radius-pill)', padding: '3px 10px', fontSize: '0.74rem' }}
+              >
+                {f.id === 'due' && <Clock size={11} />}
+                {f.label}
+              </button>
+            ))}
           </div>
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+            <span>
+              <strong style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}>
+                {cards.length > 0 ? currentIndex + 1 : 0}
+              </strong> / {cards.length}
+            </span>
             <span style={{ color: 'var(--accent-sage)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <BookmarkCheck size={13} /> {isZh ? '已掌握' : 'Mastered'}: <strong>{masteredCards.size}</strong>
+              <BookmarkCheck size={13} /> <strong>{masteredCards.size}</strong>
             </span>
             <span style={{ color: 'var(--accent-ochre)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-              <BookmarkPlus size={13} /> {isZh ? '待复习' : 'Review'}: <strong>{reviewCards.size}</strong>
+              <BookmarkPlus size={13} /> <strong>{reviewCards.size}</strong>
             </span>
           </div>
         </div>
@@ -409,6 +462,11 @@ export default function Flashcards() {
                           {currentCard.subCategory}
                         </span>
                       )}
+                      {currentSrsMeta?.box && (
+                        <span className="chip chip-ochre" style={{ fontSize: '0.7rem', fontFamily: 'var(--font-mono)' }}>
+                          Box {currentSrsMeta.box}/5
+                        </span>
+                      )}
                     </div>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)', fontWeight: 600 }}>
                       #{currentIndex + 1}
@@ -463,11 +521,6 @@ export default function Flashcards() {
                         {currentCard.frontEn}
                       </p>
                     )}
-                  </div>
-
-                  <div style={{ textAlign: 'center', color: 'var(--text-tertiary)', fontSize: '0.82rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
-                    <RotateCw size={13} style={{ color: 'var(--accent-blue)' }} />
-                    {isZh ? '轻触卡片或按空格键揭晓答案与深度考点' : 'Tap card or press Space to reveal answer'}
                   </div>
                 </div>
 
@@ -526,11 +579,6 @@ export default function Flashcards() {
                           : (currentCard.explanationEn || currentCard.notes || currentCard.backEn)}
                       </p>
                     </div>
-                  </div>
-
-                  <div style={{ textAlign: 'center', color: 'var(--text-tertiary)', fontSize: '0.82rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '0.8rem' }}>
-                    <RotateCw size={13} style={{ color: 'var(--accent-sage)' }} />
-                    {isZh ? '轻触卡片翻回正面' : 'Tap card to flip back'}
                   </div>
                 </div>
               </motion.div>

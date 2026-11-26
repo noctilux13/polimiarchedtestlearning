@@ -24,7 +24,7 @@ import {
 const EASE = [0.16, 1, 0.3, 1];
 
 export default function Timeline() {
-  const { t, l, lArray, resolveArtistAvatar } = useContext(AppContext);
+  const { t, l, lArray, resolveArtistAvatar, formatArtworkTitle } = useContext(AppContext);
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [sortOrder, setSortOrder] = useState('asc'); // 'asc' = 900 -> 2025, 'desc' = 2025 -> 900
 
@@ -330,9 +330,14 @@ export default function Timeline() {
                                       position: 'relative',
                                       display: 'block'
                                     }}
-                                    title={`${work.titleEn || work.title} (${work.artistName})`}
+                                    title={`${formatArtworkTitle ? formatArtworkTitle(work) : (work.titleEn || work.title)} (${work.artistName})`}
                                   >
-                                    <ArtworkImage artworkId={work.id} alt={work.title} fit="cover" />
+                                    <ArtworkImage
+                                      artworkId={work.id}
+                                      alt={formatArtworkTitle ? formatArtworkTitle(work) : work.title}
+                                      title={formatArtworkTitle ? formatArtworkTitle(work) : work.title}
+                                      fit="cover"
+                                    />
                                   </Link>
                                 </motion.div>
                               ))}

@@ -544,6 +544,29 @@ export async function executeSandboxedTool(toolName, rawParams = {}) {
 
       case 'generate_questions': {
         let domain = params.domain || 'avant_garde';
+        if (params.focusMistakes || params.weakPoints) {
+          try {
+            const rawProgress = globalThis.localStorage?.getItem('artProgress');
+            if (rawProgress) {
+              const p = JSON.parse(rawProgress);
+              const domainStats = p.domainStats || {};
+              let lowestAcc = 101;
+              let weakestDomain = null;
+              for (const [dKey, s] of Object.entries(domainStats)) {
+                if (s && s.attempts > 0) {
+                  const acc = (s.correct / s.attempts) * 100;
+                  if (acc < lowestAcc) {
+                    lowestAcc = acc;
+                    weakestDomain = dKey;
+                  }
+                }
+              }
+              if (weakestDomain && CURATED_GENERATION_TEMPLATES[weakestDomain]) {
+                domain = weakestDomain;
+              }
+            }
+          } catch {}
+        }
         if (!CURATED_GENERATION_TEMPLATES[domain]) {
           domain = 'avant_garde';
         }
@@ -568,7 +591,9 @@ export async function executeSandboxedTool(toolName, rawParams = {}) {
             explanationEn: tpl.explanationEn,
             tags: [...tpl.tags],
             difficulty: params.difficulty || tpl.difficulty || 2,
-            image: tpl.image || null
+            image: tpl.image || null,
+            option5Zh: tpl.option5Zh || '以上均不符合考纲标准历史界定',
+            option5En: tpl.option5En || 'None of the above complies with canonical historiographical criteria'
           };
 
           if (params.autoAdd) {
@@ -601,6 +626,12 @@ export async function executeSandboxedTool(toolName, rawParams = {}) {
         }
         if (typeof params?.negativeScoring === 'boolean') {
           nextConfig.negativeScoring = params.negativeScoring;
+        }
+        if (typeof params?.fiveOptionMode === 'boolean') {
+          nextConfig.fiveOptionMode = params.fiveOptionMode;
+        }
+        if (params?.scoringScale === 'polimi' || params?.scoringScale === 'cisia') {
+          nextConfig.scoringScale = params.scoringScale;
         }
 
         try {

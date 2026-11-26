@@ -13,7 +13,7 @@ const EASE = [0.16, 1, 0.3, 1];
 
 export default function ArtworkDetail() {
   const { movementId, artistId, id } = useParams();
-  const { markArtworkViewed, progress, toggleFavorite, apiKey, cfWorkerUrl, customImages, t, l, lArray, openAiAssistant } = useContext(AppContext) || {};
+  const { markArtworkViewed, progress, toggleFavorite, apiKey, cfWorkerUrl, customImages, t, l, lArray, openAiAssistant, formatArtworkTitle, getArtworkTitleParts } = useContext(AppContext) || {};
 
   const [isZoomed, setIsZoomed] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -28,6 +28,10 @@ export default function ArtworkDetail() {
   const isFav = (progress?.favorites || []).includes(artwork?.id);
   const isArch = movement?.category === 'architecture';
   const isCustomized = Boolean(customImages?.[`artwork:${artwork?.id}`] || customImages?.[artwork?.id]);
+  const titleParts = artwork && getArtworkTitleParts
+    ? getArtworkTitleParts(artwork)
+    : { primary: artwork?.title || '', translation: null, full: artwork?.title || '', hasTranslation: false };
+  const formattedTitle = titleParts.full || artwork?.title || '';
 
   useEffect(() => {
     if (artwork && markArtworkViewed) markArtworkViewed(artwork.id);
@@ -53,7 +57,7 @@ export default function ArtworkDetail() {
     setAiError('');
     try {
       const res = await generateArtworkDeepDive(
-        artwork.title,
+        formattedTitle,
         artist.englishName || artist.name,
         movement.englishName,
         lArray ? lArray(artwork, 'knowledgePoints', 'artworks') : artwork.knowledgePoints
@@ -82,7 +86,7 @@ export default function ArtworkDetail() {
           <ChevronRight size={12} />
           <Link to={`/artist/${movement.id}/${artist.id}`}>{artist.englishName || artist.name}</Link>
           <ChevronRight size={12} />
-          <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{artwork.title}</span>
+          <span style={{ color: 'var(--text-primary)', fontWeight: 500 }}>{formattedTitle}</span>
         </div>
 
         {/* Header Card */}
@@ -111,7 +115,12 @@ export default function ArtworkDetail() {
               </div>
 
               <h1 style={{ fontSize: 'clamp(1.85rem, 3.6vw, 2.5rem)', margin: '0 0 0.3rem 0' }}>
-                {artwork.title}
+                {titleParts.primary}
+                {titleParts.hasTranslation && (
+                  <span style={{ fontSize: '0.62em', fontWeight: 400, color: 'var(--text-secondary)', fontFamily: 'var(--font-sans)', marginLeft: '0.5rem' }}>
+                    ({titleParts.translation})
+                  </span>
+                )}
               </h1>
 
               <div style={{ fontSize: '1rem', color: 'var(--text-secondary)' }}>
@@ -185,7 +194,7 @@ export default function ArtworkDetail() {
               }}
               onClick={() => setIsZoomed(true)}
             >
-              <ArtworkImage artworkId={artwork.id} alt={artwork.title} fit="contain" showMetaBadge={true} />
+              <ArtworkImage artworkId={artwork.id} alt={formattedTitle} title={formattedTitle} fit="contain" showMetaBadge={true} />
               
               <button
                 type="button"
@@ -309,7 +318,7 @@ export default function ArtworkDetail() {
               <motion.button
                 className="btn btn-outline"
                 onClick={() => openAiAssistant && openAiAssistant({
-                  title: artwork.title,
+                  title: formattedTitle,
                   artistName: artist.name,
                   movementName: movement.name,
                   details: artwork.notes
@@ -406,13 +415,14 @@ export default function ArtworkDetail() {
                 <div style={{ maxHeight: '82vh', maxWidth: '90vw', overflow: 'hidden', borderRadius: 'var(--radius-sm)' }}>
                   <ArtworkImage
                     artworkId={artwork.id}
-                    alt={artwork.title}
+                    alt={formattedTitle}
+                    title={formattedTitle}
                     fit="contain"
                     style={{ maxHeight: '80vh', maxWidth: '88vw' }}
                   />
                 </div>
                 <div style={{ marginTop: '0.75rem', textAlign: 'center', color: 'rgba(255,255,255,0.9)' }}>
-                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.1rem', fontWeight: 500 }}>{artwork.title}</div>
+                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.1rem', fontWeight: 500 }}>{formattedTitle}</div>
                   <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)' }}>
                     {artist.englishName || artist.name} · {artwork.date} · {artwork.location}
                   </div>
@@ -428,7 +438,7 @@ export default function ArtworkDetail() {
           onClose={() => setShowUploadModal(false)}
           targetType="artwork"
           targetId={artwork.id}
-          title={artwork.title}
+          title={formattedTitle}
         />
       </motion.div>
     </MouseSpotlight>

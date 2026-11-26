@@ -16,7 +16,7 @@ const fadeUp = {
 };
 
 export default function Home() {
-  const { t, l, lArray } = useContext(AppContext);
+  const { t, l, lArray, formatArtworkTitle } = useContext(AppContext);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
 
@@ -35,7 +35,14 @@ export default function Home() {
     if (!term) return true;
     const matchesMovement = m.name.toLowerCase().includes(term) || m.englishName.toLowerCase().includes(term);
     const matchesArtist = m.artists.some(a => a.name.toLowerCase().includes(term) || a.englishName.toLowerCase().includes(term));
-    const matchesArtwork = m.artists.some(a => a.artworks.some(w => w.title.toLowerCase().includes(term) || (w.notes && w.notes.toLowerCase().includes(term))));
+    const matchesArtwork = m.artists.some(a => a.artworks.some(w =>
+      (w.title && w.title.toLowerCase().includes(term)) ||
+      (w.titleEn && w.titleEn.toLowerCase().includes(term)) ||
+      (w.titleIt && w.titleIt.toLowerCase().includes(term)) ||
+      (w.titleZh && w.titleZh.toLowerCase().includes(term)) ||
+      (w.titleEs && w.titleEs.toLowerCase().includes(term)) ||
+      (w.notes && w.notes.toLowerCase().includes(term))
+    ));
     return matchesMovement || matchesArtist || matchesArtwork;
   });
 
@@ -172,7 +179,7 @@ export default function Home() {
                 margin: '0 0 0.75rem 0',
                 maxWidth: '560px'
               }}>
-                {t('home.explorerSubtitle', '基于三维地理空间整合 135+ 件代表作与建筑地标。支持启用摄像头隔空手势旋转地球仪、缩放视野及选看作品。')}
+                {t('home.explorerSubtitle', '基于三维地理空间整合 154 件代表作与建筑地标。支持启用摄像头隔空手势旋转地球仪、缩放视野及选看作品。')}
               </p>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.72rem', color: 'var(--text-tertiary)' }}>
@@ -342,7 +349,12 @@ export default function Home() {
                           {/* Image Box 16:10 Frame */}
                           {firstArtwork && (
                             <div className="image-box" style={{ height: '175px', marginBottom: '1.1rem' }}>
-                              <ArtworkImage artworkId={firstArtwork.id} alt={firstArtwork.title} className="w-full h-full object-cover" />
+                              <ArtworkImage
+                                artworkId={firstArtwork.id}
+                                alt={formatArtworkTitle ? formatArtworkTitle(firstArtwork) : firstArtwork.title}
+                                title={formatArtworkTitle ? formatArtworkTitle(firstArtwork) : firstArtwork.title}
+                                className="w-full h-full object-cover"
+                              />
                             </div>
                           )}
 

@@ -11,8 +11,7 @@
  * 
  * Strict Knowledge Graph Boundary: 21 periods, 66 figures, 154 artworks in artData.js.
  * Balanced Distribution: Exactly 80 A (0), 80 B (1), 80 C (2), 80 D (3) (25.0% each, Chi-Square = 0.000).
- * Strict Bilingual Schema: questionZh, questionEn, optionsZh [4], optionsEn [4],
- * correctAnswer (0..3), explanationZh, explanationEn, tags, difficulty (1..3).
+ * Bilingual Schema + Tailored CISIA 5th Distractor (option5Zh, option5En).
  */
 
 export const ARCHED_QUESTION_BANK = [
@@ -47,7 +46,9 @@ export const ARCHED_QUESTION_BANK = [
       "Expressionism",
       "Pop Art"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Pop Art, Expressionism, Neoclassicism, Impressionism",
+    "option5Zh": "波普艺术、表现主义、新古典主义、印象派"
   },
   {
     "id": "arched_002",
@@ -83,7 +84,9 @@ export const ARCHED_QUESTION_BANK = [
       "Neoclassical",
       "Modern"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Renaissance -> Gothic -> Neoclassical -> Baroque -> Modern -> Romanesque",
+    "option5Zh": "文艺复兴 -> 哥特式 -> 新古典主义 -> 巴洛克 -> 现代主义 -> 罗马风"
   },
   {
     "id": "arched_003",
@@ -114,7 +117,9 @@ export const ARCHED_QUESTION_BANK = [
       "Bauhaus",
       "Surrealism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Surrealist Manifesto (1924) -> Bauhaus Manifesto (1919) -> Futurist Manifesto (1909)",
+    "option5Zh": "超现实主义第一宣言 (1924) -> 包豪斯宣言 (1919) -> 未来主义宣言 (1909)"
   },
   {
     "id": "arched_004",
@@ -146,7 +151,9 @@ export const ARCHED_QUESTION_BANK = [
       "Bramante",
       "Palladio"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Brunelleschi -> Palladio -> Giulio Romano -> Bramante",
+    "option5Zh": "布鲁内莱斯基 -> 帕拉第奥 -> 朱利奥·罗马诺 -> 伯拉孟特"
   },
   {
     "id": "arched_005",
@@ -179,7 +186,9 @@ export const ARCHED_QUESTION_BANK = [
       "Baroque",
       "Neoclassical"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Renaissance -> Romanesque -> Neoclassical -> Gothic",
+    "option5Zh": "文艺复兴建筑 -> 罗马式建筑 -> 新古典主义建筑 -> 哥特式建筑"
   },
   {
     "id": "arched_006",
@@ -210,7 +219,9 @@ export const ARCHED_QUESTION_BANK = [
       "Arts and Crafts",
       "Bauhaus"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Deutscher Werkbund -> Art Nouveau -> Arts and Crafts -> Bauhaus",
+    "option5Zh": "德意志制造联盟 -> 新艺术运动 -> 工艺美术运动 -> 包豪斯"
   },
   {
     "id": "arched_007",
@@ -241,7 +252,9 @@ export const ARCHED_QUESTION_BANK = [
       "Abstract Expressionism",
       "Pop Art"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Pop Art -> Surrealism -> Abstract Expressionism -> Dada",
+    "option5Zh": "波普艺术 -> 超现实主义 -> 抽象表现主义 -> 达达主义"
   },
   {
     "id": "arched_008",
@@ -273,7 +286,9 @@ export const ARCHED_QUESTION_BANK = [
       "Baroque",
       "Industrial"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Basilica di Sant'Ambrogio (1099) -> Eiffel Tower (1889) -> Sant'Ivo alla Sapienza (1660) -> Florence Cathedral Dome (1436)",
+    "option5Zh": "米兰圣安布罗焦圣殿 (1099) -> 巴黎埃菲尔铁塔 (1889) -> 罗马圣依佛堂 (1660) -> 佛罗伦萨百花大教堂穹顶 (1436)"
   },
   {
     "id": "arched_009",
@@ -304,7 +319,9 @@ export const ARCHED_QUESTION_BANK = [
       "Neoclassical",
       "Romanticism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Baroque -> Neoclassicism -> Romanticism -> Rococo",
+    "option5Zh": "巴洛克 -> 新古典主义 -> 浪漫主义 -> 洛可可"
   },
   {
     "id": "arched_010",
@@ -338,7 +355,9 @@ export const ARCHED_QUESTION_BANK = [
       "Bauhaus",
       "Le Corbusier"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Crystal Palace (1851) -> Villa Savoye (1929) -> Bauhaus Dessau (1925) -> Eiffel Tower (1889)",
+    "option5Zh": "伦敦水晶宫 (1851) -> 萨伏伊别墅 (1929) -> 德绍包豪斯校舍 (1925) -> 巴黎埃菲尔铁塔 (1889)"
   },
   {
     "id": "arched_011",
@@ -368,7 +387,9 @@ export const ARCHED_QUESTION_BANK = [
       "Gothic",
       "Vaulting"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Romanesque Barrel Vault -> English Fan Vault -> Quadripartite Ribbed Vault -> Sexpartite Ribbed Vault",
+    "option5Zh": "罗马风连续筒形拱 -> 英国垂直哥特扇形拱 -> 盛期哥特四分肋骨拱 -> 早期哥特六分肋骨拱"
   },
   {
     "id": "arched_012",
@@ -402,7 +423,9 @@ export const ARCHED_QUESTION_BANK = [
       "Michelangelo",
       "Palladio"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Leon Battista Alberti -> Filippo Brunelleschi -> Donato Bramante -> Andrea Palladio",
+    "option5Zh": "莱昂·巴蒂斯塔·阿尔贝蒂 -> 菲利波·布鲁内莱斯基 -> 多纳托·伯拉孟特 -> 安德烈·帕拉第奥"
   },
   {
     "id": "arched_013",
@@ -433,7 +456,9 @@ export const ARCHED_QUESTION_BANK = [
       "Baroque",
       "Neoclassical"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Pazzi Chapel (1443) -> Basilica of Superga (1717) -> San Carlo alle Quattro Fontane (1638) -> Tempietto di San Pietro (1502)",
+    "option5Zh": "帕齐礼拜堂 (1443) -> 都灵苏佩尔加大教堂 (1717) -> 罗马四喷泉圣卡罗堂 (1638) -> 坦比哀多礼拜堂 (1502)"
   },
   {
     "id": "arched_014",
@@ -464,7 +489,9 @@ export const ARCHED_QUESTION_BANK = [
       "Skyscrapers",
       "Modernism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Eiffel Tower (1889) -> Crystal Palace (1851) -> Carson Pirie Scott (1899) -> Bauhaus Dessau (1925)",
+    "option5Zh": "巴黎埃菲尔铁塔 (1889) -> 伦敦水晶宫 (1851) -> 卡森·皮里·斯科特百货大楼 (1899) -> 德绍包豪斯校舍 (1925)"
   },
   {
     "id": "arched_015",
@@ -496,7 +523,9 @@ export const ARCHED_QUESTION_BANK = [
       "Surrealism",
       "Rationalism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "First Futurist Manifesto -> De Stijl Magazine -> First Surrealist Manifesto -> Gruppo 7 Rationalist Manifesto",
+    "option5Zh": "未来主义第一宣言 -> 荷兰风格派创刊 -> 超现实主义第一宣言 -> 意大利理性主义“七人团”宣言"
   },
   {
     "id": "arched_016",
@@ -528,7 +557,9 @@ export const ARCHED_QUESTION_BANK = [
       "Borromini",
       "Baroque"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "San Carlo alle Quattro Fontane -> Villa Rotonda -> Superga Basilica -> Sant'Andrea in Mantua",
+    "option5Zh": "四喷泉圣卡罗堂 -> 圆厅别墅 -> 苏佩加圣殿 -> 圣安德肋圣殿"
   },
   {
     "id": "arched_017",
@@ -560,7 +591,9 @@ export const ARCHED_QUESTION_BANK = [
       "Vignola",
       "Palladio"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Palladio's I quattro libri (1570) -> Alberti's De re aedificatoria (1452) -> Vignola's Regola delli cinque ordini (1562)",
+    "option5Zh": "帕拉第奥《建筑四书》 (1570) -> 阿尔贝蒂《论建筑》 (1452) -> 维尼奥拉《五种柱式规范》 (1562)"
   },
   {
     "id": "arched_018",
@@ -594,7 +627,9 @@ export const ARCHED_QUESTION_BANK = [
       "Gropius",
       "Mies"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Fagus Factory -> AEG Turbine Factory -> Barcelona Pavilion -> Wainwright Building",
+    "option5Zh": "法古斯工厂 -> AEG透平机车间 -> 巴塞罗那德国馆 -> 温赖特大厦"
   },
   {
     "id": "arched_019",
@@ -626,7 +661,9 @@ export const ARCHED_QUESTION_BANK = [
       "Surrealism",
       "Spatialism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Surrealism -> Futurism -> Metaphysical Art -> Spatialism",
+    "option5Zh": "超现实主义 -> 未来主义 -> 形而上画派 -> 空间主义"
   },
   {
     "id": "arched_020",
@@ -657,7 +694,9 @@ export const ARCHED_QUESTION_BANK = [
       "LeCorbusier",
       "Wright"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Fallingwater (1935) -> Bauhaus Dessau (1925) -> Villa Savoye (1931) -> Fagus Factory (1911)",
+    "option5Zh": "流水别墅 (1935) -> 德绍包豪斯校舍 (1925) -> 萨伏伊别墅 (1931) -> 法古斯鞋楦厂 (1911)"
   },
   {
     "id": "arched_021",
@@ -689,7 +728,9 @@ export const ARCHED_QUESTION_BANK = [
       "Renaissance",
       "Baroque"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Gothic pointed arch -> Romanesque round arch -> Renaissance classical arch -> Baroque broken pediment",
+    "option5Zh": "哥特式尖券 -> 罗马风半圆拱 -> 文艺复兴半圆拱 -> 巴洛克断山花"
   },
   {
     "id": "arched_022",
@@ -721,7 +762,9 @@ export const ARCHED_QUESTION_BANK = [
       "Alberti",
       "Palladio"
     ],
-    "difficulty": 3
+    "difficulty": 3,
+    "option5En": "Alberti (1452) -> Serlio (1537) -> Palladio (1570) -> Vignola (1562)",
+    "option5Zh": "阿尔伯蒂《论建筑》(1452) -> 塞尔利奥《建筑通论》(1537) -> 帕拉第奥《建筑四书》(1570) -> 维尼奥拉《五种柱式规范》(1562)"
   },
   {
     "id": "arched_023",
@@ -752,7 +795,9 @@ export const ARCHED_QUESTION_BANK = [
       "Painting",
       "Sculpture"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Unique Forms of Continuity in Space (1913) -> The City Rises (1910) -> The Street Enters the House (1911)",
+    "option5Zh": "《空间中连续性的唯一形体》 (1913) -> 《崛起中的城市》 (1910) -> 《街道进入房屋》 (1911)"
   },
   {
     "id": "arched_024",
@@ -783,7 +828,9 @@ export const ARCHED_QUESTION_BANK = [
       "Minimalism",
       "Conceptual Art"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Abstract Expressionism -> Conceptual Art -> Pop Art -> Minimal Art",
+    "option5Zh": "抽象表现主义 -> 概念艺术 -> 波普艺术 -> 极简主义"
   },
   {
     "id": "arched_025",
@@ -817,7 +864,9 @@ export const ARCHED_QUESTION_BANK = [
       "Michelangelo",
       "Bernini"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Bramante -> Bernini -> Maderno -> Michelangelo",
+    "option5Zh": "伯拉孟特 -> 贝尼尼 -> 马代尔诺 -> 米开朗基罗"
   },
   {
     "id": "arched_026",
@@ -848,7 +897,9 @@ export const ARCHED_QUESTION_BANK = [
       "Contemporary",
       "Museums"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Centre Pompidou (1977) -> The Shard London (2012) -> MAXXI Rome (2009) -> Guggenheim Bilbao (1997)",
+    "option5Zh": "巴黎蓬皮杜国家艺术文化中心 (1977) -> 伦敦碎片大厦 (2012) -> 罗马国立二十一世纪艺术博物馆MAXXI (2009) -> 毕尔巴鄂古根海姆博物馆 (1997)"
   },
   {
     "id": "arched_027",
@@ -879,7 +930,9 @@ export const ARCHED_QUESTION_BANK = [
       "Industrial",
       "IronArchitecture"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "The Crystal Palace (1851) -> Eiffel Tower (1889) -> Hôtel Tassel (1893) -> Casa Milà (1906)",
+    "option5Zh": "伦敦水晶宫 (1851) -> 巴黎埃菲尔铁塔 (1889) -> 维克多·奥塔塔塞尔饭店 (1893) -> 高迪巴塞罗那米拉之家 (1906)"
   },
   {
     "id": "arched_028",
@@ -910,7 +963,9 @@ export const ARCHED_QUESTION_BANK = [
       "Werkbund",
       "Bauhaus"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Deutscher Werkbund -> Wiener Werkstätte -> Bauhaus -> Vienna Secession",
+    "option5Zh": "德意志制造联盟 -> 维也纳工坊 -> 包豪斯学院 -> 维也纳分离派"
   },
   {
     "id": "arched_029",
@@ -942,7 +997,9 @@ export const ARCHED_QUESTION_BANK = [
       "ManRay",
       "Dali"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Bicycle Wheel (1913) -> Ingres's Violin (1924) -> Fountain (1917) -> Persistence of Memory (1931)",
+    "option5Zh": "杜尚《自行车轮》 (1913) -> 曼·雷《安格尔的小提琴》 (1924) -> 杜尚《泉》 (1917) -> 达利《记忆的永恒》 (1931)"
   },
   {
     "id": "arched_030",
@@ -973,7 +1030,9 @@ export const ARCHED_QUESTION_BANK = [
       "Art Deco",
       "Streamline Moderne"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Art Nouveau -> Streamline Moderne -> Mid-Century Modern -> Art Deco",
+    "option5Zh": "新艺术运动 -> 流线型现代主义 -> 中世纪现代主义 -> 装饰艺术风格"
   },
   {
     "id": "arched_031",
@@ -1005,7 +1064,9 @@ export const ARCHED_QUESTION_BANK = [
       "Renaissance",
       "Baroque"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Romanesque barrel vault -> Brunelleschi double-shell dome -> Borromini undulating oval dome -> Gothic ribbed vault and flying buttress",
+    "option5Zh": "罗马式筒形拱与十字拱 -> 布鲁内莱斯基双层八角砖石穹顶 -> 博罗米尼动态椭圆复曲面穹顶 -> 哥特式交叉肋拱顶与飞扶壁"
   },
   {
     "id": "arched_032",
@@ -1037,7 +1098,9 @@ export const ARCHED_QUESTION_BANK = [
       "DellaPorta",
       "Rome"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Façade of Church of the Gesù (1584) -> St. Peter's Square Colonnade (1667) -> San Carlo alle Quattro Fontane (1646) -> St. Peter's Baldachin (1633)",
+    "option5Zh": "耶稣堂立面 (1584) -> 圣伯多禄大广场列柱廊 (1667) -> 四喷泉圣卡罗堂 (1646) -> 圣彼得大教堂青铜华盖 (1633)"
   },
   {
     "id": "arched_033",
@@ -1068,7 +1131,9 @@ export const ARCHED_QUESTION_BANK = [
       "Le Corbusier",
       "Brutalism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Unité d'Habitation -> Villa Savoye -> Ronchamp -> Pavillon de l'Esprit Nouveau",
+    "option5Zh": "马赛公寓 -> 萨伏伊别墅 -> 朗香教堂 -> 新精神馆"
   },
   {
     "id": "arched_034",
@@ -1100,7 +1165,9 @@ export const ARCHED_QUESTION_BANK = [
       "Gruppo 7",
       "EUR"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Gruppo 7 articles -> Casa del Fascio -> EUR masterplan -> First National Exhibition",
+    "option5Zh": "七人小组宣言 -> 科莫法西斯大楼 -> EUR主规划 -> 第一届全国理性主义建筑展"
   },
   {
     "id": "arched_035",
@@ -1131,7 +1198,9 @@ export const ARCHED_QUESTION_BANK = [
       "Fontana",
       "Manzoni"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Fontana's White Manifesto (1946) -> Fontana's Buchi (1949) -> Manzoni's Artist's Shit (1961)",
+    "option5Zh": "封塔纳发表《白色的宣言》 (1946) -> 封塔纳创作《空间概念·穿孔》 (1949) -> 曼佐尼制作《艺术家之粪》 (1961)"
   },
   {
     "id": "arched_036",
@@ -1163,7 +1232,9 @@ export const ARCHED_QUESTION_BANK = [
       "Chartres",
       "Amiens"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Chartres Cathedral -> Amiens Cathedral -> Notre-Dame de Paris -> Basilica of Saint-Denis",
+    "option5Zh": "沙特尔大教堂 -> 亚眠大教堂 -> 巴黎圣母院 -> 圣丹尼斯圣殿修道院"
   },
   {
     "id": "arched_037",
@@ -1194,7 +1265,9 @@ export const ARCHED_QUESTION_BANK = [
       "Brunelleschi",
       "Alberti"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Florence Cathedral Dome (1420) -> Pazzi Chapel (1443) -> Palazzo Rucellai (1450) -> Santo Spirito (1444)",
+    "option5Zh": "佛罗伦萨圣母百花穹顶 (1420) -> 帕齐礼拜堂 (1443) -> 阿尔贝蒂鲁切拉宫 (1450) -> 布鲁内莱斯基圣灵大教堂 (1444)"
   },
   {
     "id": "arched_038",
@@ -1225,7 +1298,9 @@ export const ARCHED_QUESTION_BANK = [
       "Palladio",
       "Mannerism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Palazzo Medici Riccardi -> Villa Rotonda -> Palazzo Te -> Palazzo Farnese",
+    "option5Zh": "美第奇-里卡尔迪宫 -> 圆厅别墅 -> 苔庄园 -> 法尔内塞宫"
   },
   {
     "id": "arched_039",
@@ -1256,7 +1331,9 @@ export const ARCHED_QUESTION_BANK = [
       "Housing",
       "Weissenhofsiedlung"
     ],
-    "difficulty": 3
+    "difficulty": 3,
+    "option5En": "Frankfurt Kitchen -> Le Corbusier's Ville Radieuse -> Karl Marx-Hof -> Weissenhofsiedlung",
+    "option5Zh": "法兰克福厨房 -> 光辉城市 -> 卡尔·马克思大院 -> 魏森霍夫住宅展"
   },
   {
     "id": "arched_040",
@@ -1288,7 +1365,9 @@ export const ARCHED_QUESTION_BANK = [
       "HighTech",
       "Contemporary"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Mies's Barcelona Pavilion (1929) -> Centre Pompidou (1977) -> MAXXI Rome (2009) -> Wright's Guggenheim (1959)",
+    "option5Zh": "密斯·凡·德·罗巴塞罗那德国馆 (1929) -> 巴黎蓬皮杜中心 (1977) -> 扎哈·哈迪德罗马MAXXI博物馆 (2009) -> 赖特纽约古根海姆博物馆 (1959)"
   },
   {
     "id": "arched_041",
@@ -1321,7 +1400,9 @@ export const ARCHED_QUESTION_BANK = [
       "Neoplasticism",
       "Abstract Art"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_042",
@@ -1353,7 +1434,9 @@ export const ARCHED_QUESTION_BANK = [
       "Surrealism",
       "The Farm"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_043",
@@ -1385,7 +1468,9 @@ export const ARCHED_QUESTION_BANK = [
       "Action Painting",
       "Abstract Expressionism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_044",
@@ -1418,7 +1503,9 @@ export const ARCHED_QUESTION_BANK = [
       "Marilyn Diptych",
       "Silkscreen"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_045",
@@ -1450,7 +1537,9 @@ export const ARCHED_QUESTION_BANK = [
       "Pop Art",
       "Campbells Soup"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_046",
@@ -1483,7 +1572,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 1,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Andy_Warhol_by_Jack_Mitchell.jpg/800px-Andy_Warhol_by_Jack_Mitchell.jpg",
-    "fallbackImage": "/images/artworks/la-banana.jpg"
+    "fallbackImage": "/images/artworks/la-banana.jpg",
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_047",
@@ -1516,7 +1607,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 2,
     "image": "https://upload.wikimedia.org/wikipedia/en/thumb/1/1f/Campbells_Soup_Cans_MOMA.jpg/800px-Campbells_Soup_Cans_MOMA.jpg",
-    "fallbackImage": "/images/artworks/campbell-soup.jpg"
+    "fallbackImage": "/images/artworks/campbell-soup.jpg",
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_048",
@@ -1549,7 +1642,9 @@ export const ARCHED_QUESTION_BANK = [
       "Readymade",
       "Fountain"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_049",
@@ -1582,7 +1677,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 2,
     "image": "/images/artworks/nude-descending.jpg",
-    "fallbackImage": "/images/artworks/nude-descending.jpg"
+    "fallbackImage": "/images/artworks/nude-descending.jpg",
+    "option5En": "The City Rises",
+    "option5Zh": "《崛起中的城市》(The City Rises)"
   },
   {
     "id": "arched_050",
@@ -1615,7 +1712,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 1,
     "image": "https://upload.wikimedia.org/wikipedia/en/7/74/Marcel_Duchamp%2C_1919%2C_L.H.O.O.Q.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original",
-    "fallbackImage": "/images/artworks/lhooq.jpg"
+    "fallbackImage": "/images/artworks/lhooq.jpg",
+    "option5En": "Carlo Carrà",
+    "option5Zh": "卡洛·卡拉 (Carlo Carrà)"
   },
   {
     "id": "arched_051",
@@ -1648,7 +1747,9 @@ export const ARCHED_QUESTION_BANK = [
       "Readymade",
       "Kinetic"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "The City Rises",
+    "option5Zh": "《崛起中的城市》(The City Rises)"
   },
   {
     "id": "arched_052",
@@ -1680,7 +1781,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 2,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Carlo_Carr%C3%A0_1920s.jpg/800px-Carlo_Carr%C3%A0_1920s.jpg",
-    "fallbackImage": "/images/artworks/song-of-love.jpg"
+    "fallbackImage": "/images/artworks/song-of-love.jpg",
+    "option5En": "Lombard Romanesque Masters",
+    "option5Zh": "伦巴第罗曼建筑行会 (Lombard Romanesque Masters)"
   },
   {
     "id": "arched_053",
@@ -1712,7 +1815,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 2,
     "image": "/images/artworks/disquieting-muses.jpg",
-    "fallbackImage": "/images/artworks/disquieting-muses.jpg"
+    "fallbackImage": "/images/artworks/disquieting-muses.jpg",
+    "option5En": "The City Rises",
+    "option5Zh": "《崛起中的城市》(The City Rises)"
   },
   {
     "id": "arched_054",
@@ -1744,7 +1849,9 @@ export const ARCHED_QUESTION_BANK = [
       "DeChirico",
       "Painting"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "《米兰圣安布罗焦圣殿》(Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_055",
@@ -1776,7 +1883,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 1,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/The_Persistence_of_Memory_Dali.jpg/800px-The_Persistence_of_Memory_Dali.jpg",
-    "fallbackImage": "/images/artworks/persistence-of-memory.jpg"
+    "fallbackImage": "/images/artworks/persistence-of-memory.jpg",
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_056",
@@ -1808,7 +1917,9 @@ export const ARCHED_QUESTION_BANK = [
       "Magritte",
       "Semiotics"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_057",
@@ -1840,7 +1951,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 2,
     "image": "https://upload.wikimedia.org/wikipedia/en/thumb/e/eb/The_Great_Masturbator.jpg/800px-The_Great_Masturbator.jpg",
-    "fallbackImage": "/images/artworks/great-masturbator.jpg"
+    "fallbackImage": "/images/artworks/great-masturbator.jpg",
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_058",
@@ -1873,7 +1986,9 @@ export const ARCHED_QUESTION_BANK = [
       "Existentialism",
       "Walking Man"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Lombard Romanesque Masters",
+    "option5Zh": "伦巴第罗曼建筑行会 (Lombard Romanesque Masters)"
   },
   {
     "id": "arched_059",
@@ -1905,7 +2020,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 2,
     "image": "/images/artworks/walking-man-i.jpg",
-    "fallbackImage": "/images/artworks/walking-man-i.jpg"
+    "fallbackImage": "/images/artworks/walking-man-i.jpg",
+    "option5En": "Lombard Romanesque Masters",
+    "option5Zh": "伦巴第罗曼建筑行会 (Lombard Romanesque Masters)"
   },
   {
     "id": "arched_060",
@@ -1938,7 +2055,9 @@ export const ARCHED_QUESTION_BANK = [
       "Attese",
       "Italian Postwar"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_061",
@@ -1970,7 +2089,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 2,
     "image": "/images/artworks/concetto-spaziale-punctures.jpg",
-    "fallbackImage": "/images/artworks/concetto-spaziale-punctures.jpg"
+    "fallbackImage": "/images/artworks/concetto-spaziale-punctures.jpg",
+    "option5En": "Spatial Concept (Holes) (Concetto spaziale, Buchi)",
+    "option5Zh": "《空间概念·穿孔》(Concetto spaziale, Buchi)"
   },
   {
     "id": "arched_062",
@@ -2002,7 +2123,9 @@ export const ARCHED_QUESTION_BANK = [
       "Spatialism",
       "Fontana"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "The City Rises",
+    "option5Zh": "《崛起中的城市》(The City Rises)"
   },
   {
     "id": "arched_063",
@@ -2034,7 +2157,9 @@ export const ARCHED_QUESTION_BANK = [
       "Manzoni",
       "ConceptualArt"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Giorgio de Chirico",
+    "option5Zh": "乔治·德·基里科 (Giorgio de Chirico)"
   },
   {
     "id": "arched_064",
@@ -2067,7 +2192,9 @@ export const ARCHED_QUESTION_BANK = [
       "ManRay",
       "ViolonDIngres"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_065",
@@ -2100,7 +2227,9 @@ export const ARCHED_QUESTION_BANK = [
       "ManRay",
       "Photography"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_066",
@@ -2131,7 +2260,9 @@ export const ARCHED_QUESTION_BANK = [
       "PopArt",
       "Warhol"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_067",
@@ -2163,7 +2294,9 @@ export const ARCHED_QUESTION_BANK = [
       "Lichtenstein",
       "BenDayDots"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_068",
@@ -2195,7 +2328,9 @@ export const ARCHED_QUESTION_BANK = [
       "Conceptual Art",
       "Merda d artista"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_069",
@@ -2228,7 +2363,9 @@ export const ARCHED_QUESTION_BANK = [
       "Milan",
       "SantAmbrogio"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Piazza dei Miracoli & Leaning Tower",
+    "option5Zh": "比萨奇迹广场与比萨斜塔 (Piazza dei Miracoli & Leaning Tower)"
   },
   {
     "id": "arched_070",
@@ -2261,7 +2398,9 @@ export const ARCHED_QUESTION_BANK = [
       "Parma",
       "Baptistery"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_071",
@@ -2294,7 +2433,9 @@ export const ARCHED_QUESTION_BANK = [
       "Unique Forms",
       "Sculpture"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Theo van Doesburg",
+    "option5Zh": "特奥·范·杜斯堡 (Theo van Doesburg)"
   },
   {
     "id": "arched_072",
@@ -2326,7 +2467,9 @@ export const ARCHED_QUESTION_BANK = [
       "Futurism",
       "City Rises"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Piet Mondrian",
+    "option5Zh": "皮特·蒙德里安 (Piet Mondrian)"
   },
   {
     "id": "arched_073",
@@ -2358,7 +2501,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 1,
     "image": "/images/artworks/treachery-of-images.jpg",
-    "fallbackImage": "/images/artworks/treachery-of-images.jpg"
+    "fallbackImage": "/images/artworks/treachery-of-images.jpg",
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_074",
@@ -2390,7 +2535,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 1,
     "image": "/images/artworks/son-of-man.jpg",
-    "fallbackImage": "/images/artworks/son-of-man.jpg"
+    "fallbackImage": "/images/artworks/son-of-man.jpg",
+    "option5En": "The City Rises",
+    "option5Zh": "《崛起中的城市》(The City Rises)"
   },
   {
     "id": "arched_075",
@@ -2423,7 +2570,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 1,
     "image": "https://upload.wikimedia.org/wikipedia/en/thumb/f/f7/Roy_Lichtenstein_Look_Mickey.jpg/800px-Roy_Lichtenstein_Look_Mickey.jpg",
-    "fallbackImage": "/images/artworks/look-mickey.jpg"
+    "fallbackImage": "/images/artworks/look-mickey.jpg",
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_076",
@@ -2456,7 +2605,9 @@ export const ARCHED_QUESTION_BANK = [
       "Florence",
       "PalazzoVecchio"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_077",
@@ -2488,7 +2639,9 @@ export const ARCHED_QUESTION_BANK = [
       "Mondrian",
       "BroadwayBoogieWoogie"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "The City Rises",
+    "option5Zh": "《崛起中的城市》(The City Rises)"
   },
   {
     "id": "arched_078",
@@ -2521,7 +2674,9 @@ export const ARCHED_QUESTION_BANK = [
       "Paxton",
       "CrystalPalace"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_079",
@@ -2554,7 +2709,9 @@ export const ARCHED_QUESTION_BANK = [
       "Eiffel",
       "Paris"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_080",
@@ -2587,7 +2744,9 @@ export const ARCHED_QUESTION_BANK = [
       "Mendelsohn",
       "EinsteinTower"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_081",
@@ -2620,7 +2779,9 @@ export const ARCHED_QUESTION_BANK = [
       "BrunoTaut",
       "GlassPavilion"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_082",
@@ -2653,7 +2814,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 1,
     "image": "/images/artworks/broadway-boogie-woogie.jpg",
-    "fallbackImage": "/images/artworks/broadway-boogie-woogie.jpg"
+    "fallbackImage": "/images/artworks/broadway-boogie-woogie.jpg",
+    "option5En": "The City Rises",
+    "option5Zh": "《崛起中的城市》(The City Rises)"
   },
   {
     "id": "arched_083",
@@ -2686,7 +2849,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 2,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Como_-_Casa_del_Fascio.jpg/800px-Como_-_Casa_del_Fascio.jpg",
-    "fallbackImage": "/images/artworks/casa-del-fascio.jpg"
+    "fallbackImage": "/images/artworks/casa-del-fascio.jpg",
+    "option5En": "Solomon R. Guggenheim Museum, New York",
+    "option5Zh": "纽约所罗门·R·古根海姆博物馆 (Guggenheim NY)"
   },
   {
     "id": "arched_084",
@@ -2719,7 +2884,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 1,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/VillaSavoye.jpg/800px-VillaSavoye.jpg",
-    "fallbackImage": "/images/artworks/villa-savoye.jpg"
+    "fallbackImage": "/images/artworks/villa-savoye.jpg",
+    "option5En": "Solomon R. Guggenheim Museum, New York",
+    "option5Zh": "纽约所罗门·R·古根海姆博物馆 (Guggenheim NY)"
   },
   {
     "id": "arched_085",
@@ -2752,7 +2919,9 @@ export const ARCHED_QUESTION_BANK = [
       "Barcelona Pavilion",
       "Modernism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Solomon R. Guggenheim Museum, New York",
+    "option5Zh": "纽约所罗门·R·古根海姆博物馆 (Guggenheim NY)"
   },
   {
     "id": "arched_086",
@@ -2783,7 +2952,9 @@ export const ARCHED_QUESTION_BANK = [
       "Gruppo 7",
       "Terragni"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Pirelli Industrial Plant in Bicocca",
+    "option5Zh": "倍耐力比可卡工业园"
   },
   {
     "id": "arched_087",
@@ -2814,7 +2985,9 @@ export const ARCHED_QUESTION_BANK = [
       "Terragni",
       "Golden Section"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "BBPR (Banfi, Belgiojoso, Peressutti, Rogers)",
+    "option5Zh": "BBPR建筑师事务所 (班菲、贝尔焦约索、佩雷苏蒂、罗杰斯)"
   },
   {
     "id": "arched_088",
@@ -2845,7 +3018,9 @@ export const ARCHED_QUESTION_BANK = [
       "Terragni",
       "Novocomum"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Lombard Romanesque Masters",
+    "option5Zh": "伦巴第罗曼建筑行会 (Lombard Romanesque Masters)"
   },
   {
     "id": "arched_089",
@@ -2876,7 +3051,9 @@ export const ARCHED_QUESTION_BANK = [
       "Figini Pollini",
       "Olivetti"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "BBPR (Banfi, Belgiojoso, Peressutti, Rogers)",
+    "option5Zh": "BBPR建筑师事务所 (班菲、贝尔焦约索、佩雷苏蒂、罗杰斯)"
   },
   {
     "id": "arched_090",
@@ -2907,7 +3084,9 @@ export const ARCHED_QUESTION_BANK = [
       "Torre Velasca",
       "Milan"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_091",
@@ -2938,7 +3117,9 @@ export const ARCHED_QUESTION_BANK = [
       "Piacentini",
       "Stile Littorio"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Strict square modular arithmetic progression (1:1 only)",
+    "option5Zh": "绝对均分的纯正方形加减模数 (1:1)"
   },
   {
     "id": "arched_092",
@@ -2968,7 +3149,9 @@ export const ARCHED_QUESTION_BANK = [
       "Mendelsohn",
       "EinsteinTower"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Radical High-Tech steel structuralism versus historicist eclectic classical revival",
+    "option5Zh": "激进的高科技金属结构与历史主义复古之争"
   },
   {
     "id": "arched_093",
@@ -2998,7 +3181,9 @@ export const ARCHED_QUESTION_BANK = [
       "BrunoTaut",
       "GlassArchitecture"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Constructing vernacular agrarian shelters exclusively out of raw rough stone and unhewn timber",
+    "option5Zh": "完全使用当地木材与未打磨天然乱石构筑自然仿生农舍"
   },
   {
     "id": "arched_094",
@@ -3028,7 +3213,9 @@ export const ARCHED_QUESTION_BANK = [
       "Gropius",
       "FagusFactory"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Compulsory medieval monastic guild living centered on apprentice cathedral stonemasonry",
+    "option5Zh": "强制所有学生必须以中世纪修道院僧侣方式生活并从事哥特式石雕学徒训练"
   },
   {
     "id": "arched_095",
@@ -3059,7 +3246,9 @@ export const ARCHED_QUESTION_BANK = [
       "Rogers",
       "Pompidou"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Abolishing physical workshops to place first-year apprentices directly into mass-production factories",
+    "option5Zh": "完全取缔任何手工工坊，要求所有一年级新生直接进入工业流水线从事标准冲压劳动"
   },
   {
     "id": "arched_096",
@@ -3089,7 +3278,9 @@ export const ARCHED_QUESTION_BANK = [
       "Gropius",
       "Pedagogy"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Van Doesburg insisted on covering paintings in classical Chinese calligraphic colophons",
+    "option5Zh": "杜斯堡要求画作必须加入大量中文字符题跋"
   },
   {
     "id": "arched_097",
@@ -3119,7 +3310,9 @@ export const ARCHED_QUESTION_BANK = [
       "Horta",
       "HotelTassel"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "It mandated that all future German homes be constructed in traditional timber half-timbering",
+    "option5Zh": "它通过立法明令今后所有德国民宅必须回归传统木构半木结构风格"
   },
   {
     "id": "arched_098",
@@ -3149,7 +3342,9 @@ export const ARCHED_QUESTION_BANK = [
       "CatenaryArches",
       "CatalanModernisme"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Total nihilistic destruction of heritage, demolishing historical Rome and Venice with explosives",
+    "option5Zh": "彻底摧毁一切历史传统，用炸药爆破罗马与威尼斯的所有古迹"
   },
   {
     "id": "arched_099",
@@ -3182,7 +3377,9 @@ export const ARCHED_QUESTION_BANK = [
       "Catalan Modernisme",
       "Catenary Arch"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Lombard Romanesque Masters",
+    "option5Zh": "伦巴第罗曼建筑行会 (Lombard Romanesque Masters)"
   },
   {
     "id": "arched_100",
@@ -3212,7 +3409,9 @@ export const ARCHED_QUESTION_BANK = [
       "AdolfLoos",
       "Raumplan"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Burying the entire museum within natural granite cliffside caverns",
+    "option5Zh": "将整栋建筑完全掩埋于天然花岗岩悬崖岩洞内"
   },
   {
     "id": "arched_101",
@@ -3243,7 +3442,9 @@ export const ARCHED_QUESTION_BANK = [
       "Olbrich",
       "SecessionBuilding"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Lombard Romanesque Masters",
+    "option5Zh": "伦巴第罗曼建筑行会 (Lombard Romanesque Masters)"
   },
   {
     "id": "arched_102",
@@ -3273,7 +3474,9 @@ export const ARCHED_QUESTION_BANK = [
       "Sullivan",
       "Functionalism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Pirelli Industrial Plant in Bicocca",
+    "option5Zh": "倍耐力比可卡工业园"
   },
   {
     "id": "arched_103",
@@ -3303,7 +3506,9 @@ export const ARCHED_QUESTION_BANK = [
       "LeCorbusier",
       "FivePoints"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Precast concrete panels versus traditional timber log cabin construction",
+    "option5Zh": "预制轻质混凝土大板与传统原木木屋结构之争"
   },
   {
     "id": "arched_104",
@@ -3334,7 +3539,9 @@ export const ARCHED_QUESTION_BANK = [
       "Ornament and Crime",
       "Raumplan"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Carson Pirie Scott / Sullivan Center",
+    "option5Zh": "卡森·皮里·斯科特百货大楼 (Carson Pirie Scott / Sullivan Center)"
   },
   {
     "id": "arched_105",
@@ -3366,7 +3573,9 @@ export const ARCHED_QUESTION_BANK = [
       "Skyscraper",
       "Steel Frame"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Commercial Shopping, Entertainment, Tourism, and Banking",
+    "option5Zh": "商业步行购物；文化娱乐演艺；跨国观光旅游；金融证券银行"
   },
   {
     "id": "arched_106",
@@ -3397,7 +3606,9 @@ export const ARCHED_QUESTION_BANK = [
       "Louis Sullivan",
       "Form follows function"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Carson Pirie Scott / Sullivan Center",
+    "option5Zh": "卡森·皮里·斯科特百货大楼 (Carson Pirie Scott / Sullivan Center)"
   },
   {
     "id": "arched_107",
@@ -3427,7 +3638,9 @@ export const ARCHED_QUESTION_BANK = [
       "Mies",
       "Philosophy"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "The Glass Pavilion at Cologne (Bruno Taut)",
+    "option5Zh": "科隆玻璃展馆 (Bruno Taut)"
   },
   {
     "id": "arched_108",
@@ -3458,7 +3671,9 @@ export const ARCHED_QUESTION_BANK = [
       "Manifesto",
       "Weimar"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "A Baroque double-elliptical greenhouse assembled entirely from cast iron and polychrome stained glass",
+    "option5Zh": "完全由铸铁和彩绘彩色玻璃镶嵌而成的巴洛克式双重椭圆穹顶温室"
   },
   {
     "id": "arched_109",
@@ -3488,7 +3703,9 @@ export const ARCHED_QUESTION_BANK = [
       "LeCorbusier",
       "DomIno"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A concentric circular amphitheater derived from Roman arenas without external windows",
+    "option5Zh": "四面完全无窗的古罗马斗兽场式同心圆环形看台"
   },
   {
     "id": "arched_110",
@@ -3520,7 +3737,9 @@ export const ARCHED_QUESTION_BANK = [
       "Curtain Wall",
       "Dessau"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "A prefabricated wooden mobile trailer designed for rail transport",
+    "option5Zh": "专用于铁轨长途运输的装配式原木拖车箱房"
   },
   {
     "id": "arched_111",
@@ -3551,7 +3770,9 @@ export const ARCHED_QUESTION_BANK = [
       "Fallingwater",
       "OrganicArchitecture"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Abolishing physical workshops to place first-year apprentices directly into mass-production factories",
+    "option5Zh": "完全取缔任何手工工坊，要求所有一年级新生直接进入工业流水线从事标准冲压劳动"
   },
   {
     "id": "arched_112",
@@ -3582,7 +3803,9 @@ export const ARCHED_QUESTION_BANK = [
       "Berlin",
       "History"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Lombard Romanesque Masters",
+    "option5Zh": "伦巴第罗曼建筑行会 (Lombard Romanesque Masters)"
   },
   {
     "id": "arched_113",
@@ -3612,7 +3835,9 @@ export const ARCHED_QUESTION_BANK = [
       "VanDoesburg",
       "Manifesto"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Compulsory medieval monastic guild living centered on apprentice cathedral stonemasonry",
+    "option5Zh": "强制所有学生必须以中世纪修道院僧侣方式生活并从事哥特式石雕学徒训练"
   },
   {
     "id": "arched_114",
@@ -3643,7 +3868,9 @@ export const ARCHED_QUESTION_BANK = [
       "SeagramBuilding",
       "Tectonics"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A central seismic prestressed concrete core tube paired with giant diagonal steel perimeter mega-columns",
+    "option5Zh": "采用预应力抗震混凝土核心筒结合外圈巨型斜向支撑钢管柱"
   },
   {
     "id": "arched_115",
@@ -3674,7 +3901,9 @@ export const ARCHED_QUESTION_BANK = [
       "Eclecticism",
       "Modernism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "1. Steel cantilever trusses; 2. Stained glass rose; 3. Buttress; 4. Bell tower; 5. Slate shingles",
+    "option5Zh": "1. 钢结构大悬挑；2. 染色玻璃玫瑰花窗；3. 飞扶壁；4. 哥特钟楼；5. 鱼鳞状石板瓦"
   },
   {
     "id": "arched_116",
@@ -3704,7 +3933,9 @@ export const ARCHED_QUESTION_BANK = [
       "Wright",
       "Guggenheim"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Sealing all gallery spaces within subterranean windowless bunkers for art conservation",
+    "option5Zh": "将全部展厅封闭在无窗地下防空洞内以保护艺术品"
   },
   {
     "id": "arched_117",
@@ -3734,7 +3965,9 @@ export const ARCHED_QUESTION_BANK = [
       "Gruppo7",
       "Terragni"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "1. Steel cantilever trusses; 2. Stained glass rose; 3. Buttress; 4. Bell tower; 5. Slate shingles",
+    "option5Zh": "1. 钢结构大悬挑；2. 染色玻璃玫瑰花窗；3. 飞扶壁；4. 哥特钟楼；5. 鱼鳞状石板瓦"
   },
   {
     "id": "arched_118",
@@ -3765,7 +3998,9 @@ export const ARCHED_QUESTION_BANK = [
       "CasaDelFascio",
       "Proportions"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Van Doesburg insisted on covering paintings in classical Chinese calligraphic colophons",
+    "option5Zh": "杜斯堡要求画作必须加入大量中文字符题跋"
   },
   {
     "id": "arched_119",
@@ -3797,7 +4032,9 @@ export const ARCHED_QUESTION_BANK = [
       "Prefabrication",
       "Industrial"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Load-bearing solid masonry walls pierced by medieval lancet windows",
+    "option5Zh": "开凿狭窄哥特尖拱柳叶窗的厚重砖石实墙"
   },
   {
     "id": "arched_120",
@@ -3828,7 +4065,9 @@ export const ARCHED_QUESTION_BANK = [
       "Five Points",
       "Modernism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "It mandated that all future German homes be constructed in traditional timber half-timbering",
+    "option5Zh": "它通过立法明令今后所有德国民宅必须回归传统木构半木结构风格"
   },
   {
     "id": "arched_121",
@@ -3859,7 +4098,9 @@ export const ARCHED_QUESTION_BANK = [
       "Maison Dom-Ino",
       "Structural Frame"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A massive timber space-frame dome clad in cedar wood shingles",
+    "option5Zh": "外覆雪松木瓦片的大型空间木构穹顶"
   },
   {
     "id": "arched_122",
@@ -3890,7 +4131,9 @@ export const ARCHED_QUESTION_BANK = [
       "Modulor",
       "Golden Ratio"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "The Glass Pavilion at Cologne (Bruno Taut)",
+    "option5Zh": "科隆玻璃展馆 (Bruno Taut)"
   },
   {
     "id": "arched_123",
@@ -3921,7 +4164,9 @@ export const ARCHED_QUESTION_BANK = [
       "Mondrian",
       "Elementarism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Constructed entirely of industrial tubular steel trusses and transparent acrylic sheets",
+    "option5Zh": "全部使用预制钢管桁架与透明有机玻璃搭建而成"
   },
   {
     "id": "arched_124",
@@ -3952,7 +4197,9 @@ export const ARCHED_QUESTION_BANK = [
       "Van Doesburg",
       "Elementarism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Constructed entirely of industrial tubular steel trusses and transparent acrylic sheets",
+    "option5Zh": "全部使用预制钢管桁架与透明有机玻璃搭建而成"
   },
   {
     "id": "arched_125",
@@ -3983,7 +4230,9 @@ export const ARCHED_QUESTION_BANK = [
       "Novocomum",
       "Como"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A central seismic prestressed concrete core tube paired with giant diagonal steel perimeter mega-columns",
+    "option5Zh": "采用预应力抗震混凝土核心筒结合外圈巨型斜向支撑钢管柱"
   },
   {
     "id": "arched_126",
@@ -4014,7 +4263,9 @@ export const ARCHED_QUESTION_BANK = [
       "Mendelsohn",
       "Einstein Tower"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_127",
@@ -4045,7 +4296,9 @@ export const ARCHED_QUESTION_BANK = [
       "Olivetti",
       "Ivrea"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A central seismic prestressed concrete core tube paired with giant diagonal steel perimeter mega-columns",
+    "option5Zh": "采用预应力抗震混凝土核心筒结合外圈巨型斜向支撑钢管柱"
   },
   {
     "id": "arched_128",
@@ -4078,7 +4331,9 @@ export const ARCHED_QUESTION_BANK = [
       "Fallingwater",
       "Organic Architecture"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Carson Pirie Scott / Sullivan Center",
+    "option5Zh": "卡森·皮里·斯科特百货大楼 (Carson Pirie Scott / Sullivan Center)"
   },
   {
     "id": "arched_129",
@@ -4109,7 +4364,9 @@ export const ARCHED_QUESTION_BANK = [
       "Mies van der Rohe",
       "International Style"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "1. Steel cantilever trusses; 2. Stained glass rose; 3. Buttress; 4. Bell tower; 5. Slate shingles",
+    "option5Zh": "1. 钢结构大悬挑；2. 染色玻璃玫瑰花窗；3. 飞扶壁；4. 哥特钟楼；5. 鱼鳞状石板瓦"
   },
   {
     "id": "arched_130",
@@ -4141,7 +4398,9 @@ export const ARCHED_QUESTION_BANK = [
       "Urbanism",
       "Le Corbusier"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Load-bearing solid masonry walls pierced by medieval lancet windows",
+    "option5Zh": "开凿狭窄哥特尖拱柳叶窗的厚重砖石实墙"
   },
   {
     "id": "arched_131",
@@ -4173,7 +4432,9 @@ export const ARCHED_QUESTION_BANK = [
       "Manifesto",
       "Automatism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Painting precisely calculated scientific mathematical grids according to astronomical star charts",
+    "option5Zh": "根据精确的天文星图数据在画布上用圆规直尺绘制严密科学几何网格"
   },
   {
     "id": "arched_132",
@@ -4205,7 +4466,9 @@ export const ARCHED_QUESTION_BANK = [
       "Miro",
       "Giacometti"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Giorgio de Chirico",
+    "option5Zh": "乔治·德·基里科 (Giorgio de Chirico)"
   },
   {
     "id": "arched_133",
@@ -4236,7 +4499,9 @@ export const ARCHED_QUESTION_BANK = [
       "Carra",
       "Ferrara"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Mandating that artists undergo rigorous academic life-drawing and classical linear perspective training",
+    "option5Zh": "强调艺术家必须经过严格的人体解剖学写生与严谨透视学训练才能被画廊接纳"
   },
   {
     "id": "arched_134",
@@ -4266,7 +4531,9 @@ export const ARCHED_QUESTION_BANK = [
       "Salvador Dali",
       "Paranoiac Critical Method"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Deploying sinuous, whiplash floral curves and organic cast iron to celebrate biological vitality",
+    "option5Zh": "利用弯曲波动的植物藤蔓曲线与华丽有机铸铁来重现自然生命力"
   },
   {
     "id": "arched_135",
@@ -4297,7 +4564,9 @@ export const ARCHED_QUESTION_BANK = [
       "Semiotics",
       "Philosophy"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "He was secretly running an underground textile sweatshop manufacturing military parachutes",
+    "option5Zh": "他在纽约秘密开办生产军用降落伞的地下廉价纺织作坊以规避税收"
   },
   {
     "id": "arched_136",
@@ -4328,7 +4597,9 @@ export const ARCHED_QUESTION_BANK = [
       "Manifesto",
       "Le Figaro"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Replicating classical Greek and Roman colonnades and pediment geometries",
+    "option5Zh": "模仿古典希腊罗马神庙的多立克柱廊与山形三角楣"
   },
   {
     "id": "arched_137",
@@ -4359,7 +4630,9 @@ export const ARCHED_QUESTION_BANK = [
       "Lines of Force",
       "Theory"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Giorgio de Chirico",
+    "option5Zh": "乔治·德·基里科 (Giorgio de Chirico)"
   },
   {
     "id": "arched_138",
@@ -4390,7 +4663,9 @@ export const ARCHED_QUESTION_BANK = [
       "Sculpture",
       "Dynamism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Celebrating postwar material abundance through voluptuous, classically proportioned female figures",
+    "option5Zh": "通过饱满丰硕的古典女性肉体来歌颂战后繁衍与物质过剩"
   },
   {
     "id": "arched_139",
@@ -4421,7 +4696,9 @@ export const ARCHED_QUESTION_BANK = [
       "Metaphysical",
       "Funeral of Galli"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Lombard Romanesque Masters",
+    "option5Zh": "伦巴第罗曼建筑行会 (Lombard Romanesque Masters)"
   },
   {
     "id": "arched_140",
@@ -4452,7 +4729,9 @@ export const ARCHED_QUESTION_BANK = [
       "VanDoesburg",
       "Neoplasticism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Painting precisely calculated scientific mathematical grids according to astronomical star charts",
+    "option5Zh": "根据精确的天文星图数据在画布上用圆规直尺绘制严密科学几何网格"
   },
   {
     "id": "arched_141",
@@ -4483,7 +4762,9 @@ export const ARCHED_QUESTION_BANK = [
       "VanDoesburg",
       "Elementarism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Umberto Boccioni",
+    "option5Zh": "翁贝托·波丘尼 (Umberto Boccioni)"
   },
   {
     "id": "arched_142",
@@ -4513,7 +4794,9 @@ export const ARCHED_QUESTION_BANK = [
       "De Chirico",
       "Iconography"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "He was secretly running an underground textile sweatshop manufacturing military parachutes",
+    "option5Zh": "他在纽约秘密开办生产军用降落伞的地下廉价纺织作坊以规避税收"
   },
   {
     "id": "arched_143",
@@ -4544,7 +4827,9 @@ export const ARCHED_QUESTION_BANK = [
       "Mannequin",
       "Iconography"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Developing optical pointillist dot techniques for landscape painting",
+    "option5Zh": "研发用于野外写生风景画的高精细点彩光学混色实验技法"
   },
   {
     "id": "arched_144",
@@ -4575,7 +4860,9 @@ export const ARCHED_QUESTION_BANK = [
       "Screenprinting",
       "Technique"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Atmospheric sfumato shading with translucent resin glazes",
+    "option5Zh": "薄雾渐晕法（Sfumato）与多层半透明光油罩染"
   },
   {
     "id": "arched_145",
@@ -4606,7 +4893,9 @@ export const ARCHED_QUESTION_BANK = [
       "BenDayDots",
       "Comics"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Traditional buon fresco on wet slaked-lime plaster sections",
+    "option5Zh": "传统湿壁画（Fresco）在生石灰抹灰层上的分天作画"
   },
   {
     "id": "arched_146",
@@ -4637,7 +4926,9 @@ export const ARCHED_QUESTION_BANK = [
       "Gropius",
       "CurtainWall"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "It incorporated a monumental cable-stayed suspension bridge tower cantilevered over streets",
+    "option5Zh": "它在顶层建造了向外飞出百余米的超大跨度悬索桥索塔"
   },
   {
     "id": "arched_147",
@@ -4668,7 +4959,9 @@ export const ARCHED_QUESTION_BANK = [
       "The Factory",
       "Ideology"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Dynamic overlapping typography slogans with communist hammers and sickles",
+    "option5Zh": "拼贴动态重叠印刷字体口号与苏维埃铁锤镰刀政治宣传徽章"
   },
   {
     "id": "arched_148",
@@ -4699,7 +4992,9 @@ export const ARCHED_QUESTION_BANK = [
       "Ben Day dots",
       "Technique"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Umberto Boccioni, Carlo Carrà, Filippo Tommaso Marinetti, and Giacomo Balla",
+    "option5Zh": "翁贝托·波丘尼、卡洛·卡拉、菲利波·马里内蒂、贾科莫·巴拉"
   },
   {
     "id": "arched_149",
@@ -4730,7 +5025,9 @@ export const ARCHED_QUESTION_BANK = [
       "FivePoints",
       "VillaSavoye"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Every architectural facade must be saturated with elaborate Rococo gilded stuccoes and cherubs",
+    "option5Zh": "建筑物所有外立面必须满铺洛可可式的繁琐镀金贝壳与天使雕刻"
   },
   {
     "id": "arched_150",
@@ -4761,7 +5058,9 @@ export const ARCHED_QUESTION_BANK = [
       "BarcelonaPavilion",
       "FlowingSpace"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "It was a standard American-style planar glass box skyscraper rejecting all contextual specificity",
+    "option5Zh": "它是完全采用全透明玻璃幕墙包装的标准美式正方形摩天大楼"
   },
   {
     "id": "arched_151",
@@ -4792,7 +5091,9 @@ export const ARCHED_QUESTION_BANK = [
       "OrganicArchitecture",
       "Fallingwater"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Demonstrating that inexpensive asphalt and red brick were optimal for mass-producing identical worker dormitories",
+    "option5Zh": "证明廉价沥青与红砖最适合用来批量建造工人阶级简陋集体宿舍"
   },
   {
     "id": "arched_152",
@@ -4823,7 +5124,9 @@ export const ARCHED_QUESTION_BANK = [
       "CasadelFascio",
       "Como"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "An imposing stepped pyramid complex surrounded by colossal neo-Egyptian stone sphinxes",
+    "option5Zh": "由巨大的古埃及式金字塔斜面与狮身人面像石雕围合"
   },
   {
     "id": "arched_153",
@@ -4854,7 +5157,9 @@ export const ARCHED_QUESTION_BANK = [
       "TorreVelasca",
       "Contextualism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Rigid axial monumental symmetry fronted by towering Corinthian stone porticoes",
+    "option5Zh": "采用古典轴线对称布局与巨大的科林斯式石雕门廊"
   },
   {
     "id": "arched_154",
@@ -4885,7 +5190,9 @@ export const ARCHED_QUESTION_BANK = [
       "PirelliTower",
       "Milan"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A colossal Roman double-shell masonry dome fronted by colossal Corinthian octastyle porticoes",
+    "option5Zh": "覆以巨大罗马式双层砖石圆穹顶与科林斯式重檐多柱式门廊"
   },
   {
     "id": "arched_155",
@@ -4917,7 +5224,9 @@ export const ARCHED_QUESTION_BANK = [
       "Hugo Ball",
       "Tzara"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Twin soaring Gothic pointed-arch campanile towers",
+    "option5Zh": "高耸入云的双塔哥特式尖拱钟楼"
   },
   {
     "id": "arched_156",
@@ -4948,7 +5257,9 @@ export const ARCHED_QUESTION_BANK = [
       "Readymade",
       "Conceptual"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Drenching canvases in saturated primary colors to express volcanic emotional anguish and existential trauma",
+    "option5Zh": "用浓墨重彩表现艺术家强烈的个人痛苦与战争创伤"
   },
   {
     "id": "arched_157",
@@ -4979,7 +5290,9 @@ export const ARCHED_QUESTION_BANK = [
       "Conceptual Art",
       "Theory"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "He was secretly running an underground textile sweatshop manufacturing military parachutes",
+    "option5Zh": "他在纽约秘密开办生产军用降落伞的地下廉价纺织作坊以规避税收"
   },
   {
     "id": "arched_158",
@@ -5010,7 +5323,9 @@ export const ARCHED_QUESTION_BANK = [
       "Rayograph",
       "Photography"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Mounting primed canvas onto high-speed electric lathe machines to fling paint via centrifugal force",
+    "option5Zh": "将画布固定于旋转车床上，由电动机驱动圆周离心甩墨"
   },
   {
     "id": "arched_159",
@@ -5041,7 +5356,9 @@ export const ARCHED_QUESTION_BANK = [
       "WalkingMan",
       "Existentialism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Assembling non-motorized static kinetic structures using ready-made industrial spare parts",
+    "option5Zh": "用现成工业金属零件拼装出的静态无动力机械结构"
   },
   {
     "id": "arched_160",
@@ -5072,7 +5389,9 @@ export const ARCHED_QUESTION_BANK = [
       "Vitebsk",
       "Poetic"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Pointed rib vaults, flying buttresses, stained-glass clerestories, clustered piers, and Latin cross plans",
+    "option5Zh": "尖券拱顶、飞券支撑、彩色花窗、束柱、十字交叉平面"
   },
   {
     "id": "arched_161",
@@ -5103,7 +5422,9 @@ export const ARCHED_QUESTION_BANK = [
       "Constellations",
       "Biomorphic"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "A scientific illustration tracking thermal expansion of watch springs during a total solar eclipse",
+    "option5Zh": "精确记录日食发生时大气温湿度对金属热胀冷缩物理效应的科学绘图"
   },
   {
     "id": "arched_162",
@@ -5134,7 +5455,9 @@ export const ARCHED_QUESTION_BANK = [
       "ActionPainting",
       "Drip"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Exposing studio models for several hours using a large wooden pinhole camera under bright sunlight",
+    "option5Zh": "使用大型木制针孔照相机在烈日下对模特进行数小时长时间曝光"
   },
   {
     "id": "arched_163",
@@ -5165,7 +5488,9 @@ export const ARCHED_QUESTION_BANK = [
       "Spatialism",
       "Tagli"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Mandating that artists undergo rigorous academic life-drawing and classical linear perspective training",
+    "option5Zh": "强调艺术家必须经过严格的人体解剖学写生与严谨透视学训练才能被画廊接纳"
   },
   {
     "id": "arched_164",
@@ -5196,7 +5521,9 @@ export const ARCHED_QUESTION_BANK = [
       "Achrome",
       "Concept"
     ],
-    "difficulty": 3
+    "difficulty": 3,
+    "option5En": "Mandating that artists undergo rigorous academic life-drawing and classical linear perspective training",
+    "option5Zh": "强调艺术家必须经过严格的人体解剖学写生与严谨透视学训练才能被画廊接纳"
   },
   {
     "id": "arched_165",
@@ -5227,7 +5554,9 @@ export const ARCHED_QUESTION_BANK = [
       "Brasilia",
       "Cathedral"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A colossal Roman double-shell masonry dome fronted by colossal Corinthian octastyle porticoes",
+    "option5Zh": "覆以巨大罗马式双层砖石圆穹顶与科林斯式重檐多柱式门廊"
   },
   {
     "id": "arched_166",
@@ -5258,7 +5587,9 @@ export const ARCHED_QUESTION_BANK = [
       "LombardGuild",
       "RibbedVault"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Three tilted stainless-steel cubes assembled randomly into an abstract sculpture",
+    "option5Zh": "由三个倾斜的不锈钢几何立方体随机拼贴而成的现代雕塑"
   },
   {
     "id": "arched_167",
@@ -5289,7 +5620,9 @@ export const ARCHED_QUESTION_BANK = [
       "LeaningTower",
       "Arcades"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Three tilted stainless-steel cubes assembled randomly into an abstract sculpture",
+    "option5Zh": "由三个倾斜的不锈钢几何立方体随机拼贴而成的现代雕塑"
   },
   {
     "id": "arched_168",
@@ -5320,7 +5653,9 @@ export const ARCHED_QUESTION_BANK = [
       "Pilgrimage",
       "Ambulatory"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "An open-air amphitheater surrounded by paired classical Corinthian marble colonnades",
+    "option5Zh": "采用古典科林斯大理石双柱围合的露天露天剧场"
   },
   {
     "id": "arched_169",
@@ -5351,7 +5686,9 @@ export const ARCHED_QUESTION_BANK = [
       "PalazzoVecchio",
       "Florence"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Erecting twin hundred-meter-tall perforated stone spires flanking a stained-glass rose window",
+    "option5Zh": "在西立面建造两座百米高的镂空石雕尖塔与彩绘玫瑰花窗"
   },
   {
     "id": "arched_170",
@@ -5382,7 +5719,9 @@ export const ARCHED_QUESTION_BANK = [
       "FrenchGothic",
       "FlyingButtress"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Pillars blown from translucent glass containing circulating colored luminescent fluids",
+    "option5Zh": "所有立柱均由透明玻璃吹制而成并在内部流动彩色荧光液体"
   },
   {
     "id": "arched_171",
@@ -5413,7 +5752,9 @@ export const ARCHED_QUESTION_BANK = [
       "FrenchGothic",
       "SexpartiteVault"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Rejecting all figurative sculpture in favor of an unadorned industrial cement envelope",
+    "option5Zh": "完全不采用任何雕像，保持纯粹光滑的工业水泥立面"
   },
   {
     "id": "arched_172",
@@ -5444,7 +5785,9 @@ export const ARCHED_QUESTION_BANK = [
       "GermanGothic",
       "TwinSpires"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A frameless structure constructed entirely of structural plate glass sheets bonded with silicone",
+    "option5Zh": "整栋建筑由透明钢化玻璃板无缝粘接拼接而成"
   },
   {
     "id": "arched_173",
@@ -5475,7 +5818,9 @@ export const ARCHED_QUESTION_BANK = [
       "Florence Dome",
       "Engineering"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Suspending the choir room over the street using steel cantilever suspension cables",
+    "option5Zh": "利用现代钢缆悬索桥结构将唱诗班悬空挑在繁忙公共街道上方"
   },
   {
     "id": "arched_174",
@@ -5506,7 +5851,9 @@ export const ARCHED_QUESTION_BANK = [
       "Ospedale degli Innocenti",
       "Modularity"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "L'idea della architettura universale",
+    "option5Zh": "《通识建筑理念》(L'idea della architettura universale)"
   },
   {
     "id": "arched_175",
@@ -5538,7 +5885,9 @@ export const ARCHED_QUESTION_BANK = [
       "Concinnitas",
       "Beauty"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "An exterior diagonal flying buttress transmitting vault thrust down to ground piers",
+    "option5Zh": "将外推力通过飞扶壁斜向支撑引导至地面墩座的受力构件"
   },
   {
     "id": "arched_176",
@@ -5569,7 +5918,9 @@ export const ARCHED_QUESTION_BANK = [
       "PalazzoMedici",
       "Rustication"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Demolishing all old pillars to suspend the entire upper floor from an exterior steel suspension pylon",
+    "option5Zh": "完全拆除旧立柱，由一根从室外悬索塔向内拉吊的钢索吊挂整座楼层"
   },
   {
     "id": "arched_177",
@@ -5600,7 +5951,9 @@ export const ARCHED_QUESTION_BANK = [
       "Sant Andrea Mantua",
       "Triumphal Arch"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "L'idea della architettura universale",
+    "option5Zh": "《通识建筑理念》(L'idea della architettura universale)"
   },
   {
     "id": "arched_178",
@@ -5631,7 +5984,9 @@ export const ARCHED_QUESTION_BANK = [
       "Tempio Malatestiano",
       "Rimini"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "L'idea della architettura universale",
+    "option5Zh": "《通识建筑理念》(L'idea della architettura universale)"
   },
   {
     "id": "arched_179",
@@ -5662,7 +6017,9 @@ export const ARCHED_QUESTION_BANK = [
       "GatesOfParadise",
       "Perspective"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Strictly obeying Vitruvian rules requiring columns to project proud from walls to carry entablatures",
+    "option5Zh": "严格遵从维特鲁威关于柱子必须凸出于墙面支撑横梁的教条"
   },
   {
     "id": "arched_180",
@@ -5693,7 +6050,9 @@ export const ARCHED_QUESTION_BANK = [
       "ItalianGothic",
       "CandogliaMarble"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Low, massive Romanesque octagonal piers supporting windowless 4-meter-thick stone walls",
+    "option5Zh": "采用低矮粗壮的罗马式八角砖石立柱与厚达四米的承重无窗外墙"
   },
   {
     "id": "arched_181",
@@ -5724,7 +6083,9 @@ export const ARCHED_QUESTION_BANK = [
       "ItalianGothic",
       "MarbleBanding"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Low, massive Romanesque octagonal piers supporting windowless 4-meter-thick stone walls",
+    "option5Zh": "采用低矮粗壮的罗马式八角砖石立柱与厚达四米的承重无窗外墙"
   },
   {
     "id": "arched_182",
@@ -5755,7 +6116,9 @@ export const ARCHED_QUESTION_BANK = [
       "PazziChapel",
       "PietraSerena"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Symmetrical red-brick octagonal minarets derived from Moorish Andalusia",
+    "option5Zh": "采用完全对称的红砖砌筑伊斯兰八角宣礼塔"
   },
   {
     "id": "arched_183",
@@ -5786,7 +6149,9 @@ export const ARCHED_QUESTION_BANK = [
       "SantoSpirito",
       "ModularDesign"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Demolishing all old pillars to suspend the entire upper floor from an exterior steel suspension pylon",
+    "option5Zh": "完全拆除旧立柱，由一根从室外悬索塔向内拉吊的钢索吊挂整座楼层"
   },
   {
     "id": "arched_184",
@@ -5817,7 +6182,9 @@ export const ARCHED_QUESTION_BANK = [
       "SantaMariaNovella",
       "Volutes"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Symmetrical red-brick octagonal minarets derived from Moorish Andalusia",
+    "option5Zh": "采用完全对称的红砖砌筑伊斯兰八角宣礼塔"
   },
   {
     "id": "arched_185",
@@ -5848,7 +6215,9 @@ export const ARCHED_QUESTION_BANK = [
       "SantaMariaDelleGrazie",
       "Dome"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A narrow, dimly lit early French Gothic basilica with flying buttresses and sexpartite vaults",
+    "option5Zh": "狭长昏暗、具有多重飞扶壁的法国早期哥特式六分拱巴西利卡大教堂"
   },
   {
     "id": "arched_186",
@@ -5879,7 +6248,9 @@ export const ARCHED_QUESTION_BANK = [
       "StPetersBasilica",
       "GreekCross"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A temporary timber proscenium theater stage built for court pageantry",
+    "option5Zh": "用细长木质梁柱搭建的临时剧场舞台"
   },
   {
     "id": "arched_187",
@@ -5911,7 +6282,9 @@ export const ARCHED_QUESTION_BANK = [
       "High Renaissance",
       "Orders"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_188",
@@ -5943,7 +6316,9 @@ export const ARCHED_QUESTION_BANK = [
       "Perspective",
       "Trompe l oeil"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Pouring liquid Roman pozzolanic volcanic concrete over an immense mound of earth mixed with gold coins",
+    "option5Zh": "堆填填满金币的数万吨泥土作为内模，并连续浇注古罗马火山灰混凝土"
   },
   {
     "id": "arched_189",
@@ -5974,7 +6349,9 @@ export const ARCHED_QUESTION_BANK = [
       "LaurentianLibrary",
       "Ricetto"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Demolishing all old pillars to suspend the entire upper floor from an exterior steel suspension pylon",
+    "option5Zh": "完全拆除旧立柱，由一根从室外悬索塔向内拉吊的钢索吊挂整座楼层"
   },
   {
     "id": "arched_190",
@@ -6005,7 +6382,9 @@ export const ARCHED_QUESTION_BANK = [
       "Campidoglio",
       "Urbanism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Demolishing all walls, retaining only a single structural tension cable anchored in the center",
+    "option5Zh": "完全拆除所有墙壁，只留下一根悬吊在中央的钢索"
   },
   {
     "id": "arched_191",
@@ -6036,7 +6415,9 @@ export const ARCHED_QUESTION_BANK = [
       "StPetersDome",
       "ColossalOrder"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A flat-roofed cast-iron and plate-glass exhibition hall supported by hollow metal pillars",
+    "option5Zh": "完全由铁柱支撑的平顶水晶宫殿展厅"
   },
   {
     "id": "arched_192",
@@ -6067,7 +6448,9 @@ export const ARCHED_QUESTION_BANK = [
       "FourBooks",
       "Palladianism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Lightweight stained-glass curtain walls braced by pointed Gothic rib vaults and soaring flying buttresses",
+    "option5Zh": "满布哥特式尖拱肋架与高耸飞扶壁的轻盈彩色玻璃幕墙"
   },
   {
     "id": "arched_193",
@@ -6098,7 +6481,9 @@ export const ARCHED_QUESTION_BANK = [
       "IlRedentore",
       "TempleFront"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Demolishing all old pillars to suspend the entire upper floor from an exterior steel suspension pylon",
+    "option5Zh": "完全拆除旧立柱，由一根从室外悬索塔向内拉吊的钢索吊挂整座楼层"
   },
   {
     "id": "arched_194",
@@ -6129,7 +6514,9 @@ export const ARCHED_QUESTION_BANK = [
       "Self-Portrait",
       "Sistine Chapel"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Raw brutalist board-marked concrete with asymmetrical sloping roofs",
+    "option5Zh": "使用粗犷野兽派混凝土与倾斜非对称屋面"
   },
   {
     "id": "arched_195",
@@ -6160,7 +6547,9 @@ export const ARCHED_QUESTION_BANK = [
       "IlGesu",
       "CounterReformation"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "A rectilinear hall fronted by paired Corinthian columns adhering to Palladian symmetry",
+    "option5Zh": "严格遵从帕拉第奥对称的科林斯双柱长方形大厅"
   },
   {
     "id": "arched_196",
@@ -6191,7 +6580,9 @@ export const ARCHED_QUESTION_BANK = [
       "Laurentian Library",
       "Mannerism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Erecting twin hundred-meter-tall perforated stone spires flanking a stained-glass rose window",
+    "option5Zh": "在西立面建造两座百米高的镂空石雕尖塔与彩绘玫瑰花窗"
   },
   {
     "id": "arched_197",
@@ -6223,7 +6614,9 @@ export const ARCHED_QUESTION_BANK = [
       "Urbanism",
       "Rome"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Continuous prestressed folded concrete sun-louvre fins paired with ribbon glass curtain walls",
+    "option5Zh": "使用密集的连续预应力混凝土折板遮阳百叶与玻璃幕墙系统"
   },
   {
     "id": "arched_198",
@@ -6255,7 +6648,9 @@ export const ARCHED_QUESTION_BANK = [
       "Dome",
       "Giant Order"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Suspending the choir room over the street using steel cantilever suspension cables",
+    "option5Zh": "利用现代钢缆悬索桥结构将唱诗班悬空挑在繁忙公共街道上方"
   },
   {
     "id": "arched_199",
@@ -6286,7 +6681,9 @@ export const ARCHED_QUESTION_BANK = [
       "StPetersDome",
       "Engineering"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Lining both corridor walls with parallel silver mirrors to produce a kaleidoscope infinity reflex",
+    "option5Zh": "在长廊两侧满贴反光镜面以制造无限延伸的万花筒效果"
   },
   {
     "id": "arched_200",
@@ -6317,7 +6714,9 @@ export const ARCHED_QUESTION_BANK = [
       "Treatise",
       "Palladianism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Sant'Agnese in Agone at Piazza Navona",
+    "option5Zh": "纳沃纳广场阿格尼丝堂 (Sant'Agnese in Agone)"
   },
   {
     "id": "arched_201",
@@ -6350,7 +6749,9 @@ export const ARCHED_QUESTION_BANK = [
       "Villa Rotonda",
       "Symmetry"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "L'idea della architettura universale",
+    "option5Zh": "《通识建筑理念》(L'idea della architettura universale)"
   },
   {
     "id": "arched_202",
@@ -6381,7 +6782,9 @@ export const ARCHED_QUESTION_BANK = [
       "Basilica Palladiana",
       "Serliana"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "The functional efficiency of a steam engine running at maximum velocity",
+    "option5Zh": "蒸汽机动力引擎在极限最高机械运转速度下所展现的工业功耗比"
   },
   {
     "id": "arched_203",
@@ -6413,7 +6816,9 @@ export const ARCHED_QUESTION_BANK = [
       "Temple Front",
       "Venice"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Continuous prestressed folded concrete sun-louvre fins paired with ribbon glass curtain walls",
+    "option5Zh": "使用密集的连续预应力混凝土折板遮阳百叶与玻璃幕墙系统"
   },
   {
     "id": "arched_204",
@@ -6444,7 +6849,9 @@ export const ARCHED_QUESTION_BANK = [
       "SantIvo",
       "SpiralLantern"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A hundred-meter-long subterranean basin in the center built for clandestine naval submarine testing",
+    "option5Zh": "在广场正中心挖掘一座长达百米的水下潜水艇秘密试验池"
   },
   {
     "id": "arched_205",
@@ -6475,7 +6882,9 @@ export const ARCHED_QUESTION_BANK = [
       "PalazzoSpada",
       "ForcedPerspective"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "A rectilinear hall fronted by paired Corinthian columns adhering to Palladian symmetry",
+    "option5Zh": "严格遵从帕拉第奥对称的科林斯双柱长方形大厅"
   },
   {
     "id": "arched_206",
@@ -6506,7 +6915,9 @@ export const ARCHED_QUESTION_BANK = [
       "SacraSindone",
       "InterlacedArches"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A hundred-meter-long subterranean basin in the center built for clandestine naval submarine testing",
+    "option5Zh": "在广场正中心挖掘一座长达百米的水下潜水艇秘密试验池"
   },
   {
     "id": "arched_207",
@@ -6537,7 +6948,9 @@ export const ARCHED_QUESTION_BANK = [
       "SanLorenzoTurin",
       "StarVault"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Lining both corridor walls with parallel silver mirrors to produce a kaleidoscope infinity reflex",
+    "option5Zh": "在长廊两侧满贴反光镜面以制造无限延伸的万花筒效果"
   },
   {
     "id": "arched_208",
@@ -6569,7 +6982,9 @@ export const ARCHED_QUESTION_BANK = [
       "Baroque",
       "Urbanism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "An exterior diagonal flying buttress transmitting vault thrust down to ground piers",
+    "option5Zh": "将外推力通过飞扶壁斜向支撑引导至地面墩座的受力构件"
   },
   {
     "id": "arched_209",
@@ -6603,7 +7018,9 @@ export const ARCHED_QUESTION_BANK = [
       "St Peters",
       "Baroque"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "An unadorned rectilinear flat-roofed grey concrete box",
+    "option5Zh": "采用完全平整的灰色未粉刷混凝土平屋顶方盒子"
   },
   {
     "id": "arched_210",
@@ -6635,7 +7052,9 @@ export const ARCHED_QUESTION_BANK = [
       "Baroque",
       "Undulating Facade"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "L'idea della architettura universale",
+    "option5Zh": "《通识建筑理念》(L'idea della architettura universale)"
   },
   {
     "id": "arched_211",
@@ -6664,7 +7083,9 @@ export const ARCHED_QUESTION_BANK = [
       "Modernism",
       "LeCorbusier"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Maison Dom-Ino (1914) -> Unité d'Habitation (1952) -> Five Points (1926) -> Ronchamp (1955) -> Villa Savoye (1931)",
+    "option5Zh": "多米诺体系 (1914) -> 马赛公寓 (1952) -> 新建筑五点 (1926) -> 朗香教堂 (1955) -> 萨伏伊别墅 (1931)"
   },
   {
     "id": "arched_212",
@@ -6693,7 +7114,9 @@ export const ARCHED_QUESTION_BANK = [
       "Modernism",
       "Mies"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Weissenhof Director -> Barcelona Pavilion -> Villa Tugendhat -> Seagram Building",
+    "option5Zh": "魏森霍夫住宅展主管 -> 巴塞罗那德国馆 -> 图根哈特别墅 -> 纽约西格拉姆大厦"
   },
   {
     "id": "arched_213",
@@ -6723,7 +7146,9 @@ export const ARCHED_QUESTION_BANK = [
       "Wright",
       "OrganicArchitecture"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Solomon R. Guggenheim Museum (1959) -> Robie House (1910) -> Fallingwater (1935)",
+    "option5Zh": "纽约古根海姆博物馆 (1959) -> 罗比住宅 (1910) -> 流水别墅 (1935)"
   },
   {
     "id": "arched_214",
@@ -6753,7 +7178,9 @@ export const ARCHED_QUESTION_BANK = [
       "CatalanModernisme",
       "Barcelona"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Sagrada Família -> Casa Batlló -> Casa Milà",
+    "option5Zh": "圣家族大教堂 -> 巴特罗之家 -> 米拉之家"
   },
   {
     "id": "arched_215",
@@ -6784,7 +7211,9 @@ export const ARCHED_QUESTION_BANK = [
       "BBPR",
       "Milan"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Novocomum Como (1929) -> Torre Velasca Milan (1958) -> Olivetti Factory Ivrea (1957) -> Casa del Fascio Como (1936)",
+    "option5Zh": "科莫诺沃科姆姆公寓 (1929) -> 米兰维拉斯加塔楼 (1958) -> 奥利维蒂伊夫雷亚总部工厂 (1957) -> 科莫法西斯大楼 (1936)"
   },
   {
     "id": "arched_216",
@@ -6813,7 +7242,9 @@ export const ARCHED_QUESTION_BANK = [
       "Metaphysics",
       "DeChirico"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "The Song of Love (1914) -> The Disquieting Muses (1917) -> The Enigma of the Hour (1911)",
+    "option5Zh": "《爱之歌》 (1914) -> 《不安的缪斯》 (1917) -> 《时间之谜》 (1911)"
   },
   {
     "id": "arched_217",
@@ -6843,7 +7274,9 @@ export const ARCHED_QUESTION_BANK = [
       "Mondrian",
       "VanDoesburg"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Broadway Boogie Woogie -> De Stijl Magazine founded -> Neoplasticism published -> Van Doesburg's Elementarism",
+    "option5Zh": "蒙德里安《百老汇爵士乐》 -> 莱顿创办《风格派》杂志 -> 蒙德里安发表《新造型主义》 -> 杜斯堡引入45度斜线要素主义"
   },
   {
     "id": "arched_218",
@@ -6873,7 +7306,9 @@ export const ARCHED_QUESTION_BANK = [
       "Warhol",
       "Lichtenstein"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Look Mickey -> Shot Marilyns -> Campbell's Soup Cans",
+    "option5Zh": "罗伊·利希滕斯坦《看，米奇！》 -> 安迪·沃霍尔《枪击玛丽莲·梦露》 -> 安迪·沃霍尔《坎贝尔罐头汤》"
   },
   {
     "id": "arched_219",
@@ -6905,7 +7340,9 @@ export const ARCHED_QUESTION_BANK = [
       "Amiens",
       "Milan"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Notre-Dame de Paris (1163) -> Milan Cathedral (1386) -> Cologne Cathedral (1248) -> Amiens Cathedral (1220)",
+    "option5Zh": "巴黎圣母院 (1163) -> 米兰大教堂 (1386) -> 科隆大教堂 (1248) -> 亚眠大教堂 (1220)"
   },
   {
     "id": "arched_220",
@@ -6937,7 +7374,9 @@ export const ARCHED_QUESTION_BANK = [
       "Piermarini",
       "Milan"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Basilica of Superga -> Palace of Caserta -> Arco della Pace -> Teatro alla Scala",
+    "option5Zh": "都灵苏佩尔加大教堂 -> 卡塞塔王宫 -> 米兰和平门 -> 米兰斯卡拉大剧院"
   },
   {
     "id": "arched_221",
@@ -6967,7 +7406,9 @@ export const ARCHED_QUESTION_BANK = [
       "Giacometti",
       "Sculpture"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Walking Man I (1960) -> The Palace at 4 a.m. (1932) -> City Square (1948)",
+    "option5Zh": "《行走的人I》 (1960) -> 《凌晨四点的宫殿》 (1932) -> 《城市广场》 (1948)"
   },
   {
     "id": "arched_222",
@@ -6996,7 +7437,9 @@ export const ARCHED_QUESTION_BANK = [
       "Surrealism",
       "Magritte"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "The Son of Man (1964) -> The False Mirror (1929) -> Golconda (1953) -> The Treachery of Images (1929)",
+    "option5Zh": "《人子》 (1964) -> 《错误的镜子》 (1929) -> 《戈尔孔达》 (1953) -> 《形象的叛逆》 (1929)"
   },
   {
     "id": "arched_223",
@@ -7025,7 +7468,9 @@ export const ARCHED_QUESTION_BANK = [
       "Surrealism",
       "Miro"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "The Farm (1922) -> Woman and Bird (1983) -> The Smile of the Flamboyant Wings (1953) -> The Tilled Field (1924)",
+    "option5Zh": "《农场》 (1922) -> 《女人与鸟》 (1983) -> 《绚丽翅膀的微笑》 (1953) -> 《耕地》 (1924)"
   },
   {
     "id": "arched_224",
@@ -7056,7 +7501,9 @@ export const ARCHED_QUESTION_BANK = [
       "Rome",
       "Florence"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Laurentian Library -> Porta Pia -> St. Peter's Dome -> Piazza del Campidoglio",
+    "option5Zh": "佛罗伦萨劳伦齐阿纳图书馆 -> 罗马皮亚门 -> 主持圣彼得大教堂穹顶重建 -> 卡比托利欧广场规划"
   },
   {
     "id": "arched_225",
@@ -7086,7 +7533,9 @@ export const ARCHED_QUESTION_BANK = [
       "Palladio",
       "Veneto"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Basilica Palladiana (1549) -> San Giorgio Maggiore (1565) -> Villa La Rotonda (1567)",
+    "option5Zh": "维琴察帕拉第奥巴西利卡 (1549) -> 威尼斯圣乔治马焦雷教堂 (1565) -> 圆厅别墅 (1567)"
   },
   {
     "id": "arched_226",
@@ -7117,7 +7566,9 @@ export const ARCHED_QUESTION_BANK = [
       "Borromini",
       "Rome"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "St. Peter's Square -> Sant'Andrea al Quirinale -> Sant'Ivo alla Sapienza -> St. Peter's Baldachin",
+    "option5Zh": "圣伯多禄大广场列柱廊 -> 奎里纳尔圣安德肋堂 -> 圣依佛堂 -> 圣彼得大教堂青铜华盖"
   },
   {
     "id": "arched_227",
@@ -7147,7 +7598,9 @@ export const ARCHED_QUESTION_BANK = [
       "Guarini",
       "Turin"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Chapel of the Holy Shroud (1680) -> Palazzo Carignano (1668)",
+    "option5Zh": "都灵裹尸布礼拜堂 (1680) -> 都灵卡里尼亚诺宫 (1668)"
   },
   {
     "id": "arched_228",
@@ -7178,7 +7631,9 @@ export const ARCHED_QUESTION_BANK = [
       "HighTech",
       "Deconstructivism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Chicago School -> Bauhaus -> Catalan Modernisme -> Deconstructivism -> High-Tech",
+    "option5Zh": "芝加哥学派 -> 包豪斯现代主义 -> 加泰罗尼亚现代主义 -> 解构主义建筑 -> 高技派建筑"
   },
   {
     "id": "arched_229",
@@ -7210,7 +7665,9 @@ export const ARCHED_QUESTION_BANK = [
       "Rome",
       "Ferrara"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Palazzo Vecchio (1299) -> Palazzo Farnese (1517) -> Palazzo dei Diamanti (1493) -> Palazzo Medici Riccardi (1444)",
+    "option5Zh": "佛罗伦萨旧宫 (1299) -> 罗马法尔内塞宫 (1517) -> 费拉拉钻石宫 (1493) -> 美第奇-里卡迪宫 (1444)"
   },
   {
     "id": "arched_230",
@@ -7241,7 +7698,9 @@ export const ARCHED_QUESTION_BANK = [
       "Milan",
       "Parma"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Leaning Tower of Pisa -> Sant'Ambrogio -> Parma Baptistery",
+    "option5Zh": "比萨斜塔与奇迹广场 -> 米兰圣安布罗焦圣殿重建 -> 帕尔马洗礼堂"
   },
   {
     "id": "arched_231",
@@ -7271,7 +7730,9 @@ export const ARCHED_QUESTION_BANK = [
       "Gropius",
       "Modernism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Fagus Factory -> Bauhaus Dessau building -> Bauhaus founded in Weimar",
+    "option5Zh": "阿尔费尔德法古斯鞋楦厂营建 -> 德绍包豪斯校舍落成 -> 魏玛包豪斯学院创办"
   },
   {
     "id": "arched_232",
@@ -7301,7 +7762,9 @@ export const ARCHED_QUESTION_BANK = [
       "Piano",
       "Contemporary"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Centre Pompidou -> Kansai International Airport Terminal -> Menil Collection",
+    "option5Zh": "巴黎蓬皮杜艺术中心 -> 日本大阪关西国际机场航站楼 -> 休斯敦梅尼尔收藏馆"
   },
   {
     "id": "arched_233",
@@ -7330,7 +7793,9 @@ export const ARCHED_QUESTION_BANK = [
       "Deconstructivism",
       "Gehry"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Vitra Design Museum (1989) -> Walt Disney Concert Hall (2003) -> Guggenheim Bilbao (1997)",
+    "option5Zh": "德国莱茵河畔魏尔维特拉设计博物馆 (1989) -> 洛杉矶华特·迪士尼音乐厅 (2003) -> 毕尔巴鄂古根海姆博物馆 (1997)"
   },
   {
     "id": "arched_234",
@@ -7362,7 +7827,9 @@ export const ARCHED_QUESTION_BANK = [
       "Gehry",
       "Calatrava"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "MAXXI Rome -> Guggenheim Bilbao -> The Shard London -> Calatrava Milwaukee Pavilion",
+    "option5Zh": "扎哈·哈迪德罗马MAXXI博物馆 -> 盖里毕尔巴鄂古根海姆 -> 伦佐·皮亚诺伦敦碎片大厦 -> 圣地亚哥·卡拉特拉瓦密尔沃基风之翼"
   },
   {
     "id": "arched_235",
@@ -7395,7 +7862,9 @@ export const ARCHED_QUESTION_BANK = [
       "SagradaFamilia",
       "Barcelona"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_236",
@@ -7428,7 +7897,9 @@ export const ARCHED_QUESTION_BANK = [
       "CasaMila",
       "Barcelona"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Solomon R. Guggenheim Museum, New York",
+    "option5Zh": "纽约所罗门·R·古根海姆博物馆 (Guggenheim NY)"
   },
   {
     "id": "arched_237",
@@ -7461,7 +7932,9 @@ export const ARCHED_QUESTION_BANK = [
       "CasaBatllo",
       "Barcelona"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_238",
@@ -7494,7 +7967,9 @@ export const ARCHED_QUESTION_BANK = [
       "Horta",
       "Brussels"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Solomon R. Guggenheim Museum, New York",
+    "option5Zh": "纽约所罗门·R·古根海姆博物馆 (Guggenheim NY)"
   },
   {
     "id": "arched_239",
@@ -7527,7 +8002,9 @@ export const ARCHED_QUESTION_BANK = [
       "Guimard",
       "Paris"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Solomon R. Guggenheim Museum, New York",
+    "option5Zh": "纽约所罗门·R·古根海姆博物馆 (Guggenheim NY)"
   },
   {
     "id": "arched_240",
@@ -7560,7 +8037,9 @@ export const ARCHED_QUESTION_BANK = [
       "Gropius",
       "Modernism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Solomon R. Guggenheim Museum, New York",
+    "option5Zh": "纽约所罗门·R·古根海姆博物馆 (Guggenheim NY)"
   },
   {
     "id": "arched_241",
@@ -7593,7 +8072,9 @@ export const ARCHED_QUESTION_BANK = [
       "Mies",
       "BarcelonaPavilion"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_242",
@@ -7626,7 +8107,9 @@ export const ARCHED_QUESTION_BANK = [
       "Mies",
       "Skyscrapers"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_243",
@@ -7659,7 +8142,9 @@ export const ARCHED_QUESTION_BANK = [
       "Mies",
       "FarnsworthHouse"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_244",
@@ -7692,7 +8177,9 @@ export const ARCHED_QUESTION_BANK = [
       "Wright",
       "RobieHouse"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Solomon R. Guggenheim Museum, New York",
+    "option5Zh": "纽约所罗门·R·古根海姆博物馆 (Guggenheim NY)"
   },
   {
     "id": "arched_245",
@@ -7725,7 +8212,9 @@ export const ARCHED_QUESTION_BANK = [
       "Wright",
       "Fallingwater"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_246",
@@ -7758,7 +8247,9 @@ export const ARCHED_QUESTION_BANK = [
       "Wright",
       "Guggenheim"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_247",
@@ -7791,7 +8282,9 @@ export const ARCHED_QUESTION_BANK = [
       "LeCorbusier",
       "VillaSavoye"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_248",
@@ -7824,7 +8317,9 @@ export const ARCHED_QUESTION_BANK = [
       "LeCorbusier",
       "UniteDHabitation"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Solomon R. Guggenheim Museum, New York",
+    "option5Zh": "纽约所罗门·R·古根海姆博物馆 (Guggenheim NY)"
   },
   {
     "id": "arched_249",
@@ -7857,7 +8352,9 @@ export const ARCHED_QUESTION_BANK = [
       "LeCorbusier",
       "Ronchamp"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_250",
@@ -7890,7 +8387,9 @@ export const ARCHED_QUESTION_BANK = [
       "Terragni",
       "Como"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Solomon R. Guggenheim Museum, New York",
+    "option5Zh": "纽约所罗门·R·古根海姆博物馆 (Guggenheim NY)"
   },
   {
     "id": "arched_251",
@@ -7924,7 +8423,9 @@ export const ARCHED_QUESTION_BANK = [
       "Milan",
       "TorreVelasca"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_252",
@@ -7958,7 +8459,9 @@ export const ARCHED_QUESTION_BANK = [
       "Rogers",
       "Pompidou"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_253",
@@ -7991,7 +8494,9 @@ export const ARCHED_QUESTION_BANK = [
       "Gehry",
       "GuggenheimBilbao"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Basilica of Sant'Ambrogio",
+    "option5Zh": "米兰圣安布罗焦圣殿 (Basilica of Sant'Ambrogio)"
   },
   {
     "id": "arched_254",
@@ -8022,7 +8527,9 @@ export const ARCHED_QUESTION_BANK = [
       "TorreVelasca",
       "Contextualism"
     ],
-    "difficulty": 3
+    "difficulty": 3,
+    "option5En": "Sealing all factory floors without any windows to rely exclusively on artificial ultraviolet bulbs",
+    "option5Zh": "全部车间一律不设任何窗户，以完全依靠人工紫外线照明闻名"
   },
   {
     "id": "arched_255",
@@ -8053,7 +8560,9 @@ export const ARCHED_QUESTION_BANK = [
       "SquareColosseum",
       "Piacentini"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "1. Steel cantilever trusses; 2. Stained glass rose; 3. Buttress; 4. Bell tower; 5. Slate shingles",
+    "option5Zh": "1. 钢结构大悬挑；2. 染色玻璃玫瑰花窗；3. 飞扶壁；4. 哥特钟楼；5. 鱼鳞状石板瓦"
   },
   {
     "id": "arched_256",
@@ -8086,7 +8595,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 3,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Niteroi_Contemporary_Art_Museum.jpg/800px-Niteroi_Contemporary_Art_Museum.jpg",
-    "fallbackImage": "/images/artworks/niteroi-contemporary-art-museum.jpg"
+    "fallbackImage": "/images/artworks/niteroi-contemporary-art-museum.jpg",
+    "option5En": "Imitating Gaudí's organic catenary arches with trencadís mosaics and inclined branching pillars",
+    "option5Zh": "完全模仿高迪自然曲线的彩色碎瓷片拱顶与树枝状倾斜立柱"
   },
   {
     "id": "arched_257",
@@ -8117,7 +8628,9 @@ export const ARCHED_QUESTION_BANK = [
       "NiteroiMuseum",
       "Futurism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "The entire facade was painted in naval camouflage and anchored with monumental iron ship anchors",
+    "option5Zh": "整座大楼通体刷成迷彩伪装色并安装了巨型船锚雕塑"
   },
   {
     "id": "arched_258",
@@ -8148,7 +8661,9 @@ export const ARCHED_QUESTION_BANK = [
       "Pompidou",
       "InsideOut"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Clearing surrounding trees to build a flat paved square demonstrating total human mastery over the wild",
+    "option5Zh": "将森林树木完全砍伐并修筑平整的水泥广场以展示人类工业对自然的绝对征服"
   },
   {
     "id": "arched_259",
@@ -8179,7 +8694,9 @@ export const ARCHED_QUESTION_BANK = [
       "KansaiAirport",
       "AirfoilRoof"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A Baroque double-elliptical greenhouse assembled entirely from cast iron and polychrome stained glass",
+    "option5Zh": "完全由铸铁和彩绘彩色玻璃镶嵌而成的巴洛克式双重椭圆穹顶温室"
   },
   {
     "id": "arched_260",
@@ -8210,7 +8727,9 @@ export const ARCHED_QUESTION_BANK = [
       "TheShard",
       "GlassFacet"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "1. Steel cantilever trusses; 2. Stained glass rose; 3. Buttress; 4. Bell tower; 5. Slate shingles",
+    "option5Zh": "1. 钢结构大悬挑；2. 染色玻璃玫瑰花窗；3. 飞扶壁；4. 哥特钟楼；5. 鱼鳞状石板瓦"
   },
   {
     "id": "arched_261",
@@ -8241,7 +8760,9 @@ export const ARCHED_QUESTION_BANK = [
       "TheGherkin",
       "Diagrid"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A Baroque double-elliptical greenhouse assembled entirely from cast iron and polychrome stained glass",
+    "option5Zh": "完全由铸铁和彩绘彩色玻璃镶嵌而成的巴洛克式双重椭圆穹顶温室"
   },
   {
     "id": "arched_262",
@@ -8272,7 +8793,9 @@ export const ARCHED_QUESTION_BANK = [
       "Reichstag",
       "Ecology"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "1. Steel cantilever trusses; 2. Stained glass rose; 3. Buttress; 4. Bell tower; 5. Slate shingles",
+    "option5Zh": "1. 钢结构大悬挑；2. 染色玻璃玫瑰花窗；3. 飞扶壁；4. 哥特钟楼；5. 鱼鳞状石板瓦"
   },
   {
     "id": "arched_263",
@@ -8303,7 +8826,9 @@ export const ARCHED_QUESTION_BANK = [
       "VitraMuseum",
       "SculpturalForm"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Strictly observing the stone seating tiers and unroofed acoustic skene of classical Greek amphitheaters",
+    "option5Zh": "完全遵从古典希腊露天剧场的扇形石阶与无顶回音壁"
   },
   {
     "id": "arched_264",
@@ -8334,7 +8859,9 @@ export const ARCHED_QUESTION_BANK = [
       "GuggenheimBilbao",
       "Titanium"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Supporting a heavy rectilinear solid volume with dense clusters of Brutalist prestressed concrete V-shaped pillars",
+    "option5Zh": "由多根密集排列的粗野主义预应力钢筋混凝土V形柱群支撑起规整沉重的方形实心体量"
   },
   {
     "id": "arched_265",
@@ -8365,7 +8892,9 @@ export const ARCHED_QUESTION_BANK = [
       "DisneyConcertHall",
       "Acoustics"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "1. Steel cantilever trusses; 2. Stained glass rose; 3. Buttress; 4. Bell tower; 5. Slate shingles",
+    "option5Zh": "1. 钢结构大悬挑；2. 染色玻璃玫瑰花窗；3. 飞扶壁；4. 哥特钟楼；5. 鱼鳞状石板瓦"
   },
   {
     "id": "arched_266",
@@ -8396,7 +8925,9 @@ export const ARCHED_QUESTION_BANK = [
       "JewishMuseum",
       "Berlin"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A central seismic prestressed concrete core tube paired with giant diagonal steel perimeter mega-columns",
+    "option5Zh": "采用预应力抗震混凝土核心筒结合外圈巨型斜向支撑钢管柱"
   },
   {
     "id": "arched_267",
@@ -8427,7 +8958,9 @@ export const ARCHED_QUESTION_BANK = [
       "CityOfArtsAndSciences",
       "Valencia"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Total nihilistic destruction of heritage, demolishing historical Rome and Venice with explosives",
+    "option5Zh": "彻底摧毁一切历史传统，用炸药爆破罗马与威尼斯的所有古迹"
   },
   {
     "id": "arched_268",
@@ -8458,7 +8991,9 @@ export const ARCHED_QUESTION_BANK = [
       "MilwaukeeArtMuseum",
       "KineticWings"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "An artificial navigable canal was excavated beneath the building to moor naval destroyers",
+    "option5Zh": "大楼底层修筑了真实的人造运河并停靠了巨型军舰"
   },
   {
     "id": "arched_269",
@@ -8489,7 +9024,9 @@ export const ARCHED_QUESTION_BANK = [
       "MAXXI",
       "Parametricism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A Baroque double-elliptical greenhouse assembled entirely from cast iron and polychrome stained glass",
+    "option5Zh": "完全由铸铁和彩绘彩色玻璃镶嵌而成的巴洛克式双重椭圆穹顶温室"
   },
   {
     "id": "arched_270",
@@ -8520,7 +9057,9 @@ export const ARCHED_QUESTION_BANK = [
       "Modulor",
       "GoldenRatio"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "A central seismic prestressed concrete core tube paired with giant diagonal steel perimeter mega-columns",
+    "option5Zh": "采用预应力抗震混凝土核心筒结合外圈巨型斜向支撑钢管柱"
   },
   {
     "id": "arched_271",
@@ -8551,7 +9090,9 @@ export const ARCHED_QUESTION_BANK = [
       "HeydarAliyevCenter",
       "Parametricism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "1. Steel cantilever trusses; 2. Stained glass rose; 3. Buttress; 4. Bell tower; 5. Slate shingles",
+    "option5Zh": "1. 钢结构大悬挑；2. 染色玻璃玫瑰花窗；3. 飞扶壁；4. 哥特钟楼；5. 鱼鳞状石板瓦"
   },
   {
     "id": "arched_272",
@@ -8582,7 +9123,9 @@ export const ARCHED_QUESTION_BANK = [
       "NeueNationalgalerie",
       "UniversalSpace"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A Baroque double-elliptical greenhouse assembled entirely from cast iron and polychrome stained glass",
+    "option5Zh": "完全由铸铁和彩绘彩色玻璃镶嵌而成的巴洛克式双重椭圆穹顶温室"
   },
   {
     "id": "arched_273",
@@ -8613,7 +9156,9 @@ export const ARCHED_QUESTION_BANK = [
       "GuggenheimBilbao",
       "CATIA"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Imposing an austere white Euclidean orthogonal box that hermetically insulates human space from external nature",
+    "option5Zh": "严格按照欧几里得正交方盒子与白色粉刷表面将人工建筑与自然森林彻底隔绝"
   },
   {
     "id": "arched_274",
@@ -8646,7 +9191,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 2,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/One_World_Trade_Center_July_2015.jpg/800px-One_World_Trade_Center_July_2015.jpg",
-    "fallbackImage": "/images/artworks/one-world-trade-center.jpg"
+    "fallbackImage": "/images/artworks/one-world-trade-center.jpg",
+    "option5En": "Pointed rib vaults, flying buttresses, stained-glass clerestories, clustered piers, and Latin cross plans",
+    "option5Zh": "尖券拱顶、飞券支撑、彩色花窗、束柱、十字交叉平面"
   },
   {
     "id": "arched_275",
@@ -8679,7 +9226,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 2,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Centre_Culturel_Tjibaou_Noumea.jpg/800px-Centre_Culturel_Tjibaou_Noumea.jpg",
-    "fallbackImage": "/images/artworks/tjibaou-cultural-centre.jpg"
+    "fallbackImage": "/images/artworks/tjibaou-cultural-centre.jpg",
+    "option5En": "Demonstrating that inexpensive asphalt and red brick were optimal for mass-producing identical worker dormitories",
+    "option5Zh": "证明廉价沥青与红砖最适合用来批量建造工人阶级简陋集体宿舍"
   },
   {
     "id": "arched_276",
@@ -8710,7 +9259,9 @@ export const ARCHED_QUESTION_BANK = [
       "MilwaukeeArtMuseum",
       "Kinetic"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A monolithic rectangular glass office slab that demolished all underlying Roman archaeology",
+    "option5Zh": "一座单一平整的矩形玻璃幕墙综合体，将现场所有古罗马遗址就地平整销毁"
   },
   {
     "id": "arched_277",
@@ -8744,7 +9295,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 2,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Torre_Generali_CityLife_Milano.jpg/800px-Torre_Generali_CityLife_Milano.jpg",
-    "fallbackImage": "/images/artworks/citylife-milan.jpg"
+    "fallbackImage": "/images/artworks/citylife-milan.jpg",
+    "option5En": "A colossal Roman double-shell masonry dome fronted by colossal Corinthian octastyle porticoes",
+    "option5Zh": "覆以巨大罗马式双层砖石圆穹顶与科林斯式重檐多柱式门廊"
   },
   {
     "id": "arched_278",
@@ -8775,7 +9328,9 @@ export const ARCHED_QUESTION_BANK = [
       "HotelTassel",
       "WhiplashCurve"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Pointed rib vaults, flying buttresses, stained-glass clerestories, clustered piers, and Latin cross plans",
+    "option5Zh": "尖券拱顶、飞券支撑、彩色花窗、束柱、十字交叉平面"
   },
   {
     "id": "arched_279",
@@ -8806,7 +9361,9 @@ export const ARCHED_QUESTION_BANK = [
       "SecessionBuilding",
       "Vienna"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Adorning exterior walls with stone reliefs of medieval biblical martyr figures",
+    "option5Zh": "在立面上雕刻大量中世纪圣经殉道者石像"
   },
   {
     "id": "arched_280",
@@ -8837,7 +9394,9 @@ export const ARCHED_QUESTION_BANK = [
       "ParisMetro",
       "CastIron"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Mandating that artists undergo rigorous academic life-drawing and classical linear perspective training",
+    "option5Zh": "强调艺术家必须经过严格的人体解剖学写生与严谨透视学训练才能被画廊接纳"
   },
   {
     "id": "arched_281",
@@ -8868,7 +9427,9 @@ export const ARCHED_QUESTION_BANK = [
       "GlassPavilion",
       "Utopia"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Pointed rib vaults, flying buttresses, stained-glass clerestories, clustered piers, and Latin cross plans",
+    "option5Zh": "尖券拱顶、飞券支撑、彩色花窗、束柱、十字交叉平面"
   },
   {
     "id": "arched_282",
@@ -8899,7 +9460,9 @@ export const ARCHED_QUESTION_BANK = [
       "OrnamentAndCrime",
       "Raumplan"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Exclusively using exterior multi-meter-thick solid granite masonry walls for wind resistance",
+    "option5Zh": "完全依靠外圈数米厚的花岗岩承重砖石墙体抵御风荷载"
   },
   {
     "id": "arched_283",
@@ -8930,7 +9493,9 @@ export const ARCHED_QUESTION_BANK = [
       "Sullivan",
       "SteelFrame"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Every architectural facade must be saturated with elaborate Rococo gilded stuccoes and cherubs",
+    "option5Zh": "建筑物所有外立面必须满铺洛可可式的繁琐镀金贝壳与天使雕刻"
   },
   {
     "id": "arched_284",
@@ -8961,7 +9526,9 @@ export const ARCHED_QUESTION_BANK = [
       "CrystalPalace",
       "Prefabrication"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Pointed rib vaults, flying buttresses, stained-glass clerestories, clustered piers, and Latin cross plans",
+    "option5Zh": "尖券拱顶、飞券支撑、彩色花窗、束柱、十字交叉平面"
   },
   {
     "id": "arched_285",
@@ -8992,7 +9559,9 @@ export const ARCHED_QUESTION_BANK = [
       "EiffelTower",
       "PuddledIron"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "It was the world's first royal palace carved entirely from solid Carrara marble by hand",
+    "option5Zh": "它是世界上第一座全部由手工雕刻卡拉拉大理石砌筑而成的宫殿"
   },
   {
     "id": "arched_286",
@@ -9023,7 +9592,9 @@ export const ARCHED_QUESTION_BANK = [
       "Pompidou",
       "InsideOut"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Demonstrating that inexpensive asphalt and red brick were optimal for mass-producing identical worker dormitories",
+    "option5Zh": "证明廉价沥青与红砖最适合用来批量建造工人阶级简陋集体宿舍"
   },
   {
     "id": "arched_287",
@@ -9054,7 +9625,9 @@ export const ARCHED_QUESTION_BANK = [
       "AuditoriumRome",
       "Acoustics"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A colossal Roman double-shell masonry dome fronted by colossal Corinthian octastyle porticoes",
+    "option5Zh": "覆以巨大罗马式双层砖石圆穹顶与科林斯式重檐多柱式门廊"
   },
   {
     "id": "arched_288",
@@ -9085,7 +9658,9 @@ export const ARCHED_QUESTION_BANK = [
       "SagradaFamilia",
       "Catenary"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Demonstrating that inexpensive asphalt and red brick were optimal for mass-producing identical worker dormitories",
+    "option5Zh": "证明廉价沥青与红砖最适合用来批量建造工人阶级简陋集体宿舍"
   },
   {
     "id": "arched_289",
@@ -9116,7 +9691,9 @@ export const ARCHED_QUESTION_BANK = [
       "CasaBatllo",
       "Trencadis"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Demonstrating that inexpensive asphalt and red brick were optimal for mass-producing identical worker dormitories",
+    "option5Zh": "证明廉价沥青与红砖最适合用来批量建造工人阶级简陋集体宿舍"
   },
   {
     "id": "arched_290",
@@ -9147,7 +9724,9 @@ export const ARCHED_QUESTION_BANK = [
       "ParkGuell",
       "Ergonomics"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Faithfully reconstructing the limestone Doric colonnades and pediment reliefs of the Parthenon",
+    "option5Zh": "精确复原古希腊帕特农神庙的石灰石大理石列柱与浮雕山花"
   },
   {
     "id": "arched_291",
@@ -9178,7 +9757,9 @@ export const ARCHED_QUESTION_BANK = [
       "FuneralOfGalli",
       "LinesOfForce"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Pointed rib vaults, flying buttresses, stained-glass clerestories, clustered piers, and Latin cross plans",
+    "option5Zh": "尖券拱顶、飞券支撑、彩色花窗、束柱、十字交叉平面"
   },
   {
     "id": "arched_292",
@@ -9209,7 +9790,9 @@ export const ARCHED_QUESTION_BANK = [
       "DisquietingMuses",
       "Ferrara"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Erecting a windowless, hermetic Brutalist defensive tower clad entirely in rusted weathering Cor-Ten steel",
+    "option5Zh": "建造了一座通体采用生锈耐候钢板包覆、完全封闭且无采光窗的粗野主义防御巨塔"
   },
   {
     "id": "arched_293",
@@ -9240,7 +9823,9 @@ export const ARCHED_QUESTION_BANK = [
       "Aubette",
       "Elementarism"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Replacing horizontal and vertical axes entirely with concentric circles and ellipses",
+    "option5Zh": "完全用圆圈与椭圆曲线取代以往所有的水平线与垂直线"
   },
   {
     "id": "arched_294",
@@ -9271,7 +9856,9 @@ export const ARCHED_QUESTION_BANK = [
       "BroadwayBoogieWoogie",
       "Jazz"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Covering every surface in gilded Byzantine mosaics under elaborate Rococo crystal chandeliers",
+    "option5Zh": "满贴金色拜占庭宗教马赛克并悬挂古典洛可可水晶大吊灯"
   },
   {
     "id": "arched_295",
@@ -9302,7 +9889,9 @@ export const ARCHED_QUESTION_BANK = [
       "TheLargeGlass",
       "Concept"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Chemically overheating darkroom developer fluid to completely dissolve and blur a woman's facial features",
+    "option5Zh": "在暗房中对显影液进行多次化学加热使女性肖像面部完全溶解模糊"
   },
   {
     "id": "arched_296",
@@ -9333,7 +9922,9 @@ export const ARCHED_QUESTION_BANK = [
       "ManRay",
       "ViolonDIngres"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Constructing hermetically sealed tempered glass cubes that rely around the clock on energy-intensive industrial air-conditioning systems",
+    "option5Zh": "建造全钢化玻璃封闭方盒子并全天候依赖大功率工业压缩机空调系统"
   },
   {
     "id": "arched_297",
@@ -9364,7 +9955,9 @@ export const ARCHED_QUESTION_BANK = [
       "PersistenceOfMemory",
       "MeltingClocks"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Revealing that the object depicted is actually an assassin's pistol cleverly disguised as a briar pipe",
+    "option5Zh": "指出画中的物体实际上是一个伪装成烟斗形状的手枪暗器"
   },
   {
     "id": "arched_298",
@@ -9395,7 +9988,9 @@ export const ARCHED_QUESTION_BANK = [
       "TreacheryOfImages",
       "Epistemology"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Designing a commercial advertisement for a Swiss manufacturer producing bendable rubber wristwatches",
+    "option5Zh": "为一家瑞士钟表公司设计的新式可折叠橡胶防水手表广告宣传画"
   },
   {
     "id": "arched_299",
@@ -9426,7 +10021,9 @@ export const ARCHED_QUESTION_BANK = [
       "Olivetti",
       "Ivrea"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Demonstrating that inexpensive asphalt and red brick were optimal for mass-producing identical worker dormitories",
+    "option5Zh": "证明廉价沥青与红砖最适合用来批量建造工人阶级简陋集体宿舍"
   },
   {
     "id": "arched_300",
@@ -9457,7 +10054,9 @@ export const ARCHED_QUESTION_BANK = [
       "NiteroiMuseum",
       "Landscape"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Demonstrating that inexpensive asphalt and red brick were optimal for mass-producing identical worker dormitories",
+    "option5Zh": "证明廉价沥青与红砖最适合用来批量建造工人阶级简陋集体宿舍"
   },
   {
     "id": "arched_301",
@@ -9490,7 +10089,9 @@ export const ARCHED_QUESTION_BANK = [
     ],
     "difficulty": 2,
     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Dancing_House_Prague_2015.jpg/800px-Dancing_House_Prague_2015.jpg",
-    "fallbackImage": "/images/artworks/dancing-house.jpg"
+    "fallbackImage": "/images/artworks/dancing-house.jpg",
+    "option5En": "Crafted from sharp, jagged unpolished granite chunks specifically designed to deter visitors from sitting",
+    "option5Zh": "长椅表面完全由锋利尖锐的未经打磨花岗岩石块拼成以防止游客久坐"
   },
   {
     "id": "arched_302",
@@ -9521,7 +10122,9 @@ export const ARCHED_QUESTION_BANK = [
       "Superga",
       "Turin"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A minimalist cantilevered box cast from bulletproof glass without interior tiers",
+    "option5Zh": "完全由透明防弹玻璃浇筑而成的现代主义悬挑方盒"
   },
   {
     "id": "arched_303",
@@ -9552,7 +10155,9 @@ export const ARCHED_QUESTION_BANK = [
       "Caserta",
       "RoyalPalace"
     ],
-    "difficulty": 3
+    "difficulty": 3,
+    "option5En": "A minimalist cantilevered box cast from bulletproof glass without interior tiers",
+    "option5Zh": "完全由透明防弹玻璃浇筑而成的现代主义悬挑方盒"
   },
   {
     "id": "arched_304",
@@ -9583,7 +10188,9 @@ export const ARCHED_QUESTION_BANK = [
       "LaScala",
       "Acoustics"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A subterranean, windowless defensive bomb shelter carved into alpine rock",
+    "option5Zh": "完全隐藏在地下岩洞中的无窗厚壁防御掩体"
   },
   {
     "id": "arched_305",
@@ -9614,7 +10221,9 @@ export const ARCHED_QUESTION_BANK = [
       "ArcEtSenans",
       "ArchitectureParlante"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "An opaque solid granite obelisk modeled on ancient Egyptian pharaonic tombs",
+    "option5Zh": "一座四面完全不透光的巨大古埃及式花岗岩实心方尖碑"
   },
   {
     "id": "arched_306",
@@ -9645,7 +10254,9 @@ export const ARCHED_QUESTION_BANK = [
       "RotondeDeLaVillette",
       "PureGeometry"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A high-density vertical city fabricated entirely from reinforced concrete skyscrapers",
+    "option5Zh": "完全由钢筋混凝土摩天大楼组成的高密度垂直居住区"
   },
   {
     "id": "arched_307",
@@ -9676,7 +10287,9 @@ export const ARCHED_QUESTION_BANK = [
       "PantheonParis",
       "ClassicalMonuments"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Constructed entirely of industrial tubular steel trusses and transparent acrylic sheets",
+    "option5Zh": "全部使用预制钢管桁架与透明有机玻璃搭建"
   },
   {
     "id": "arched_308",
@@ -9707,7 +10320,9 @@ export const ARCHED_QUESTION_BANK = [
       "BrandenburgGate",
       "GreekRevival"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "An orthogonal primary-colored non-perspectival abstract composition",
+    "option5Zh": "纯正交红黄蓝三原色的无透视几何构成"
   },
   {
     "id": "arched_309",
@@ -9738,7 +10353,9 @@ export const ARCHED_QUESTION_BANK = [
       "Latrobe",
       "DemocraticMonuments"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "A hundred-meter-long subterranean basin in the center built for clandestine naval submarine testing",
+    "option5Zh": "在广场正中心挖掘一座长达百米的水下潜水艇秘密试验池"
   },
   {
     "id": "arched_310",
@@ -9769,7 +10386,9 @@ export const ARCHED_QUESTION_BANK = [
       "BritishMuseum",
       "GreekRevival"
     ],
-    "difficulty": 3
+    "difficulty": 3,
+    "option5En": "Lightweight stained-glass curtain walls braced by pointed Gothic rib vaults and soaring flying buttresses",
+    "option5Zh": "满布哥特式尖拱肋架与高耸飞扶壁的轻盈彩色玻璃幕墙"
   },
   {
     "id": "arched_311",
@@ -9800,7 +10419,9 @@ export const ARCHED_QUESTION_BANK = [
       "Antelami",
       "VeronaMarble"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "A concentric circular amphitheater derived from Roman arenas without external windows",
+    "option5Zh": "四面完全无窗的古罗马斗兽场式同心圆环形看台"
   },
   {
     "id": "arched_312",
@@ -9831,7 +10452,9 @@ export const ARCHED_QUESTION_BANK = [
       "SmilingAngel",
       "Coronation"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Cladding the exterior completely in Baroque gilded stucco shells and cherub sculptures",
+    "option5Zh": "在外立面全部覆以巴洛克镀金贝壳与浮雕天使群"
   },
   {
     "id": "arched_313",
@@ -9862,7 +10485,9 @@ export const ARCHED_QUESTION_BANK = [
       "Innocenti",
       "ModularLoggia"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Cladding facades entirely in mirrored glass curtain walls topped by digital microwave antennas",
+    "option5Zh": "立面全贴彩色玻璃幕墙并在屋顶架设计算机微波天线"
   },
   {
     "id": "arched_314",
@@ -9893,7 +10518,9 @@ export const ARCHED_QUESTION_BANK = [
       "TempioMalatestiano",
       "TriumphalArch"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Burying the residence fifty meters underground in a cavern with zero visual connection to nature",
+    "option5Zh": "建筑被深深掩埋在地下五十米的天然洞穴中，对周围自然景观毫无回应"
   },
   {
     "id": "arched_315",
@@ -9924,7 +10551,9 @@ export const ARCHED_QUESTION_BANK = [
       "SantAndreaMantua",
       "BarrelVault"
     ],
-    "difficulty": 3
+    "difficulty": 3,
+    "option5En": "Cladding facades entirely in mirrored glass curtain walls topped by digital microwave antennas",
+    "option5Zh": "立面全贴彩色玻璃幕墙并在屋顶架设计算机微波天线"
   },
   {
     "id": "arched_316",
@@ -9955,7 +10584,9 @@ export const ARCHED_QUESTION_BANK = [
       "Tempietto",
       "Tholos"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "A narrow, dimly lit early French Gothic basilica with flying buttresses and sexpartite vaults",
+    "option5Zh": "狭长昏暗、具有多重飞扶壁的法国早期哥特式六分拱巴西利卡大教堂"
   },
   {
     "id": "arched_317",
@@ -9986,7 +10617,9 @@ export const ARCHED_QUESTION_BANK = [
       "VillaRotonda",
       "CentralPlan"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "Symmetrical red-brick octagonal minarets derived from Moorish Andalusia",
+    "option5Zh": "采用完全对称的红砖砌筑伊斯兰八角宣礼塔"
   },
   {
     "id": "arched_318",
@@ -10017,7 +10650,9 @@ export const ARCHED_QUESTION_BANK = [
       "BasilicaPalladiana",
       "Serliana"
     ],
-    "difficulty": 2
+    "difficulty": 2,
+    "option5En": "Cladding facades entirely in mirrored glass curtain walls topped by digital microwave antennas",
+    "option5Zh": "立面全贴彩色玻璃幕墙并在屋顶架设计算机微波天线"
   },
   {
     "id": "arched_319",
@@ -10048,7 +10683,9 @@ export const ARCHED_QUESTION_BANK = [
       "StPetersSquare",
       "Urbanism"
     ],
-    "difficulty": 1
+    "difficulty": 1,
+    "option5En": "A frameless flat skylight composed of structural glass sheets bonded with silicone",
+    "option5Zh": "完全使用全透明钢化玻璃板无缝粘接拼接而成的平板屋顶"
   },
   {
     "id": "arched_320",
@@ -10079,6 +10716,8 @@ export const ARCHED_QUESTION_BANK = [
       "Baldacchino",
       "StPetersBasilica"
     ],
-    "difficulty": 3
+    "difficulty": 3,
+    "option5En": "A rectilinear hall fronted by paired Corinthian columns adhering to Palladian symmetry",
+    "option5Zh": "严格遵从帕拉第奥对称的科林斯双柱长方形大厅"
   }
 ];

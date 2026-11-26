@@ -1,4 +1,4 @@
-import React, { useState, useContext, useRef, useEffect } from 'react';
+import React, { useState, useContext, useRef, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -19,15 +19,13 @@ import {
   RotateCcw,
   Wifi,
   WifiOff,
-  ChevronRight,
   AlertTriangle
 } from 'lucide-react';
 import { AppContext } from '../context/AppContext';
 import {
   processAgentMessage,
   executeSandboxedTool,
-  getAISettings,
-  getPracticeConfig
+  getAISettings
 } from '../services/aiAgentService';
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -77,14 +75,16 @@ export default function AIFloatingAssistant() {
       )
     : '您好！我是您的 ARCHED 建筑与艺术史智能助教。我可在本地沙箱中直接为您查询题库、分析考纲考点、定制模考参数！';
 
-  const displayMessages = chatHistory.length > 0 ? chatHistory : [
-    {
-      role: 'assistant',
-      content: defaultGreeting,
-      mode: 'fallback_offline',
-      timestamp: Date.now()
-    }
-  ];
+  const displayMessages = useMemo(() => {
+    return chatHistory.length > 0 ? chatHistory : [
+      {
+        role: 'assistant',
+        content: defaultGreeting,
+        mode: 'fallback_offline',
+        timestamp: Date.now()
+      }
+    ];
+  }, [chatHistory, defaultGreeting]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -203,6 +203,7 @@ export default function AIFloatingAssistant() {
 
   const QUICK_PROMPTS = [
     { label: '📊 考纲五大领域统计', prompt: '题库概况与统计', icon: Database },
+    { label: '🎯 错题与考纲弱点定向出题', prompt: '针对我的薄弱考点和错题，生成针对性强化题并加入题库', icon: Sparkles },
     { label: '🔍 检索蒙德里安与包豪斯', prompt: '搜索关于蒙德里安的题目', icon: Compass },
     { label: '⏱️ 模考设为 20题/30分钟', prompt: '设置模拟考题数为 20 题，时限 30 分钟', icon: Sliders },
     { label: '✨ 生成一道文艺复兴考题', prompt: '生成一道文艺复兴与透视法考题', icon: Sparkles },
@@ -515,6 +516,43 @@ export default function AIFloatingAssistant() {
                           style={{ padding: '3px 9px', fontSize: '0.74rem', borderRadius: 'var(--radius-pill)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
                         >
                           极速测验
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Question Generated Quick-Practice Action Card */}
+                    {!isUser && msg.toolUsed === 'generate_questions' && (
+                      <div
+                        style={{
+                          marginTop: '6px',
+                          padding: '8px 12px',
+                          borderRadius: 'var(--radius-sm)',
+                          backgroundColor: 'var(--bg-surface)',
+                          border: '1px solid var(--accent-blue-border)',
+                          display: 'flex',
+                          gap: '8px',
+                          alignItems: 'center',
+                          flexWrap: 'wrap'
+                        }}
+                      >
+                        <span style={{ fontSize: '0.76rem', fontWeight: 600, color: 'var(--accent-blue)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                          <Sparkles size={12} /> 专项题目已入库:
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => { setIsAiOpen(false); navigate('/quiz'); }}
+                          className="btn btn-primary"
+                          style={{ padding: '3px 9px', fontSize: '0.74rem', borderRadius: 'var(--radius-pill)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <Play size={10} /> 立即专项实战
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { setIsAiOpen(false); navigate('/simulator'); }}
+                          className="btn btn-outline"
+                          style={{ padding: '3px 9px', fontSize: '0.74rem', borderRadius: 'var(--radius-pill)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          全真模考
                         </button>
                       </div>
                     )}

@@ -6,7 +6,7 @@ import { Compass, History, Brain, Award, Settings as SettingsIcon, Globe, Chevro
 
 export default function Navbar() {
   const location = useLocation();
-  const { t, language, setLanguage, LANGUAGES, isDark, toggleTheme } = useContext(AppContext);
+  const { t, language, setLanguage, archedTrack, setArchedTrack, LANGUAGES, isDark, toggleTheme } = useContext(AppContext);
   const [showLangMenu, setShowLangMenu] = useState(false);
   const langMenuRef = useRef(null);
 
@@ -100,8 +100,42 @@ export default function Navbar() {
           })}
         </div>
 
-        {/* Right side controls (Night Mode & Language Selector) */}
-        <div className="nav-controls" style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+        {/* Right side controls (ARCHED Track Toggle, Night Mode & Language Selector) */}
+        <div className="nav-controls" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          {/* EN / IT ARCHED Artwork Title Track Switcher */}
+          <div
+            className="arched-track-switch"
+            role="group"
+            aria-label={t('nav.archedTrack', 'ARCHED 考纲作品名')}
+            title={t('nav.archedTrack', '切换作品规范命名：英语 ARCHED / 意语 ARCHED')}
+          >
+            {[
+              { id: 'en', label: t('nav.archedEn', '英语 ARCHED'), shortLabel: 'EN' },
+              { id: 'it', label: t('nav.archedIt', '意语 ARCHED'), shortLabel: 'IT' }
+            ].map((trackOpt) => {
+              const isSelected = (archedTrack || 'en') === trackOpt.id;
+              return (
+                <button
+                  key={trackOpt.id}
+                  type="button"
+                  onClick={() => setArchedTrack(trackOpt.id)}
+                  className={`arched-track-btn ${isSelected ? 'active' : ''}`}
+                  aria-pressed={isSelected}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId="arched-track-pill"
+                      className="arched-track-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    />
+                  )}
+                  <span className="arched-track-label-full">{trackOpt.label}</span>
+                  <span className="arched-track-label-short">{trackOpt.shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+
           {/* Night / Light Mode Toggle Button */}
           <motion.button
           type="button"

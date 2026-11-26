@@ -137,7 +137,7 @@ export const ArtworkImage = ({
   onLoad,
   onError
 }) => {
-  const { resolveArtworkUrl } = useContext(AppContext) || {};
+  const { resolveArtworkUrl, formatArtworkTitle } = useContext(AppContext) || {};
 
   // Resolve primary and secondary URL candidates
   const directUrl = src || imageUrl || image;
@@ -190,7 +190,8 @@ export const ArtworkImage = ({
     if (onError) onError(e);
   };
 
-  const displayTitle = title || alt || cachedData?.titleZh || cachedData?.title || '经典艺术与建筑历史文献';
+  const formattedFallbackTitle = (artworkId && formatArtworkTitle) ? formatArtworkTitle({ id: artworkId, ...cachedData }) : '';
+  const displayTitle = title || alt || formattedFallbackTitle || cachedData?.titleZh || cachedData?.title || '经典艺术与建筑历史文献';
   const displaySubTitle = hasTriedFallback 
     ? '网络文献不可用，本地备用已就绪' 
     : (!initialPrimaryUrl ? '未指定文献图源 (No Image Source)' : '离线视觉参考 (Offline Fallback)');

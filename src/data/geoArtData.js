@@ -1,4 +1,4 @@
-// 艺术与建筑史全球地理聚类数据 (由 artData 自动化聚类)
+// 艺术与建筑史全球地理聚类数据 (由 artData 自动化聚类，含多语种规范作品名)
 export const geoRegions = [
   {
     "id": "milan-lombardy",
@@ -41,7 +41,9 @@ export const geoRegions = [
           "伦巴第罗曼式建筑代表作，中殿具节奏跨度（Rhythmic Span）",
           "包含四方列柱中庭（Atrium）与高低不对称双钟楼",
           "广泛运用贴墙浅壁柱（Lesene）与早期砖石交叉拱顶"
-        ]
+        ],
+        "titleIt": "Basilica di Sant'Ambrogio",
+        "titleEs": "Basílica de San Ambrosio"
       },
       {
         "id": "baptistery-parma",
@@ -64,7 +66,9 @@ export const geoRegions = [
           "八边形独立洗礼堂平面，连接罗曼式与早期哥特式过渡",
           "外墙由四层平过梁开敞凉廊（Architraved Loggias）环绕",
           "安特拉米雕刻的精美中世纪浮雕与十六边形伞状穹顶"
-        ]
+        ],
+        "titleIt": "Battistero di Parma",
+        "titleEs": "Baptisterio de Parma"
       },
       {
         "id": "duomo-milano",
@@ -75,7 +79,7 @@ export const geoRegions = [
         "artistId": "italian-gothic-masters",
         "artistName": "意大利哥特建筑学派",
         "artistEnglishName": "Italian Gothic Masters",
-        "title": "Milan Cathedral / Duomo di Milano (米兰大教堂)",
+        "title": "Milan Cathedral (米兰大教堂)",
         "titleEn": "Milan Cathedral",
         "titleZh": "米兰大教堂",
         "date": "1386 - 1965",
@@ -87,7 +91,9 @@ export const geoRegions = [
           "世界最大的大理石哥特式主教座堂",
           "135座石雕尖塔与顶部镀金圣母像（Madonnina）",
           "融合北欧哥特垂直骨架与意大利古典宽阔空间感"
-        ]
+        ],
+        "titleIt": "Duomo di Milano",
+        "titleEs": "Catedral de Milán"
       },
       {
         "id": "santa-maria-delle-grazie-milan",
@@ -98,7 +104,7 @@ export const geoRegions = [
         "artistId": "donato-bramante",
         "artistName": "多纳托·伯拉孟特",
         "artistEnglishName": "Donato Bramante",
-        "title": "Santa Maria delle Grazie Tribune & Dome (米兰圣母感恩教堂东部穹顶后殿)",
+        "title": "Santa Maria delle Grazie Tribune (米兰圣母感恩教堂东部穹顶后殿)",
         "titleEn": "Santa Maria delle Grazie Tribune",
         "titleZh": "米兰圣母感恩教堂东部穹顶后殿",
         "date": "1492 - 1497",
@@ -109,7 +115,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "伯拉孟特在米兰时期的最高建筑成就",
           "宏大的十六边形采光鼓座与八角形内部穹顶"
-        ]
+        ],
+        "titleIt": "Tribuna di Santa Maria delle Grazie",
+        "titleEs": "Tribuna de Santa María delle Grazie"
       },
       {
         "id": "teatro-alla-scala",
@@ -132,7 +140,9 @@ export const geoRegions = [
           "新古典主义立面与多立克门廊通道",
           "马蹄形包厢声学剧场典范",
           "当代由建筑大师 Mario Botta 主持完成结构与舞台现代化扩建"
-        ]
+        ],
+        "titleIt": "Teatro alla Scala",
+        "titleEs": "Teatro alla Scala"
       },
       {
         "id": "royal-palace-milan",
@@ -143,8 +153,8 @@ export const geoRegions = [
         "artistId": "giuseppe-piermarini",
         "artistName": "朱塞佩·皮尔马里尼",
         "artistEnglishName": "Giuseppe Piermarini",
-        "title": "Palazzo Reale (米兰王宫)",
-        "titleEn": "Palazzo Reale",
+        "title": "Royal Palace of Milan (米兰王宫)",
+        "titleEn": "Royal Palace of Milan",
         "titleZh": "米兰王宫",
         "date": "1773 - 1778",
         "location": "米兰大教堂广场旁 (Piazza del Duomo, Milan)",
@@ -154,7 +164,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "U型向大教堂开敞的古典荣誉庭院（Cour d'Honneur）",
           "严整的爱奥尼/科林斯壁柱节奏与平屋顶檐口"
-        ]
+        ],
+        "titleIt": "Palazzo Reale di Milano",
+        "titleEs": "Palacio Real de Milán"
       },
       {
         "id": "simplon-gate",
@@ -165,8 +177,8 @@ export const geoRegions = [
         "artistId": "neoclassical-monuments-group",
         "artistName": "欧美新古典主义纪念碑群",
         "artistEnglishName": "Neoclassical Monuments Masters",
-        "title": "辛普朗门 (米兰和平门)",
-        "titleEn": "辛普朗门",
+        "title": "Arch of Peace (Arco della Pace) (米兰和平门)",
+        "titleEn": "Arch of Peace (Arco della Pace)",
         "titleZh": "米兰和平门",
         "date": "1807 - 1838",
         "location": "米兰森皮奥内公园 (Parco Sempione, Milan)",
@@ -177,7 +189,9 @@ export const geoRegions = [
           "由 Luigi Cagnola 设计的新古典主义三联拱凯旋门",
           "顶立青铜和平女神与六马战车（Sestiga della Pace）",
           "米兰拿破仑城市轴线'森皮奥内大道'的标志性门楼"
-        ]
+        ],
+        "titleIt": "Arco della Pace (Porta Sempione)",
+        "titleEs": "Arco de la Paz (Milán)"
       },
       {
         "id": "riot-gallery",
@@ -199,7 +213,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "点彩派与分割派技法的未来主义应用",
           "光线折射与人群奔跑线条构成的夜间动态张力"
-        ]
+        ],
+        "titleIt": "Rissa in galleria",
+        "titleEs": "Riña en la galería"
       },
       {
         "id": "dynamism-cyclist",
@@ -221,7 +237,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "机械运动美学的终极抽象表达",
           "用几何面与急剧倾斜的力线重构速度感"
-        ]
+        ],
+        "titleIt": "Dinamismo di un ciclista",
+        "titleEs": "Dinamismo de un ciclista"
       },
       {
         "id": "unique-forms",
@@ -244,7 +262,9 @@ export const geoRegions = [
           "未来主义雕塑最高成就，突破传统固态雕塑局限",
           "将形态在空气与空间中的连续扩散痕迹雕刻出来",
           "印制于意大利发行的20欧分硬币背图案"
-        ]
+        ],
+        "titleIt": "Forme uniche della continuità nello spazio",
+        "titleEs": "Formas únicas de continuidad en el espacio"
       },
       {
         "id": "development-bottle",
@@ -266,7 +286,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "解构传统静物，将剖面与空间外壳结合",
           "展现物体内部结构向外扩散的几何连续性"
-        ]
+        ],
+        "titleIt": "Sviluppo di una bottiglia nello spazio",
+        "titleEs": "Desarrollo de una botella en el espacio"
       },
       {
         "id": "piazza-duomo",
@@ -277,8 +299,8 @@ export const geoRegions = [
         "artistId": "carlo-carra",
         "artistName": "卡洛·卡拉",
         "artistEnglishName": "Carlo Carrà",
-        "title": "Piazza del Duomo a Milano (米兰大教堂广场)",
-        "titleEn": "Piazza del Duomo a Milano",
+        "title": "Piazza del Duomo, Milan (米兰大教堂广场)",
+        "titleEn": "Piazza del Duomo, Milan",
         "titleZh": "米兰大教堂广场",
         "date": "1909",
         "location": "私人收藏",
@@ -288,7 +310,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "展现未来主义对都市现代化交通的崇拜",
           "后印象派色彩点彩与速度感线的结合"
-        ]
+        ],
+        "titleIt": "Piazza del Duomo a Milano",
+        "titleEs": "Piazza del Duomo de Milán"
       },
       {
         "id": "theater-exit",
@@ -299,8 +323,8 @@ export const geoRegions = [
         "artistId": "carlo-carra",
         "artistName": "卡洛·卡拉",
         "artistEnglishName": "Carlo Carrà",
-        "title": "Theater Exit (剧院出口)",
-        "titleEn": "Theater Exit",
+        "title": "Leaving the Theater (剧院出口)",
+        "titleEn": "Leaving the Theater",
         "titleZh": "剧院出口",
         "date": "1910",
         "location": "伦敦埃斯托里克意大利现代艺术收藏馆",
@@ -309,7 +333,9 @@ export const geoRegions = [
         "notes": "散漫的光影下人群离开剧院的朦胧景象，富于夜间都市诗意。",
         "knowledgePoints": [
           "色彩分割与光感气氛的探索"
-        ]
+        ],
+        "titleIt": "L'uscita dal teatro",
+        "titleEs": "Saliendo del teatro"
       },
       {
         "id": "interventionist-demo",
@@ -331,7 +357,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "未来主义自由语言拼贴艺术（Papier Collé）典范",
           "用文字、声响模拟词汇与视觉符号构成漩涡"
-        ]
+        ],
+        "titleIt": "Manifestazione interventista",
+        "titleEs": "Manifestación intervencionista"
       },
       {
         "id": "metaphysical-muse",
@@ -353,7 +381,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "形而上画派标志性意象元素汇聚（木偶、几何体、地图）",
           "从动感未来主义转向神秘沉思"
-        ]
+        ],
+        "titleIt": "La musa metafisica",
+        "titleEs": "La musa metafísica"
       },
       {
         "id": "disquieting-muses",
@@ -375,7 +405,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "无面裁缝木偶（Mannequin）形象的经典集大成者",
           "古典文明遗迹与工业现代文明的沉默对话"
-        ]
+        ],
+        "titleIt": "Le muse inquietanti",
+        "titleEs": "Las musas inquietantes"
       },
       {
         "id": "casa-del-fascio",
@@ -386,8 +418,8 @@ export const geoRegions = [
         "artistId": "giuseppe-terragni",
         "artistName": "朱塞佩·泰拉尼",
         "artistEnglishName": "Giuseppe Terragni",
-        "title": "Casa del Fascio of Como (科莫法西斯宫 / 现普契尼之家)",
-        "titleEn": "Casa del Fascio of Como",
+        "title": "Casa del Fascio, Como (科莫法西斯宫)",
+        "titleEn": "Casa del Fascio, Como",
         "titleZh": "科莫法西斯宫",
         "date": "1932 - 1936",
         "location": "科莫 (Como, Italy)",
@@ -399,7 +431,9 @@ export const geoRegions = [
           "四个立面采用非对称但高度平衡的几何实虚对比格网",
           "大面积玻璃砖、博蒂奇诺大理石（Botticino）与钢框玻璃材质",
           "与抽象画家 Mario Radice 几何壁画的总体艺术融合"
-        ]
+        ],
+        "titleIt": "Casa del Fascio di Como",
+        "titleEs": "Casa del Fascio de Como"
       },
       {
         "id": "villa-figini",
@@ -422,7 +456,9 @@ export const geoRegions = [
           "意大利首座实践柯布西耶'新建筑五点'的理性主义先锋住宅",
           "底层全部架空于细长混凝土立柱之上，与花园植被贯通",
           "水平长窗与悬挑露台构成的漂浮轻盈体量感"
-        ]
+        ],
+        "titleIt": "Villa Figini",
+        "titleEs": "Villa Figini"
       },
       {
         "id": "pirelli-tower",
@@ -433,7 +469,7 @@ export const geoRegions = [
         "artistId": "gio-ponti",
         "artistName": "吉奥·庞蒂",
         "artistEnglishName": "Giò Ponti",
-        "title": "Pirelli Tower (倍耐力大厦 / 普雷利大楼)",
+        "title": "Pirelli Tower (倍耐力大厦)",
         "titleEn": "Pirelli Tower",
         "titleZh": "倍耐力大厦",
         "date": "1956 - 1958 (1960)",
@@ -446,7 +482,9 @@ export const geoRegions = [
           "庞蒂与工程巨匠 Nervi 联手打造的变截面预应力混凝土核心筒体系",
           "两端逐渐收窄成锐角的六边形菱形平面（Diamond Floor Plan）",
           "悬浮屋顶挑檐与通透玻璃幕墙带来的视觉失重感"
-        ]
+        ],
+        "titleIt": "Grattacielo Pirelli (Pirellone)",
+        "titleEs": "Torre Pirelli"
       },
       {
         "id": "velasca-tower",
@@ -457,7 +495,7 @@ export const geoRegions = [
         "artistId": "bbrp",
         "artistName": "BBPR 建筑事务所",
         "artistEnglishName": "BBPR (Banfi, Belgiojoso, Peressutti, Rogers)",
-        "title": "Velasca Tower (维拉斯加塔 / 韦拉斯卡大楼)",
+        "title": "Velasca Tower (维拉斯加塔)",
         "titleEn": "Velasca Tower",
         "titleZh": "维拉斯加塔",
         "date": "1956 - 1958",
@@ -470,7 +508,9 @@ export const geoRegions = [
           "蘑菇形外挑高层悬臂结构与外露斜撑桁架力学体系",
           "与米兰大教堂中世纪哥特飞扶壁意象的跨时空隐喻",
           "下层紧凑办公与上层开敞居住的复合功能分区"
-        ]
+        ],
+        "titleIt": "Torre Velasca",
+        "titleEs": "Torre Velasca"
       },
       {
         "id": "concetto-spaziale-punctures",
@@ -481,9 +521,9 @@ export const geoRegions = [
         "artistId": "lucio-fontana",
         "artistName": "卢齐欧·封塔纳",
         "artistEnglishName": "Lucio Fontana",
-        "title": "打孔系列 (空间概念)",
-        "titleEn": "打孔系列",
-        "titleZh": "空间概念",
+        "title": "Spatial Concept (Buchi / Punctures) (空间概念（孔洞系列）)",
+        "titleEn": "Spatial Concept (Buchi / Punctures)",
+        "titleZh": "空间概念（孔洞系列）",
         "date": "1950s",
         "location": "多处博物馆收藏",
         "museumCity": "Milan / London",
@@ -492,7 +532,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "空间主义（Spatialism）打孔探索",
           "突破二维绘画框限，将三维光影与透洞结合"
-        ]
+        ],
+        "titleIt": "Concetto spaziale (Buchi)",
+        "titleEs": "Concepto espacial (Agujeros)"
       },
       {
         "id": "artists-shit",
@@ -515,7 +557,9 @@ export const geoRegions = [
           "观念艺术（Conceptual Art）极其尖锐的前卫代表作",
           "对艺术商品化、艺术市场盲目崇拜与艺术家签名的讽刺",
           "拍卖价格远超等重黄金的艺术奇观"
-        ]
+        ],
+        "titleIt": "Merda d'artista",
+        "titleEs": "Mierda de artista"
       },
       {
         "id": "citylife-milan",
@@ -526,8 +570,8 @@ export const geoRegions = [
         "artistId": "zaha-hadid",
         "artistName": "扎哈·哈迪德",
         "artistEnglishName": "Zaha Hadid",
-        "title": "CityLife Milan - Hadid Tower & Residences (米兰CityLife 哈迪德塔与流线公寓群)",
-        "titleEn": "CityLife Milan - Hadid Tower & Residences",
+        "title": "CityLife Milan (Hadid Tower) (米兰CityLife 哈迪德塔与流线公寓群)",
+        "titleEn": "CityLife Milan (Hadid Tower)",
         "titleZh": "米兰CityLife 哈迪德塔与流线公寓群",
         "date": "2014 - 2020 (2025)",
         "location": "米兰三塔城 (CityLife, Milan, Italy)",
@@ -538,7 +582,9 @@ export const geoRegions = [
           "44层垂直轴向自底向上平滑扭转（The Twisted Tower）参数化结构",
           "CityLife三塔汇聚之作（Isozaki 阿里安兹塔 / Hadid 忠利塔 / Libeskind 普华永道塔）",
           "流线型自然木质阳台与现代绿色环保建筑最高认证 LEED 白金级"
-        ]
+        ],
+        "titleIt": "CityLife Milano (Torre Hadid)",
+        "titleEs": "CityLife Milán (Torre Hadid)"
       }
     ]
   },
@@ -573,8 +619,8 @@ export const geoRegions = [
         "artistId": "donato-bramante",
         "artistName": "多纳托·伯拉孟特",
         "artistEnglishName": "Donato Bramante",
-        "title": "Tempietto di San Pietro in Montorio (蒙托里奥圣彼得坦比哀多)",
-        "titleEn": "Tempietto di San Pietro in Montorio",
+        "title": "Tempietto of San Pietro in Montorio (蒙托里奥圣彼得坦比哀多)",
+        "titleEn": "Tempietto of San Pietro in Montorio",
         "titleZh": "蒙托里奥圣彼得坦比哀多",
         "date": "1502 - 1510",
         "location": "罗马 (Rome, Italy)",
@@ -584,7 +630,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "盛期文艺复兴建筑完美范式，多立克回廊式集中圆形小庙",
           "对古典比例、凹凸光影与穹顶纯粹几何的极致演绎"
-        ]
+        ],
+        "titleIt": "Tempietto di San Pietro in Montorio",
+        "titleEs": "Tempietto de San Pietro in Montorio"
       },
       {
         "id": "belvedere-courtyard",
@@ -606,7 +654,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "西方景观建筑史里程碑：多层台地轴线透视空间",
           "融合了古罗马别墅与露天剧场（Cavea）的宏伟尺度"
-        ]
+        ],
+        "titleIt": "Cortile del Belvedere",
+        "titleEs": "Patio del Belvedere"
       },
       {
         "id": "porta-pia",
@@ -617,7 +667,7 @@ export const geoRegions = [
         "artistId": "michelangelo-buonarroti-arch",
         "artistName": "米开朗基罗·博那罗蒂",
         "artistEnglishName": "Michelangelo Buonarroti",
-        "title": "Porta Pia, Rome (罗马皮亚门)",
+        "title": "Porta Pia (罗马皮亚门)",
         "titleEn": "Porta Pia",
         "titleZh": "罗马皮亚门",
         "date": "1561 - 1565",
@@ -628,7 +678,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "米开朗基罗晚期建筑实验作品",
           "复合山墙与不规则古典构件的非传统重构"
-        ]
+        ],
+        "titleIt": "Porta Pia",
+        "titleEs": "Porta Pia"
       },
       {
         "id": "piazza-del-campidoglio",
@@ -650,7 +702,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "梯形广场抵消透视变形，开创城市轴线公共空间设计",
           "椭圆形地面十二角星几何铺装与巨柱式（Giant Order）立面"
-        ]
+        ],
+        "titleIt": "Piazza del Campidoglio",
+        "titleEs": "Plaza del Campidoglio"
       },
       {
         "id": "st-peters-basilica-dome",
@@ -661,7 +715,7 @@ export const geoRegions = [
         "artistId": "michelangelo-buonarroti-arch",
         "artistName": "米开朗基罗·博那罗蒂",
         "artistEnglishName": "Michelangelo Buonarroti",
-        "title": "St. Peter's Basilica Dome & Plan (圣彼得大教堂穹顶与平面重构)",
+        "title": "St. Peter's Basilica Dome (圣彼得大教堂穹顶与平面重构)",
         "titleEn": "St. Peter's Basilica Dome",
         "titleZh": "圣彼得大教堂穹顶与平面重构",
         "date": "1547 - 1564",
@@ -673,7 +727,9 @@ export const geoRegions = [
           "世界最高天主教大教堂穹顶（内部净高136.5米）",
           "双层石构肋拱体系与外部成对科林斯巨柱鼓座",
           "后由卡洛·马代尔诺（Carlo Maderno）向西延伸为拉丁十字中殿与前立面"
-        ]
+        ],
+        "titleIt": "Cupola della Basilica di San Pietro",
+        "titleEs": "Cúpula de la Basílica de San Pedro"
       },
       {
         "id": "palazzo-farnese",
@@ -684,7 +740,7 @@ export const geoRegions = [
         "artistId": "renaissance-palazzo-masters",
         "artistName": "文艺复兴民用宫殿大师",
         "artistEnglishName": "Renaissance Palazzo Masters",
-        "title": "Palazzo Farnese, Rome (罗马法尔内塞宫)",
+        "title": "Palazzo Farnese (罗马法尔内塞宫)",
         "titleEn": "Palazzo Farnese",
         "titleZh": "罗马法尔内塞宫",
         "date": "1517 - 1589",
@@ -695,7 +751,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "罗马盛期文艺复兴宫殿的代表作品",
           "小桑加洛设计的严谨三层山花窗格与米开朗基罗操刀的宏大悬挑挑檐"
-        ]
+        ],
+        "titleIt": "Palazzo Farnese",
+        "titleEs": "Palacio Farnesio"
       },
       {
         "id": "church-of-the-gesu",
@@ -706,8 +764,8 @@ export const geoRegions = [
         "artistId": "giacomo-barozzi-da-vignola",
         "artistName": "贾科莫·巴罗齐·达·维尼奥拉",
         "artistEnglishName": "Giacomo Barozzi da Vignola",
-        "title": "耶稣会总会教堂 (罗马耶稣堂)",
-        "titleEn": "耶稣会总会教堂",
+        "title": "Church of the Gesù (罗马耶稣堂)",
+        "titleEn": "Church of the Gesù",
         "titleZh": "罗马耶稣堂",
         "date": "1568 - 1584",
         "location": "罗马 (Rome)",
@@ -719,7 +777,9 @@ export const geoRegions = [
           "拉丁十字平面结合集中式大穹顶",
           "由维尼奥拉设计主体，德拉·波尔塔完成宏伟双层立面与大涡卷",
           "巴洛克总体艺术天顶画《耶稣圣名之胜利》（巴奇恰绘）"
-        ]
+        ],
+        "titleIt": "Chiesa del Santissimo Nome di Gesù",
+        "titleEs": "Iglesia del Gesù"
       },
       {
         "id": "villa-giulia",
@@ -730,8 +790,8 @@ export const geoRegions = [
         "artistId": "giacomo-barozzi-da-vignola",
         "artistName": "贾科莫·巴罗齐·达·维尼奥拉",
         "artistEnglishName": "Giacomo Barozzi da Vignola",
-        "title": "教宗朱利叶斯三世庄园 (茱莉亚别墅)",
-        "titleEn": "教宗朱利叶斯三世庄园",
+        "title": "Villa Giulia (茱莉亚别墅)",
+        "titleEn": "Villa Giulia",
         "titleZh": "茱莉亚别墅",
         "date": "1551 - 1553",
         "location": "罗马 (Rome)",
@@ -742,7 +802,9 @@ export const geoRegions = [
           "矫饰主义庄园建筑经典代表",
           "半圆形多立克/爱奥尼柱廊与视轴对称设计",
           "精巧的下沉式泉水神殿与石雕水景"
-        ]
+        ],
+        "titleIt": "Villa Giulia",
+        "titleEs": "Villa Giulia"
       },
       {
         "id": "gesu-facade",
@@ -765,7 +827,9 @@ export const geoRegions = [
           "巴洛克立面经典涡卷构图原型",
           "中央开间壁柱密集与山花套叠增强纵向吸引力",
           "成为天主教世界反宗教改革教堂立面的标准样板"
-        ]
+        ],
+        "titleIt": "Facciata della Chiesa del Gesù",
+        "titleEs": "Fachada de la Iglesia del Gesù"
       },
       {
         "id": "san-carlo-quattro-fontane",
@@ -776,8 +840,8 @@ export const geoRegions = [
         "artistId": "francesco-borromini",
         "artistName": "弗朗切斯科·博罗米尼",
         "artistEnglishName": "Francesco Borromini",
-        "title": "圣卡利诺 (四喷泉圣卡罗教堂)",
-        "titleEn": "圣卡利诺",
+        "title": "San Carlo alle Quattro Fontane (四喷泉圣卡罗教堂)",
+        "titleEn": "San Carlo alle Quattro Fontane",
         "titleZh": "四喷泉圣卡罗教堂",
         "date": "1638 - 1646",
         "location": "罗马 (Rome)",
@@ -788,7 +852,9 @@ export const geoRegions = [
           "巴洛克波浪形动感立面（Undulating Facade）代表作",
           "几何学构图：两个等边三角形相交组成的椭圆平面",
           "利用透视递减藻井营造虚幻深邃的穹顶天光"
-        ]
+        ],
+        "titleIt": "Chiesa di San Carlo alle Quattro Fontane (San Carlino)",
+        "titleEs": "San Carlo alle Quattro Fontane"
       },
       {
         "id": "sant-ivo-alla-sapienza",
@@ -799,8 +865,8 @@ export const geoRegions = [
         "artistId": "francesco-borromini",
         "artistName": "弗朗切斯科·博罗米尼",
         "artistEnglishName": "Francesco Borromini",
-        "title": "罗马智慧大学教堂 (圣依佛堂)",
-        "titleEn": "罗马智慧大学教堂",
+        "title": "Sant'Ivo alla Sapienza (圣依佛堂)",
+        "titleEn": "Sant'Ivo alla Sapienza",
         "titleZh": "圣依佛堂",
         "date": "1642 - 1660",
         "location": "罗马 (Rome)",
@@ -811,7 +877,9 @@ export const geoRegions = [
           "六角星几何平面与凹凸相间花瓣状内部空间",
           "独具特色的螺旋形巴洛克塔尖（Spiral Spire）",
           "象征智慧与神圣理性的几何学代表作"
-        ]
+        ],
+        "titleIt": "Chiesa di Sant'Ivo alla Sapienza",
+        "titleEs": "Sant'Ivo alla Sapienza"
       },
       {
         "id": "piazza-san-pietro",
@@ -822,8 +890,8 @@ export const geoRegions = [
         "artistId": "gian-lorenzo-bernini",
         "artistName": "吉安·洛伦佐·贝尔尼尼",
         "artistEnglishName": "Gian Lorenzo Bernini",
-        "title": "Piazza San Pietro (梵蒂冈圣伯多禄大广场)",
-        "titleEn": "Piazza San Pietro",
+        "title": "St. Peter's Square (梵蒂冈圣伯多禄大广场)",
+        "titleEn": "St. Peter's Square",
         "titleZh": "梵蒂冈圣伯多禄大广场",
         "date": "1656 - 1667",
         "location": "梵蒂冈 / 罗马 (Vatican, Rome)",
@@ -835,7 +903,9 @@ export const geoRegions = [
           "栏杆上方矗立140尊大理石圣徒雕像",
           "梯形广场与椭圆形广场相连构成的光学透视校正",
           "象征教会'张开双臂拥抱全世界信徒'（Maternal Arms）"
-        ]
+        ],
+        "titleIt": "Piazza San Pietro",
+        "titleEs": "Plaza de San Pedro"
       },
       {
         "id": "sant-andrea-quirinale",
@@ -858,7 +928,9 @@ export const geoRegions = [
           "横向椭圆平面（入口正对短轴主祭坛）",
           "建筑、雕塑与隐蔽光源剧场化融合的经典案例",
           "被贝尔尼尼自评为'唯一带给自己真正愉悦的建筑'"
-        ]
+        ],
+        "titleIt": "Chiesa di Sant'Andrea al Quirinale",
+        "titleEs": "Sant'Andrea al Quirinale"
       },
       {
         "id": "palazzo-montecitorio",
@@ -881,7 +953,9 @@ export const geoRegions = [
           "分段折线形立面顺应街道走向",
           "底层粗糙质感的毛石（Rustication）基座设计",
           "后由卡洛·丰塔纳完成钟楼与最终修饰"
-        ]
+        ],
+        "titleIt": "Palazzo Montecitorio",
+        "titleEs": "Palacio Montecitorio"
       },
       {
         "id": "st-peters-baldachin",
@@ -904,7 +978,9 @@ export const geoRegions = [
           "融铜自罗马万神殿门廊青铜构件",
           "巴洛克螺旋扭纹柱（Solomonic Columns）典范",
           "世界最大雕塑与建筑结合体之一，高29米"
-        ]
+        ],
+        "titleIt": "Baldacchino di San Pietro",
+        "titleEs": "Baldaquino de San Pedro"
       },
       {
         "id": "palace-of-caserta",
@@ -927,7 +1003,9 @@ export const geoRegions = [
           "长方形四合院大矩形平面，由十字通道划分为4个规整内院",
           "宏伟壮丽的中央八角形换向大厅与双向大理石皇家阶梯",
           "联合国教科文组织世界文化遗产，古典严谨轴线与壮阔园林"
-        ]
+        ],
+        "titleIt": "Reggia di Caserta",
+        "titleEs": "Palacio Real de Caserta"
       },
       {
         "id": "palace-of-naples",
@@ -949,7 +1027,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "底层连续多立克拱廊与上层古典壁柱韵律",
           "那不勒斯城市核心政治与仪式中心"
-        ]
+        ],
+        "titleIt": "Palazzo Reale di Napoli",
+        "titleEs": "Palacio Real de Nápoles"
       },
       {
         "id": "mystery-melancholy-street",
@@ -971,7 +1051,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "极具戏剧悬念与心理暗示的黑影对比",
           "强烈倾斜的双重透视营造的忧郁神秘感"
-        ]
+        ],
+        "titleIt": "Mistero e malinconia di una strada",
+        "titleEs": "Misterio y melancolía de una calle"
       },
       {
         "id": "hector-and-andromache",
@@ -993,7 +1075,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "将希腊悲剧英雄主题转化为机械几何人体拼合",
           "无面木偶传达的命运无奈感与深沉情感"
-        ]
+        ],
+        "titleIt": "Ettore e Andromaca",
+        "titleEs": "Héctor y Andrómaca"
       },
       {
         "id": "auditorium-parco-della-musica",
@@ -1016,7 +1100,9 @@ export const geoRegions = [
           "三座独立甲壳状声学建筑体量环抱露天圆形广场",
           "外覆防腐风化铅皮与内部樱桃木箱体构成的精密乐器式构造",
           "建造期间发掘古罗马庄园遗址并完美整合为原址考古博物馆"
-        ]
+        ],
+        "titleIt": "Auditorium Parco della Musica",
+        "titleEs": "Auditorium Parco della Musica"
       },
       {
         "id": "maxxi-rome",
@@ -1027,8 +1113,8 @@ export const geoRegions = [
         "artistId": "zaha-hadid",
         "artistName": "扎哈·哈迪德",
         "artistEnglishName": "Zaha Hadid",
-        "title": "MAXXI (罗马国立二十一世纪艺术博物馆)",
-        "titleEn": "MAXXI National Museum of 21st Century Arts",
+        "title": "MAXXI Museum (罗马国立二十一世纪艺术博物馆)",
+        "titleEn": "MAXXI Museum",
         "titleZh": "罗马国立二十一世纪艺术博物馆",
         "date": "1998 - 2009 (2010)",
         "location": "罗马弗拉米尼奥区 (Rome, Italy)",
@@ -1039,7 +1125,9 @@ export const geoRegions = [
           "荣获 RIBA Stirling Prize 斯特林最高荣誉建筑大奖",
           "连续浇筑的清水混凝土弯曲'流动墙体'（Flowing Concrete Ribbons）",
           "自由穿插的黑色发光悬挂楼梯与悬臂式出挑展厅"
-        ]
+        ],
+        "titleIt": "MAXXI - Museo nazionale delle arti del XXI secolo",
+        "titleEs": "MAXXI Roma"
       }
     ]
   },
@@ -1084,7 +1172,9 @@ export const geoRegions = [
           "托斯卡纳罗曼式建筑巅峰，白色大理石多层开敞拱廊立面",
           "独立式圆形洗礼堂、拉丁十字大教堂与圆柱钟楼（斜塔）组群",
           "联合国教科文组织世界文化遗产"
-        ]
+        ],
+        "titleIt": "Piazza dei Miracoli e Torre Pendente",
+        "titleEs": "Piazza dei Miracoli y Torre de Pisa"
       },
       {
         "id": "palazzo-vecchio",
@@ -1095,7 +1185,7 @@ export const geoRegions = [
         "artistId": "arnolfo-di-cambio",
         "artistName": "阿诺尔福·迪·坎比奥",
         "artistEnglishName": "Arnolfo di Cambio",
-        "title": "Palazzo Vecchio / Old Palace (佛罗伦萨旧宫 / 领主宫)",
+        "title": "Palazzo Vecchio (佛罗伦萨旧宫 / 领主宫)",
         "titleEn": "Palazzo Vecchio",
         "titleZh": "佛罗伦萨旧宫 / 领主宫",
         "date": "1299",
@@ -1107,7 +1197,9 @@ export const geoRegions = [
           "中世纪晚期托斯卡纳世俗市政宫殿（Palazzo Civile）典范",
           "粗琢石（Rustication）外立面与94米偏心防御钟楼（Torre di Arnolfo）",
           "领主广场（Piazza della Signoria）核心政治象征"
-        ]
+        ],
+        "titleIt": "Palazzo Vecchio",
+        "titleEs": "Palazzo Vecchio"
       },
       {
         "id": "siena-cathedral",
@@ -1130,7 +1222,9 @@ export const geoRegions = [
           "托斯卡纳哥特式大理石色彩斑马纹结构",
           "乔瓦尼·皮萨诺设计的华美西立面雕刻群",
           "举世无双的大理石镶嵌画地坪（Pavimento del Duomo）"
-        ]
+        ],
+        "titleIt": "Duomo di Siena",
+        "titleEs": "Catedral de Siena"
       },
       {
         "id": "florence-cathedral-dome",
@@ -1153,7 +1247,9 @@ export const geoRegions = [
           "文艺复兴建筑开山之作，跨度45米无脚手架双层穹顶",
           "自承重鱼骨砌砖法（Spina di pesce）与八角形鼓座采光亭",
           "西方工程史与结构力学史里程碑"
-        ]
+        ],
+        "titleIt": "Cupola di Santa Maria del Fiore",
+        "titleEs": "Cúpula de Santa María del Fiore"
       },
       {
         "id": "pazzi-chapel",
@@ -1175,7 +1271,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "文艺复兴早期完美比例与几何纯粹性的教科书典范",
           "灰绿色石材（Pietra Serena）勾勒严谨的几何与伞形穹顶"
-        ]
+        ],
+        "titleIt": "Cappella dei Pazzi",
+        "titleEs": "Capilla Pazzi"
       },
       {
         "id": "santo-spirito-florence",
@@ -1197,7 +1295,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "古典科林斯列柱构成的完美透视巴西利卡",
           "模数化设计：各开间尺寸呈严谨的数学比例递进"
-        ]
+        ],
+        "titleIt": "Basilica di Santo Spirito",
+        "titleEs": "Basílica del Santo Espíritu"
       },
       {
         "id": "doors-of-paradise",
@@ -1220,7 +1320,9 @@ export const geoRegions = [
           "文艺复兴雕塑与建筑立面浮雕巅峰杰作",
           "运用线性透视法与薄浮雕（Schiacciato）构建深邃空间",
           "被米开朗基罗赞誉为'适合作为天堂大门'"
-        ]
+        ],
+        "titleIt": "Porta del Paradiso",
+        "titleEs": "Puerta del Paraíso"
       },
       {
         "id": "laurentian-library",
@@ -1242,7 +1344,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "风格主义（Mannerism）建筑里程碑，打破古典和谐定式",
           "前厅反常规的内嵌墙柱、虚假托架与雕塑般流动三轨大台阶"
-        ]
+        ],
+        "titleIt": "Biblioteca Medicea Laurenziana",
+        "titleEs": "Biblioteca Laurenciana"
       },
       {
         "id": "palazzo-medici-riccardi",
@@ -1264,7 +1368,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "文艺复兴住宅宫殿范式：立面由下至上三层石材糙度与高度递减",
           "内部方形柱廊中央庭院（Cortile）与顶部巨型古典檐口"
-        ]
+        ],
+        "titleIt": "Palazzo Medici Riccardi",
+        "titleEs": "Palacio Medici Riccardi"
       }
     ]
   },
@@ -1301,7 +1407,7 @@ export const geoRegions = [
         "artistId": "italian-gothic-masters",
         "artistName": "意大利哥特建筑学派",
         "artistEnglishName": "Italian Gothic Masters",
-        "title": "Doge's Palace / Palazzo Ducale (威尼斯总督宫)",
+        "title": "Doge's Palace (威尼斯总督宫)",
         "titleEn": "Doge's Palace",
         "titleZh": "威尼斯总督宫",
         "date": "1340 - 1424",
@@ -1313,7 +1419,9 @@ export const geoRegions = [
           "威尼斯哥特式世俗行政与宫殿建筑最高杰作",
           "底层与二层连续开敞尖券与四叶饰拱廊（Loggias）",
           "毗邻叹息桥（Bridge of Sighs）与圣马可广场"
-        ]
+        ],
+        "titleIt": "Palazzo Ducale di Venezia",
+        "titleEs": "Palacio Ducal de Venecia"
       },
       {
         "id": "sant-andrea-mantua",
@@ -1324,7 +1432,7 @@ export const geoRegions = [
         "artistId": "leon-battista-alberti",
         "artistName": "莱昂·巴蒂斯塔·阿尔贝蒂",
         "artistEnglishName": "Leon Battista Alberti",
-        "title": "Basilica of Sant'Andrea, Mantua (曼图亚圣安德烈亚大教堂)",
+        "title": "Basilica of Sant'Andrea (曼图亚圣安德烈亚大教堂)",
         "titleEn": "Basilica of Sant'Andrea",
         "titleZh": "曼图亚圣安德烈亚大教堂",
         "date": "1472",
@@ -1335,7 +1443,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "立面开创性融合古罗马凯旋门（Triumphal Arch）与神庙门头",
           "单中殿巨大藻井筒形拱顶（Barrel Vault），深刻影响后世巴洛克教堂布局"
-        ]
+        ],
+        "titleIt": "Basilica di Sant'Andrea",
+        "titleEs": "Basílica de Sant'Andrea de Mantua"
       },
       {
         "id": "tempio-malatestiano",
@@ -1346,7 +1456,7 @@ export const geoRegions = [
         "artistId": "leon-battista-alberti",
         "artistName": "莱昂·巴蒂斯塔·阿尔贝蒂",
         "artistEnglishName": "Leon Battista Alberti",
-        "title": "Tempio Malatestiano, Rimini (里米尼马拉泰斯塔圣殿)",
+        "title": "Tempio Malatestiano (里米尼马拉泰斯塔圣殿)",
         "titleEn": "Tempio Malatestiano",
         "titleZh": "里米尼马拉泰斯塔圣殿",
         "date": "1468",
@@ -1357,7 +1467,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "用古典大理石外壳包裹中世纪哥特建筑的典范",
           "侧面深凹大拱券用于安放人文主义学者石棺"
-        ]
+        ],
+        "titleIt": "Tempio Malatestiano",
+        "titleEs": "Templo Malatestiano"
       },
       {
         "id": "palazzo-dei-diamanti",
@@ -1368,7 +1480,7 @@ export const geoRegions = [
         "artistId": "renaissance-palazzo-masters",
         "artistName": "文艺复兴民用宫殿大师",
         "artistEnglishName": "Renaissance Palazzo Masters",
-        "title": "Palazzo dei Diamanti, Ferrara (费拉拉钻石宫)",
+        "title": "Palazzo dei Diamanti (费拉拉钻石宫)",
         "titleEn": "Palazzo dei Diamanti",
         "titleZh": "费拉拉钻石宫",
         "date": "1493",
@@ -1379,7 +1491,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "8500余块金字塔形钻石琢石（Diamond-point Rustication）构成独特外立面",
           "文艺复兴理想城市扩张计划（Addizione Erculea）的街角视觉焦点"
-        ]
+        ],
+        "titleIt": "Palazzo dei Diamanti",
+        "titleEs": "Palacio de los Diamantes"
       },
       {
         "id": "basilica-palladiana",
@@ -1390,7 +1504,7 @@ export const geoRegions = [
         "artistId": "andrea-palladio",
         "artistName": "安德烈亚·帕拉迪奥",
         "artistEnglishName": "Andrea Palladio",
-        "title": "Basilica Palladiana, Vicenza (维琴察帕拉迪奥巴西利卡)",
+        "title": "Basilica Palladiana (维琴察帕拉迪奥巴西利卡)",
         "titleEn": "Basilica Palladiana",
         "titleZh": "维琴察帕拉迪奥巴西利卡",
         "date": "1549",
@@ -1401,7 +1515,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "'帕拉迪奥母题 / 塞利奥拱'（Serliana / Palladian Motif）经典应用",
           "成功将古典和谐比例与灵活开间结构相统一的典范"
-        ]
+        ],
+        "titleIt": "Basilica Palladiana",
+        "titleEs": "Basílica Palladiana"
       },
       {
         "id": "villa-la-rotonda",
@@ -1412,7 +1528,7 @@ export const geoRegions = [
         "artistId": "andrea-palladio",
         "artistName": "安德烈亚·帕拉迪奥",
         "artistEnglishName": "Andrea Palladio",
-        "title": "Villa La Rotonda / Villa Capra (圆厅别墅 / 卡普拉别墅)",
+        "title": "Villa La Rotonda (圆厅别墅 / 卡普拉别墅)",
         "titleEn": "Villa La Rotonda",
         "titleZh": "圆厅别墅 / 卡普拉别墅",
         "date": "1551 - 1567",
@@ -1424,7 +1540,9 @@ export const geoRegions = [
           "四面对称的六柱爱奥尼门廊与中央穹顶圆厅",
           "住宅建筑首次采用神庙门廊，确立了帕拉迪奥主义（Palladianism）国际范式",
           "联合国教科文组织世界文化遗产"
-        ]
+        ],
+        "titleIt": "Villa Almerico Capra detta la Rotonda",
+        "titleEs": "Villa Capra / La Rotonda"
       },
       {
         "id": "dynamism-cyclist",
@@ -1446,7 +1564,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "机械运动美学的终极抽象表达",
           "用几何面与急剧倾斜的力线重构速度感"
-        ]
+        ],
+        "titleIt": "Dinamismo di un ciclista",
+        "titleEs": "Dinamismo de un ciclista"
       },
       {
         "id": "interventionist-demo",
@@ -1468,7 +1588,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "未来主义自由语言拼贴艺术（Papier Collé）典范",
           "用文字、声响模拟词汇与视觉符号构成漩涡"
-        ]
+        ],
+        "titleIt": "Manifestazione interventista",
+        "titleEs": "Manifestación intervencionista"
       },
       {
         "id": "concetto-spaziale-slashes",
@@ -1479,9 +1601,9 @@ export const geoRegions = [
         "artistId": "lucio-fontana",
         "artistName": "卢齐欧·封塔纳",
         "artistEnglishName": "Lucio Fontana",
-        "title": "割痕系列 - 划破画布 (空间概念)",
-        "titleEn": "割痕系列 - 划破画布",
-        "titleZh": "空间概念",
+        "title": "Spatial Concept, Waiting (Tagli / Slashes) (空间概念（等待 / 割痕系列）)",
+        "titleEn": "Spatial Concept, Waiting (Tagli / Slashes)",
+        "titleZh": "空间概念（等待 / 割痕系列）",
         "date": "1960s",
         "location": "多处顶级博物馆收藏",
         "museumCity": "Paris / Venice",
@@ -1491,7 +1613,9 @@ export const geoRegions = [
           "划破画布（Slashed Canvas）的旷世艺术行为",
           "打破绘画与雕塑边界，将虚无空间引入绘画",
           "象征对传统艺术所有先决条件的彻底拒绝"
-        ]
+        ],
+        "titleIt": "Concetto spaziale, Attese (Tagli)",
+        "titleEs": "Concepto espacial, Esperas (Cortes)"
       }
     ]
   },
@@ -1532,7 +1656,9 @@ export const geoRegions = [
           "凹凸波浪形红砖立面与椭圆中央大厅",
           "无需大理石贴面、仅凭裸砖雕花展现的精湛技艺",
           "意大利复兴运动首届议会会址"
-        ]
+        ],
+        "titleIt": "Palazzo Carignano",
+        "titleEs": "Palacio Carignano"
       },
       {
         "id": "chapel-holy-shroud",
@@ -1543,8 +1669,8 @@ export const geoRegions = [
         "artistId": "guarino-guarini",
         "artistName": "瓜里诺·瓜里尼",
         "artistEnglishName": "Guarino Guarini",
-        "title": "圣裹尸布小堂 (裹尸布礼拜堂)",
-        "titleEn": "圣裹尸布小堂",
+        "title": "Chapel of the Holy Shroud (裹尸布礼拜堂)",
+        "titleEn": "Chapel of the Holy Shroud",
         "titleZh": "裹尸布礼拜堂",
         "date": "1668 - 1694",
         "location": "都灵主教座堂 (Turin Cathedral)",
@@ -1555,7 +1681,9 @@ export const geoRegions = [
           "分层叠涩拱券构成的悬空六角星形穹顶透光奇迹",
           "黑色大理石与上方白光倾泻构成的耶稣受难与复活神学隐喻",
           "巴洛克结构工程学与高等数学几何结合的最高成就"
-        ]
+        ],
+        "titleIt": "Cappella della Sacra Sindone",
+        "titleEs": "Capilla de la Sábana Santa"
       },
       {
         "id": "basilica-of-superga",
@@ -1578,7 +1706,9 @@ export const geoRegions = [
           "古罗马万神殿式深进深立柱门廊",
           "集中式高耸圆顶与双侧对称钟楼",
           "萨伏依王室墓地所在地，雪山映衬下的地标杰作"
-        ]
+        ],
+        "titleIt": "Basilica di Superga",
+        "titleEs": "Basílica de Superga"
       },
       {
         "id": "knight-western-spirit",
@@ -1589,8 +1719,8 @@ export const geoRegions = [
         "artistId": "carlo-carra",
         "artistName": "卡洛·卡拉",
         "artistEnglishName": "Carlo Carrà",
-        "title": "Il cavaliere dello spirito occidentale (西方精神骑士)",
-        "titleEn": "Il cavaliere dello spirito occidentale",
+        "title": "The Knight of the Western Spirit (西方精神骑士)",
+        "titleEn": "The Knight of the Western Spirit",
         "titleZh": "西方精神骑士",
         "date": "1917",
         "location": "私人收藏",
@@ -1600,7 +1730,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "未来主义向形而上主义转变的关键过渡画作",
           "几何人偶与立体构图的引入"
-        ]
+        ],
+        "titleIt": "Il cavaliere dello spirito occidentale",
+        "titleEs": "El caballero del espíritu occidental"
       }
     ]
   },
@@ -1637,7 +1769,7 @@ export const geoRegions = [
         "artistId": "french-romanesque-masters",
         "artistName": "法兰西罗曼建筑行会",
         "artistEnglishName": "French Romanesque Masters",
-        "title": "Basilica of Saint-Remi, Reims (兰斯圣雷米圣殿)",
+        "title": "Basilica of Saint-Remi (兰斯圣雷米圣殿)",
         "titleEn": "Basilica of Saint-Remi",
         "titleZh": "兰斯圣雷米圣殿",
         "date": "c. 1000",
@@ -1649,7 +1781,9 @@ export const geoRegions = [
           "早期罗曼式向哥特式过渡的宏伟朝圣巴西利卡",
           "纯正的罗马式长跨度中殿与厚重石柱结构",
           "联合国教科文组织世界文化遗产"
-        ]
+        ],
+        "titleIt": "Basilica di Saint-Remi",
+        "titleEs": "Basílica de Saint-Remi"
       },
       {
         "id": "amiens-cathedral",
@@ -1672,7 +1806,9 @@ export const geoRegions = [
           "法国盛期哥特式大教堂典范，中殿拱顶高达42.3米",
           "极为成熟的双层飞扶壁与三层立面透光体系",
           "联合国教科文组织世界文化遗产"
-        ]
+        ],
+        "titleIt": "Cattedrale di Amiens",
+        "titleEs": "Catedral de Amiens"
       },
       {
         "id": "notre-dame-paris",
@@ -1695,7 +1831,9 @@ export const geoRegions = [
           "早期哥特式向盛期哥特式演进的经典地标",
           "西立面三门雕塑群（圣母之门、最后审判之门、圣安娜之门）",
           "辐射式玫瑰花窗与跨度巨大的飞扶壁体系"
-        ]
+        ],
+        "titleIt": "Cattedrale di Notre-Dame",
+        "titleEs": "Catedral de Notre Dame de París"
       },
       {
         "id": "rotonde-de-la-villette",
@@ -1718,7 +1856,9 @@ export const geoRegions = [
           "纯粹几何形体（圆柱体 + 希腊十字基座）组合典范",
           "古希腊无底座多立克柱式的粗犷原始力量",
           "法国大革命前夕国家关税与城市防线地标"
-        ]
+        ],
+        "titleIt": "Rotonda della Villette",
+        "titleEs": "La Rotonde de la Villette"
       },
       {
         "id": "arc-de-triomphe",
@@ -1741,7 +1881,9 @@ export const geoRegions = [
           "古罗马单一单跨凯旋门的宏大几何体量放大",
           "包含吕德著名浮雕《马赛曲 / 1792年志愿军出征》",
           "巴黎12条林荫大道汇聚的放射状几何轴线中心"
-        ]
+        ],
+        "titleIt": "Arco di Trionfo di Parigi",
+        "titleEs": "Arco de Triunfo de París"
       },
       {
         "id": "eiffel-tower",
@@ -1764,7 +1906,9 @@ export const geoRegions = [
           "1889年巴黎世博会入口标志性构筑物",
           "世界第一座突破300米高度的纯锻铁格构结构（Puddle Iron）",
           "精密风洞计算与轻盈镂空桁架结构美学"
-        ]
+        ],
+        "titleIt": "Torre Eiffel",
+        "titleEs": "Torre Eiffel"
       },
       {
         "id": "paris-metro-entrances",
@@ -1775,8 +1919,8 @@ export const geoRegions = [
         "artistId": "hector-guimard",
         "artistName": "埃克托尔·吉马尔",
         "artistEnglishName": "Hector Guimard",
-        "title": "Stazione metropolitana (巴黎地铁站出入口)",
-        "titleEn": "Stazione metropolitana",
+        "title": "Paris Métro Entrances (巴黎地铁站出入口)",
+        "titleEn": "Paris Métro Entrances",
         "titleZh": "巴黎地铁站出入口",
         "date": "1899 - 1904",
         "location": "巴黎各主要地铁站 (Paris, France)",
@@ -1787,7 +1931,9 @@ export const geoRegions = [
           "1900年巴黎世博会公共交通艺术设计的里程碑",
           "由模数化铸铁构件工业批量浇铸而成的植物形态（Edicules & Portiques）",
           "著名的独创'新艺术地铁字体'（Metropolitain Lettering）"
-        ]
+        ],
+        "titleIt": "Ingressi della Metropolitana di Parigi",
+        "titleEs": "Entradas del Metro de París"
       },
       {
         "id": "villa-savoye",
@@ -1810,7 +1956,9 @@ export const geoRegions = [
           "现代主义'新建筑五点'（Les 5 points d'une architecture nouvelle）完整体现",
           "底层架空立柱（Pilotis）、屋顶花园（Toit-jardin）、自由平面（Plan libre）、横向长窗（Fenêtre en longueur）、自由立面（Façade libre）",
           "联合国教科文组织世界文化遗产"
-        ]
+        ],
+        "titleIt": "Villa Savoye",
+        "titleEs": "Villa Savoye"
       },
       {
         "id": "notre-dame-du-haut",
@@ -1821,7 +1969,7 @@ export const geoRegions = [
         "artistId": "le-corbusier",
         "artistName": "勒·柯布西耶",
         "artistEnglishName": "Le Corbusier",
-        "title": "Chapelle Notre-Dame du Haut, Ronchamp (朗香教堂 / 穹顶圣母圣殿)",
+        "title": "Notre-Dame du Haut, Ronchamp (朗香教堂 / 穹顶圣母圣殿)",
         "titleEn": "Notre-Dame du Haut, Ronchamp",
         "titleZh": "朗香教堂 / 穹顶圣母圣殿",
         "date": "1955",
@@ -1834,7 +1982,9 @@ export const geoRegions = [
           "悬浮脱开的蟹壳状曲面混凝土屋顶（产生一条细缝天光）",
           "南立面厚重斜墙中大小不一、内大外小的彩色玻璃漏光窗洞",
           "联合国教科文组织世界文化遗产"
-        ]
+        ],
+        "titleIt": "Cappella di Notre-Dame du Haut a Ronchamp",
+        "titleEs": "Capilla de Notre-Dame du Haut"
       },
       {
         "id": "lhooq",
@@ -1856,7 +2006,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "纠正的现成品（Rectified Readymade）经典典范",
           "达达主义对古典权威艺术幽默反讽与反叛符号"
-        ]
+        ],
+        "titleIt": "L.H.O.O.Q.",
+        "titleEs": "L.H.O.O.Q."
       },
       {
         "id": "shelter",
@@ -1867,8 +2019,8 @@ export const geoRegions = [
         "artistId": "marcel-duchamp",
         "artistName": "马塞尔·杜尚",
         "artistEnglishName": "Marcel Duchamp",
-        "title": "Shelter (遮蔽物)",
-        "titleEn": "Shelter",
+        "title": "Shelter (Trébuchet) (遮蔽物)",
+        "titleEn": "Shelter (Trébuchet)",
         "titleZh": "遮蔽物",
         "date": "1919",
         "location": "私人收藏",
@@ -1877,7 +2029,9 @@ export const geoRegions = [
         "notes": "使用破旧衣架与伞骨构造的装置，探讨普通物件在空间中的几何线条形态与荒诞感。",
         "knowledgePoints": [
           "对日常生活物品的几何解构与重新定义"
-        ]
+        ],
+        "titleIt": "Trébuchet (Trabocchetto)",
+        "titleEs": "Trampa (Trébuchet)"
       },
       {
         "id": "romeo-juliette",
@@ -1888,8 +2042,8 @@ export const geoRegions = [
         "artistId": "marc-chagall",
         "artistName": "马克·夏加尔",
         "artistEnglishName": "Marc Chagall",
-        "title": "Romeo and Juliette (罗密欧与朱丽叶)",
-        "titleEn": "Romeo and Juliette",
+        "title": "Romeo and Juliet (罗密欧与朱丽叶)",
+        "titleEn": "Romeo and Juliet",
         "titleZh": "罗密欧与朱丽叶",
         "date": "1964",
         "location": "巴黎歌剧院穹顶画草稿/私人收藏",
@@ -1899,7 +2053,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "公共建筑天顶画艺术与舞台美术设计的巅峰展示",
           "将音乐、戏剧与超现实色彩梦境无缝统合"
-        ]
+        ],
+        "titleIt": "Romeo e Giulietta",
+        "titleEs": "Romeo y Julieta"
       },
       {
         "id": "walking-man-i",
@@ -1910,8 +2066,8 @@ export const geoRegions = [
         "artistId": "alberto-giacometti",
         "artistName": "阿尔贝托·贾科梅蒂",
         "artistEnglishName": "Alberto Giacometti",
-        "title": "L'Homme qui marche I (行走的人)",
-        "titleEn": "L'Homme qui marche I",
+        "title": "Walking Man I (L'Homme qui marche I) (行走的人)",
+        "titleEn": "Walking Man I (L'Homme qui marche I)",
         "titleZh": "行走的人",
         "date": "1960",
         "location": "多处顶级博物馆/拍卖史上最高价雕塑之一",
@@ -1922,7 +2078,9 @@ export const geoRegions = [
           "存在主义艺术（Existentialist Art）的灵魂象征",
           "消解物质体量，塑造空间侵蚀下的孤独个体",
           "拍卖史上最昂贵的艺术雕塑作品之一"
-        ]
+        ],
+        "titleIt": "L'uomo che cammina I",
+        "titleEs": "El hombre que camina I"
       },
       {
         "id": "concetto-spaziale-slashes",
@@ -1933,9 +2091,9 @@ export const geoRegions = [
         "artistId": "lucio-fontana",
         "artistName": "卢齐欧·封塔纳",
         "artistEnglishName": "Lucio Fontana",
-        "title": "割痕系列 - 划破画布 (空间概念)",
-        "titleEn": "割痕系列 - 划破画布",
-        "titleZh": "空间概念",
+        "title": "Spatial Concept, Waiting (Tagli / Slashes) (空间概念（等待 / 割痕系列）)",
+        "titleEn": "Spatial Concept, Waiting (Tagli / Slashes)",
+        "titleZh": "空间概念（等待 / 割痕系列）",
         "date": "1960s",
         "location": "多处顶级博物馆收藏",
         "museumCity": "Paris / Venice",
@@ -1945,7 +2103,9 @@ export const geoRegions = [
           "划破画布（Slashed Canvas）的旷世艺术行为",
           "打破绘画与雕塑边界，将虚无空间引入绘画",
           "象征对传统艺术所有先决条件的彻底拒绝"
-        ]
+        ],
+        "titleIt": "Concetto spaziale, Attese (Tagli)",
+        "titleEs": "Concepto espacial, Esperas (Cortes)"
       },
       {
         "id": "artists-shit",
@@ -1968,7 +2128,9 @@ export const geoRegions = [
           "观念艺术（Conceptual Art）极其尖锐的前卫代表作",
           "对艺术商品化、艺术市场盲目崇拜与艺术家签名的讽刺",
           "拍卖价格远超等重黄金的艺术奇观"
-        ]
+        ],
+        "titleIt": "Merda d'artista",
+        "titleEs": "Mierda de artista"
       },
       {
         "id": "centre-pompidou",
@@ -1992,7 +2154,9 @@ export const geoRegions = [
           "外墙设备管线功能色彩编码体系（红/蓝/绿/黄）",
           "无柱大空间与自由模块化策展体系彻底颠覆传统博物馆格局",
           "铸钢格伯梁（Gerberette）精巧铰接节点力学体系"
-        ]
+        ],
+        "titleIt": "Centro Georges Pompidou",
+        "titleEs": "Centro Georges Pompidou"
       }
     ]
   },
@@ -2034,7 +2198,9 @@ export const geoRegions = [
           "双层'L'形咬合紧凑剖面单元与第七层室内空中街道",
           "雕塑感混凝土屋顶公共活动平台与幼儿戏水池",
           "联合国教科文组织世界文化遗产"
-        ]
+        ],
+        "titleIt": "Unità d'abitazione di Marsiglia",
+        "titleEs": "Unidad de Habitación de Marsella"
       }
     ]
   },
@@ -2063,8 +2229,8 @@ export const geoRegions = [
         "artistId": "antoni-gaudi",
         "artistName": "安东尼·高迪",
         "artistEnglishName": "Antoni Gaudí",
-        "title": "圣家堂 (圣家族大教堂)",
-        "titleEn": "圣家堂",
+        "title": "Sagrada Família (圣家族大教堂)",
+        "titleEn": "Sagrada Família",
         "titleZh": "圣家族大教堂",
         "date": "1882 - 至今在建",
         "location": "西班牙巴塞罗那 (Barcelona, Spain)",
@@ -2076,7 +2242,9 @@ export const geoRegions = [
           "三大立面：东面诞生立面（生机盎然）、西面受难立面（痛苦刚烈）、南面荣耀立面（永生）",
           "森林状分叉立柱（树状柱）与悬链线双曲抛物面结构",
           "高迪遗体安葬于圣家堂地下圣堂（Crypt）"
-        ]
+        ],
+        "titleIt": "Tempio Espiatorio della Sacra Famiglia (Sagrada Família)",
+        "titleEs": "Templo Expiatorio de la Sagrada Familia"
       },
       {
         "id": "casa-mila",
@@ -2087,8 +2255,8 @@ export const geoRegions = [
         "artistId": "antoni-gaudi",
         "artistName": "安东尼·高迪",
         "artistEnglishName": "Antoni Gaudí",
-        "title": "采石场 (米拉之家)",
-        "titleEn": "采石场",
+        "title": "Casa Milà (La Pedrera) (米拉之家)",
+        "titleEn": "Casa Milà (La Pedrera)",
         "titleZh": "米拉之家",
         "date": "1906 - 1912",
         "location": "西班牙巴塞罗那格拉西亚大道 (Passeig de Gràcia, Barcelona)",
@@ -2099,7 +2267,9 @@ export const geoRegions = [
           "自由平面（Free Plan）先驱：全框架支撑，内部墙体可随意拆改",
           "波浪形起伏石材外立面与废铁扭曲锻造阳台栏杆",
           "魔幻屋顶露台：由武士头盔造型烟囱与排气道构成的雕塑花园"
-        ]
+        ],
+        "titleIt": "Casa Milà (La Pedrera)",
+        "titleEs": "Casa Milà (La Pedrera)"
       },
       {
         "id": "casa-batllo",
@@ -2110,9 +2280,9 @@ export const geoRegions = [
         "artistId": "antoni-gaudi",
         "artistName": "安东尼·高迪",
         "artistEnglishName": "Antoni Gaudí",
-        "title": "Casa Batlló (巴特罗之家 (骨之屋)",
+        "title": "Casa Batlló (巴特罗之家（骨之屋）)",
         "titleEn": "Casa Batlló",
-        "titleZh": "巴特罗之家 (骨之屋",
+        "titleZh": "巴特罗之家（骨之屋）",
         "date": "1904 - 1906",
         "location": "西班牙巴塞罗那格拉西亚大道 (Passeig de Gràcia, Barcelona)",
         "museumCity": "Barcelona, Spain",
@@ -2122,7 +2292,9 @@ export const geoRegions = [
           "讲述圣乔治屠龙救公主的加泰罗尼亚英雄神话",
           "外墙运用 Trencadís 废旧彩色陶瓷与碎玻璃马赛克拼贴",
           "骨骼形态支撑柱与波浪曲面玻璃大窗，无一处生硬直角"
-        ]
+        ],
+        "titleIt": "Casa Batlló",
+        "titleEs": "Casa Batlló"
       },
       {
         "id": "barcelona-pavilion",
@@ -2145,7 +2317,9 @@ export const geoRegions = [
           "'少即是多'（Less is more）的终极实体表达",
           "8根十字形镀铬钢柱实现墙体完全非承重与空间自由流动",
           "绿玛瑙大理石隔断与黎明女神雕像倒影水池"
-        ]
+        ],
+        "titleIt": "Padiglione di Barcellona",
+        "titleEs": "Pabellón de Alemania en Barcelona"
       },
       {
         "id": "smile-flamboyant-wings",
@@ -2166,7 +2340,9 @@ export const geoRegions = [
         "notes": "巨大的鲜红太阳、纯黑体块与充满律动感的线条星号交相辉映，展现狂热欢快的宇宙律动。",
         "knowledgePoints": [
           "米罗晚期色彩纯度与符号韵律的完美展现"
-        ]
+        ],
+        "titleIt": "Il sorriso dalle ali fiammeggianti",
+        "titleEs": "La sonrisa de las alas flamígeras"
       },
       {
         "id": "woman-and-bird",
@@ -2177,8 +2353,8 @@ export const geoRegions = [
         "artistId": "joan-miro",
         "artistName": "胡安·米罗",
         "artistEnglishName": "Joan Miró",
-        "title": "Woman and Bird 巨型户外雕塑 (女人与鸟)",
-        "titleEn": "Woman and Bird 巨型户外雕塑",
+        "title": "Woman and Bird (女人与鸟)",
+        "titleEn": "Woman and Bird",
         "titleZh": "女人与鸟",
         "date": "1983",
         "location": "巴塞罗那胡安·米罗公园",
@@ -2188,7 +2364,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "超现实主义雕塑向公共艺术（Public Art）的重大延伸",
           "彩色碎瓷拼贴（Trencadís）与米罗符号的结合"
-        ]
+        ],
+        "titleIt": "Dona i ocell (Donna e uccello)",
+        "titleEs": "Mujer y pájaro"
       },
       {
         "id": "bac-de-roda-bridge",
@@ -2199,7 +2377,7 @@ export const geoRegions = [
         "artistId": "santiago-calatrava",
         "artistName": "圣地亚哥·卡拉特拉瓦",
         "artistEnglishName": "Santiago Calatrava",
-        "title": "Bac de Roda Bridge (巴克·德·罗达桥 / 菲利佩二世大桥)",
+        "title": "Bac de Roda Bridge (巴克·德·罗达桥)",
         "titleEn": "Bac de Roda Bridge",
         "titleZh": "巴克·德·罗达桥",
         "date": "1984 - 1987",
@@ -2211,7 +2389,9 @@ export const geoRegions = [
           "成对倾斜抛物线钢拱与悬索构成的三维自平衡空间力学体系",
           "缝合城市被铁轨割裂的两片街区的都市织补典范",
           "卡拉特拉瓦标志性骨骼感仿生纯白钢构美学的起点"
-        ]
+        ],
+        "titleIt": "Ponte di Bac de Roda",
+        "titleEs": "Puente de Bac de Roda"
       }
     ]
   },
@@ -2253,7 +2433,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "达利'偏执狂批判方法'的代表巨作",
           "深度展现弗洛伊德潜意识焦虑、性与恐惧符号"
-        ]
+        ],
+        "titleIt": "Il grande masturbatore",
+        "titleEs": "El gran masturbador"
       },
       {
         "id": "guggenheim-bilbao",
@@ -2276,7 +2458,9 @@ export const geoRegions = [
           "利用航空级三维软件 CATIA 打造的完全自由双曲面数字建造壮举",
           "有机流动的极薄钛金属（Titanium）表面与石灰石、玻璃复合幕墙",
           "改变城市命运的'毕尔巴鄂效应'（Bilbao Effect）经济与文化范例"
-        ]
+        ],
+        "titleIt": "Museo Guggenheim di Bilbao",
+        "titleEs": "Museo Guggenheim Bilbao"
       }
     ]
   },
@@ -2327,7 +2511,9 @@ export const geoRegions = [
           "世界第三高教堂建筑，双塔高达157米",
           "极致的垂直性与如织锦般的哥特石雕小尖塔（Pinnacles）",
           "联合国教科文组织世界文化遗产"
-        ]
+        ],
+        "titleIt": "Duomo di Colonia",
+        "titleEs": "Catedral de Colonia"
       },
       {
         "id": "propylaea-munich",
@@ -2338,8 +2524,8 @@ export const geoRegions = [
         "artistId": "neoclassical-monuments-group",
         "artistName": "欧美新古典主义纪念碑群",
         "artistEnglishName": "Neoclassical Monuments Masters",
-        "title": "Propylaea (慕尼黑国王广场山门)",
-        "titleEn": "Propylaea",
+        "title": "Propylaea of Munich (慕尼黑国王广场山门)",
+        "titleEn": "Propylaea of Munich",
         "titleZh": "慕尼黑国王广场山门",
         "date": "1854 - 1862",
         "location": "慕尼黑国王广场 (Königsplatz, Munich, Germany)",
@@ -2350,7 +2536,9 @@ export const geoRegions = [
           "Leo von Klenze 设计的纯正希腊复兴风格（Greek Revival）",
           "古希腊多立克神庙门廊结合双侧厚重塔楼",
           "为纪念巴伐利亚与希腊独立建交而立的城门纪念碑"
-        ]
+        ],
+        "titleIt": "Propilei di Monaco",
+        "titleEs": "Propileos de Múnich"
       },
       {
         "id": "einstein-tower",
@@ -2361,8 +2549,8 @@ export const geoRegions = [
         "artistId": "erich-mendelsohn",
         "artistName": "埃里希·门德尔松",
         "artistEnglishName": "Erich Mendelsohn",
-        "title": "Einstein Tower (Einsteinturm) (爱因斯坦天文台)",
-        "titleEn": "Einstein Tower (Einsteinturm)",
+        "title": "Einstein Tower (爱因斯坦天文台)",
+        "titleEn": "Einstein Tower",
         "titleZh": "爱因斯坦天文台",
         "date": "1920 - 1921",
         "location": "德国波茨坦 (Potsdam, Germany)",
@@ -2373,7 +2561,9 @@ export const geoRegions = [
           "表现主义有机流线型雕塑建筑巅峰杰作",
           "原设计为整体浇筑混凝土，实际由砖混抹灰精心塑形完成",
           "内部包含高精度的太阳望远镜与地下光学物理实验室"
-        ]
+        ],
+        "titleIt": "Torre Einstein (Einsteinturm)",
+        "titleEs": "Torre Einstein"
       },
       {
         "id": "glass-pavilion",
@@ -2384,8 +2574,8 @@ export const geoRegions = [
         "artistId": "bruno-taut",
         "artistName": "布鲁诺·陶特",
         "artistEnglishName": "Bruno Taut",
-        "title": "Glass Pavilion (Glashaus) (科隆玻璃展馆)",
-        "titleEn": "Glass Pavilion (Glashaus)",
+        "title": "Glass Pavilion (科隆玻璃展馆)",
+        "titleEn": "Glass Pavilion",
         "titleZh": "科隆玻璃展馆",
         "date": "1914",
         "location": "德国科隆德意志制造联盟展 (Cologne, Germany)",
@@ -2396,7 +2586,9 @@ export const geoRegions = [
           "表现主义'玻璃乌托邦'（Crystal/Glass Expressionism）宣言",
           "双层多面体彩色玻璃菱形网格圆顶（Prismatic Glass Dome）",
           "万花筒般的内部彩色光影阶梯与机械水幕"
-        ]
+        ],
+        "titleIt": "Padiglione di Vetro (Glashaus)",
+        "titleEs": "Pabellón de Cristal"
       },
       {
         "id": "bauhaus-dessau",
@@ -2420,7 +2612,9 @@ export const geoRegions = [
           "三层通高通透转角悬挑玻璃幕墙（Curtain Wall）",
           "风车状自由功能分区：教学、工坊、礼堂与宿舍连通",
           "联合国教科文组织世界文化遗产"
-        ]
+        ],
+        "titleIt": "Sede del Bauhaus a Dessau",
+        "titleEs": "Edificio de la Bauhaus en Dessau"
       },
       {
         "id": "brick-country-house",
@@ -2442,7 +2636,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "现代主义'流动空间'（Fluid Space）理论先驱方案",
           "受荷兰风格派（De Stijl）二维抽象平面启发的离心式墙体延伸"
-        ]
+        ],
+        "titleIt": "Progetto di Casa di Campagna in Mattoni",
+        "titleEs": "Proyecto de Casa de Campo de Ladrillo"
       },
       {
         "id": "neue-nationalgalerie",
@@ -2465,7 +2661,9 @@ export const geoRegions = [
           "纯粹的'通用无柱空间'（Universal Space）结构",
           "8根外部钢柱支撑超大跨度双向正交钢网架屋顶",
           "全玻璃无遮挡外墙展现工业建造的终极秩序与纪念性"
-        ]
+        ],
+        "titleIt": "Neue Nationalgalerie",
+        "titleEs": "Neue Nationalgalerie"
       },
       {
         "id": "simultaneous-visions",
@@ -2487,7 +2685,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "体现未来主义核心概念'同时性'（Simultaneity）",
           "内外空间的相互透叠与透视解构"
-        ]
+        ],
+        "titleIt": "Visioni simultanee",
+        "titleEs": "Visiones simultáneas"
       },
       {
         "id": "jewish-museum-berlin",
@@ -2510,7 +2710,9 @@ export const geoRegions = [
           "闪电之字形解构锌板立面与利刃切口状非对称采光裂隙",
           "贯穿整座建筑的五处贯通垂直'虚空'（Voids）象征历史的断裂",
           "由沙莱切特（Fallen Leaves）万片铸铁面孔构成的沉浸式记忆空间"
-        ]
+        ],
+        "titleIt": "Museo Ebraico di Berlino",
+        "titleEs": "Museo Judío de Berlín"
       },
       {
         "id": "reichstag-dome",
@@ -2533,7 +2735,9 @@ export const geoRegions = [
           "双螺旋全景观光步道与中央倒锥形反光镜漏斗（Light Sculptor）",
           "被动式自然采光与热压通风生态节能系统",
           "公众视线俯瞰议会大厅的崇高现代民主政治象征"
-        ]
+        ],
+        "titleIt": "Cupola del Reichstag",
+        "titleEs": "Cúpula del Reichstag"
       }
     ]
   },
@@ -2574,7 +2778,9 @@ export const geoRegions = [
           "门楣名言：'Der Zeit ihre Kunst. Der Kunst ihre Freiheit'（给时代以艺术，给艺术以自由）",
           "由3000片镀金月桂叶构成的镂空金属球体圆顶（Golden Cabbage）",
           "馆内永久收藏古斯塔夫·克里姆特宏伟壁画《贝多芬饰带》"
-        ]
+        ],
+        "titleIt": "Palazzo della Secessione",
+        "titleEs": "Pabellón de la Secesión"
       },
       {
         "id": "rufer-house",
@@ -2596,7 +2802,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "实践《装饰与罪恶》论断的无装饰纯白外立面",
           "空间规划（Raumplan）早期探索：内部房间根据功能具有不同标高与层高"
-        ]
+        ],
+        "titleIt": "Casa Rufer",
+        "titleEs": "Casa Rufer"
       }
     ]
   },
@@ -2643,7 +2851,9 @@ export const geoRegions = [
           "世界第一座成熟的新艺术运动住宅建筑（1893）",
           "标志性的铸铁楼梯扶手与天花'鞭绳曲线'（Whiplash Curves）",
           "彻底打破传统布鲁塞尔联排住宅阴暗格局，引入中央玻璃天顶采光"
-        ]
+        ],
+        "titleIt": "Hôtel Tassel",
+        "titleEs": "Casa Tassel"
       },
       {
         "id": "counter-composition-xiii",
@@ -2654,8 +2864,8 @@ export const geoRegions = [
         "artistId": "theo-van-doesburg",
         "artistName": "特奥·范·杜斯堡",
         "artistEnglishName": "Theo van Doesburg",
-        "title": "Counter Composition XIII (反向构图第13号)",
-        "titleEn": "Counter Composition XIII",
+        "title": "Counter-Composition XIII (反向构图第13号)",
+        "titleEn": "Counter-Composition XIII",
         "titleZh": "反向构图第13号",
         "date": "1929",
         "location": "荷兰阿姆斯特丹市立博物馆",
@@ -2665,7 +2875,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "要素主义（Elementarism）代表作",
           "打破纯粹垂直水平线的倾斜动态探索"
-        ]
+        ],
+        "titleIt": "Contro-composizione XIII",
+        "titleEs": "Contracomposición XIII"
       },
       {
         "id": "composition-decentralisee",
@@ -2676,8 +2888,8 @@ export const geoRegions = [
         "artistId": "theo-van-doesburg",
         "artistName": "特奥·范·杜斯堡",
         "artistEnglishName": "Theo van Doesburg",
-        "title": "Composition decentralizzata (分散构图)",
-        "titleEn": "Composition decentralizzata",
+        "title": "Decentralized Composition (分散构图)",
+        "titleEn": "Decentralized Composition",
         "titleZh": "分散构图",
         "date": "1924",
         "location": "私人收藏",
@@ -2686,7 +2898,9 @@ export const geoRegions = [
         "notes": "黑线框分割出的红、蓝、黄、灰色块向四周边缘分散，打破中心的视觉重力。",
         "knowledgePoints": [
           "去中心化构图与平面非对称平衡"
-        ]
+        ],
+        "titleIt": "Composizione decentralizzata",
+        "titleEs": "Composición descentralizada"
       },
       {
         "id": "gray-tree",
@@ -2697,8 +2911,8 @@ export const geoRegions = [
         "artistId": "piet-mondrian",
         "artistName": "皮特·蒙德里安",
         "artistEnglishName": "Piet Mondrian",
-        "title": "Albero grigio (灰树)",
-        "titleEn": "Albero grigio",
+        "title": "The Gray Tree (灰树)",
+        "titleEn": "The Gray Tree",
         "titleZh": "灰树",
         "date": "1911",
         "location": "荷兰海牙市立博物馆",
@@ -2708,7 +2922,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "具象向几何抽象演变的至关重要里程碑画作",
           "分析立体主义向纯粹线条演进的见造"
-        ]
+        ],
+        "titleIt": "L'albero grigio",
+        "titleEs": "El árbol gris"
       },
       {
         "id": "temptation-st-anthony",
@@ -2730,7 +2946,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "极具视觉震撼的细长蛛腿大象形态",
           "宗教信仰与超现实幻象的完美融汇"
-        ]
+        ],
+        "titleIt": "La tentazione di Sant'Antonio",
+        "titleEs": "La tentación de San Antonio"
       },
       {
         "id": "not-to-be-reproduced",
@@ -2752,7 +2970,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "悖论式的镜像视觉陷阱",
           "探讨身份真实性与自我镜像的哲学悖论"
-        ]
+        ],
+        "titleIt": "La riproduzione vietata",
+        "titleEs": "Prohibido reproducir"
       },
       {
         "id": "son-of-man",
@@ -2774,7 +2994,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "流行文化中最知名的艺术符号之一（被无数电影与广告致敬）",
           "探讨隐藏与可见（What is hidden and what is visible）的心理冲突"
-        ]
+        ],
+        "titleIt": "Il figlio dell'uomo",
+        "titleEs": "El hijo del hombre"
       }
     ]
   },
@@ -2817,7 +3039,9 @@ export const geoRegions = [
           "现代预制拼装建筑（Prefabrication）的始祖",
           "全玻璃与铁架结构，带来划时代的漫射采光与透明空间",
           "1851年首届伦敦世界博览会核心标志"
-        ]
+        ],
+        "titleIt": "Palazzo di Cristallo",
+        "titleEs": "Palacio de Cristal"
       },
       {
         "id": "theater-exit",
@@ -2828,8 +3052,8 @@ export const geoRegions = [
         "artistId": "carlo-carra",
         "artistName": "卡洛·卡拉",
         "artistEnglishName": "Carlo Carrà",
-        "title": "Theater Exit (剧院出口)",
-        "titleEn": "Theater Exit",
+        "title": "Leaving the Theater (剧院出口)",
+        "titleEn": "Leaving the Theater",
         "titleZh": "剧院出口",
         "date": "1910",
         "location": "伦敦埃斯托里克意大利现代艺术收藏馆",
@@ -2838,7 +3062,9 @@ export const geoRegions = [
         "notes": "散漫的光影下人群离开剧院的朦胧景象，富于夜间都市诗意。",
         "knowledgePoints": [
           "色彩分割与光感气氛的探索"
-        ]
+        ],
+        "titleIt": "L'uscita dal teatro",
+        "titleEs": "Saliendo del teatro"
       },
       {
         "id": "fountain",
@@ -2849,8 +3075,8 @@ export const geoRegions = [
         "artistId": "marcel-duchamp",
         "artistName": "马塞尔·杜尚",
         "artistEnglishName": "Marcel Duchamp",
-        "title": "Fountain - 现成品艺术终极形态 (泉)",
-        "titleEn": "Fountain - 现成品艺术终极形态",
+        "title": "Fountain (泉)",
+        "titleEn": "Fountain",
         "titleZh": "泉",
         "date": "1917",
         "location": "原件丢失 / 复制品存于泰特现代美术馆等",
@@ -2861,7 +3087,9 @@ export const geoRegions = [
           "现成品（Ready-made）艺术的终极代表",
           "彻底打破传统艺术与工业制成品的界限",
           "开创现代概念艺术（Conceptual Art）先河"
-        ]
+        ],
+        "titleIt": "Fontana",
+        "titleEs": "La fuente"
       },
       {
         "id": "maternity",
@@ -2883,7 +3111,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "符号化符号极简主义（Minimalist Symbolism）的先驱",
           "用最精简的点线面重塑情绪与生命主题"
-        ]
+        ],
+        "titleIt": "Maternità",
+        "titleEs": "Maternidad"
       },
       {
         "id": "walking-man-i",
@@ -2894,8 +3124,8 @@ export const geoRegions = [
         "artistId": "alberto-giacometti",
         "artistName": "阿尔贝托·贾科梅蒂",
         "artistEnglishName": "Alberto Giacometti",
-        "title": "L'Homme qui marche I (行走的人)",
-        "titleEn": "L'Homme qui marche I",
+        "title": "Walking Man I (L'Homme qui marche I) (行走的人)",
+        "titleEn": "Walking Man I (L'Homme qui marche I)",
         "titleZh": "行走的人",
         "date": "1960",
         "location": "多处顶级博物馆/拍卖史上最高价雕塑之一",
@@ -2906,7 +3136,9 @@ export const geoRegions = [
           "存在主义艺术（Existentialist Art）的灵魂象征",
           "消解物质体量，塑造空间侵蚀下的孤独个体",
           "拍卖史上最昂贵的艺术雕塑作品之一"
-        ]
+        ],
+        "titleIt": "L'uomo che cammina I",
+        "titleEs": "El hombre que camina I"
       },
       {
         "id": "concetto-spaziale-punctures",
@@ -2917,9 +3149,9 @@ export const geoRegions = [
         "artistId": "lucio-fontana",
         "artistName": "卢齐欧·封塔纳",
         "artistEnglishName": "Lucio Fontana",
-        "title": "打孔系列 (空间概念)",
-        "titleEn": "打孔系列",
-        "titleZh": "空间概念",
+        "title": "Spatial Concept (Buchi / Punctures) (空间概念（孔洞系列）)",
+        "titleEn": "Spatial Concept (Buchi / Punctures)",
+        "titleZh": "空间概念（孔洞系列）",
         "date": "1950s",
         "location": "多处博物馆收藏",
         "museumCity": "Milan / London",
@@ -2928,7 +3160,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "空间主义（Spatialism）打孔探索",
           "突破二维绘画框限，将三维光影与透洞结合"
-        ]
+        ],
+        "titleIt": "Concetto spaziale (Buchi)",
+        "titleEs": "Concepto espacial (Agujeros)"
       },
       {
         "id": "artists-shit",
@@ -2951,7 +3185,9 @@ export const geoRegions = [
           "观念艺术（Conceptual Art）极其尖锐的前卫代表作",
           "对艺术商品化、艺术市场盲目崇拜与艺术家签名的讽刺",
           "拍卖价格远超等重黄金的艺术奇观"
-        ]
+        ],
+        "titleIt": "Merda d'artista",
+        "titleEs": "Mierda de artista"
       }
     ]
   },
@@ -2993,7 +3229,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "极具戏剧悬念与心理暗示的黑影对比",
           "强烈倾斜的双重透视营造的忧郁神秘感"
-        ]
+        ],
+        "titleIt": "Mistero e malinconia di una strada",
+        "titleEs": "Misterio y melancolía de una calle"
       },
       {
         "id": "zurich-stadelhofen-station",
@@ -3004,8 +3242,8 @@ export const geoRegions = [
         "artistId": "santiago-calatrava",
         "artistName": "圣地亚哥·卡拉特拉瓦",
         "artistEnglishName": "Santiago Calatrava",
-        "title": "Zurich Stadelhofen Railway Station (苏黎世施塔德霍芬火车站)",
-        "titleEn": "Zurich Stadelhofen Railway Station",
+        "title": "Zurich Stadelhofen Station (苏黎世施塔德霍芬火车站)",
+        "titleEn": "Zurich Stadelhofen Station",
         "titleZh": "苏黎世施塔德霍芬火车站",
         "date": "1983 - 1990",
         "location": "苏黎世市中心 (Zurich, Switzerland)",
@@ -3016,7 +3254,9 @@ export const geoRegions = [
           "贴合自然陡坡地形的多层立体复合交通与绿化人行系统",
           "仿生肋骨架（Ribbed Framework）悬臂结构与活动遮阳格栅",
           "混凝土、钢构与玻璃精雕细琢的无缝工业手工质感"
-        ]
+        ],
+        "titleIt": "Stazione di Zurigo Stadelhofen",
+        "titleEs": "Estación de Zúrich Stadelhofen"
       }
     ]
   },
@@ -3045,7 +3285,7 @@ export const geoRegions = [
         "artistId": "adolf-loos",
         "artistName": "阿道夫·洛斯",
         "artistEnglishName": "Adolf Loos",
-        "title": "Villa Müller, Prague (米勒别墅)",
+        "title": "Villa Müller (米勒别墅)",
         "titleEn": "Villa Müller",
         "titleZh": "米勒别墅",
         "date": "1930",
@@ -3056,7 +3296,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "空间规划（Raumplan）的集大成代表作",
           "外部极简纯白体块与内部错层流线、西波里诺大理石（Cipollino Marble）奢华材质的鲜明对比"
-        ]
+        ],
+        "titleIt": "Villa Müller",
+        "titleEs": "Villa Müller"
       },
       {
         "id": "dancing-house",
@@ -3067,7 +3309,7 @@ export const geoRegions = [
         "artistId": "frank-gehry",
         "artistName": "弗兰克·盖里",
         "artistEnglishName": "Frank Gehry",
-        "title": "Dancing House (跳舞的房子 / 布拉格弗莱德与琴吉大楼)",
+        "title": "Dancing House (跳舞的房子)",
         "titleEn": "Dancing House",
         "titleZh": "跳舞的房子",
         "date": "1992 - 1996",
@@ -3079,7 +3321,9 @@ export const geoRegions = [
           "解构主义动态双体雕塑隐喻（Fred and Ginger 华尔兹舞姿）",
           "波浪起伏的混凝土墙面与不对称窗洞构成的流动韵律",
           "与布拉格伏尔塔瓦河畔历史街区的新旧共生典范"
-        ]
+        ],
+        "titleIt": "Casa Danzante",
+        "titleEs": "Casa Danzante"
       }
     ]
   },
@@ -3123,7 +3367,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "现代主义'流动空间'（Fluid Space）理论先驱方案",
           "受荷兰风格派（De Stijl）二维抽象平面启发的离心式墙体延伸"
-        ]
+        ],
+        "titleIt": "Progetto di Casa di Campagna in Mattoni",
+        "titleEs": "Proyecto de Casa de Campo de Ladrillo"
       },
       {
         "id": "seagram-building",
@@ -3146,7 +3392,9 @@ export const geoRegions = [
           "国际风格（International Style）摩天大楼终极标准范式",
           "古铜色中空玻璃幕墙与外挂青铜工字钢竖梃",
           "主动退让城市街道营造开阔公共喷泉广场（Plaza）"
-        ]
+        ],
+        "titleIt": "Seagram Building",
+        "titleEs": "Edificio Seagram"
       },
       {
         "id": "fallingwater",
@@ -3170,7 +3418,9 @@ export const geoRegions = [
           "钢筋混凝土大跨度悬挑（Cantilever）平台凌空于天然瀑布之上",
           "就地取材天然粗石砌体与自然地貌完美共生",
           "联合国教科文组织世界文化遗产"
-        ]
+        ],
+        "titleIt": "Casa sulla cascata (Fallingwater)",
+        "titleEs": "Casa de la Cascada"
       },
       {
         "id": "guggenheim-museum-ny",
@@ -3181,8 +3431,8 @@ export const geoRegions = [
         "artistId": "frank-lloyd-wright",
         "artistName": "弗兰克·劳埃德·赖特",
         "artistEnglishName": "Frank Lloyd Wright",
-        "title": "The Solomon R. Guggenheim Museum (纽约古根海姆博物馆)",
-        "titleEn": "The Solomon R. Guggenheim Museum",
+        "title": "Solomon R. Guggenheim Museum (纽约古根海姆博物馆)",
+        "titleEn": "Solomon R. Guggenheim Museum",
         "titleZh": "纽约古根海姆博物馆",
         "date": "1937 / 1959",
         "location": "纽约曼哈顿第五大道 (New York, USA)",
@@ -3193,7 +3443,9 @@ export const geoRegions = [
           "连续倒圆台形无柱螺旋展廊（Spiral Ramp）中庭",
           "颠覆传统房间式观展流线，从顶层沿斜坡环形向下",
           "联合国教科文组织世界文化遗产"
-        ]
+        ],
+        "titleIt": "Museo Solomon R. Guggenheim di New York",
+        "titleEs": "Museo Solomon R. Guggenheim"
       },
       {
         "id": "city-rises",
@@ -3216,7 +3468,9 @@ export const geoRegions = [
           "被誉为未来主义第一幅代表性杰作",
           "运用分割主义色彩与交织的力线表达现代都市爆发力",
           "将人力与机器建设融入狂热的色彩运动中"
-        ]
+        ],
+        "titleIt": "La città che sale",
+        "titleEs": "La ciudad se levanta"
       },
       {
         "id": "unique-forms",
@@ -3239,7 +3493,9 @@ export const geoRegions = [
           "未来主义雕塑最高成就，突破传统固态雕塑局限",
           "将形态在空气与空间中的连续扩散痕迹雕刻出来",
           "印制于意大利发行的20欧分硬币背图案"
-        ]
+        ],
+        "titleIt": "Forme uniche della continuità nello spazio",
+        "titleEs": "Formas únicas de continuidad en el espacio"
       },
       {
         "id": "development-bottle",
@@ -3261,7 +3517,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "解构传统静物，将剖面与空间外壳结合",
           "展现物体内部结构向外扩散的几何连续性"
-        ]
+        ],
+        "titleIt": "Sviluppo di una bottiglia nello spazio",
+        "titleEs": "Desarrollo de una botella en el espacio"
       },
       {
         "id": "funeral-galli",
@@ -3283,7 +3541,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "未来主义政治冲突与政治倾向的极富代表性作品",
           "强烈斜线构成构图的剧烈动荡感"
-        ]
+        ],
+        "titleIt": "I funerali dell'anarchico Galli",
+        "titleEs": "Los funerales del anarquista Galli"
       },
       {
         "id": "nostalgia-infinite",
@@ -3305,7 +3565,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "形而上主义最经典的建筑高塔与长影构图",
           "运用不合理透视引发深层心理的孤独不安"
-        ]
+        ],
+        "titleIt": "La nostalgia dell'infinito",
+        "titleEs": "La nostalgia del infinito"
       },
       {
         "id": "song-of-love",
@@ -3327,7 +3589,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "不相干日常构件组合（Disparate elements）的鼻祖",
           "直接启发了马格里特与达利的超现实组合思考"
-        ]
+        ],
+        "titleIt": "Canto d'amore",
+        "titleEs": "Canto de amor"
       },
       {
         "id": "composition-red-blue-yellow",
@@ -3338,8 +3602,8 @@ export const geoRegions = [
         "artistId": "piet-mondrian",
         "artistName": "皮特·蒙德里安",
         "artistEnglishName": "Piet Mondrian",
-        "title": "Composition with Red, Blue and Yellow (红黄蓝构图)",
-        "titleEn": "Composition with Red, Blue and Yellow",
+        "title": "Composition with Red, Blue, and Yellow (红黄蓝构图)",
+        "titleEn": "Composition with Red, Blue, and Yellow",
         "titleZh": "红黄蓝构图",
         "date": "1930",
         "location": "纽约现代艺术博物馆 (MoMA)",
@@ -3350,7 +3614,9 @@ export const geoRegions = [
           "新造型主义（Neoplasticism）的代表作",
           "非对称但达到极致和谐的色块重量平衡",
           "影响了后世所有现代平面对齐与网页设计格栅网格"
-        ]
+        ],
+        "titleIt": "Composizione con rosso, blu e giallo",
+        "titleEs": "Composición en rojo, amarillo y azul"
       },
       {
         "id": "broadway-boogie-woogie",
@@ -3372,7 +3638,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "取消黑线，用彩色小方块流动表达音乐节奏",
           "对现代大都市繁华街道网格与爵士乐（Boogie-Woogie）的赞歌"
-        ]
+        ],
+        "titleIt": "Broadway Boogie-Woogie",
+        "titleEs": "Broadway Boogie-Woogie"
       },
       {
         "id": "nude-descending",
@@ -3383,9 +3651,9 @@ export const geoRegions = [
         "artistId": "marcel-duchamp",
         "artistName": "马塞尔·杜尚",
         "artistEnglishName": "Marcel Duchamp",
-        "title": "Nudo che scende le scale n. 2 (炸弹般的名作《下楼梯的裸女2号)",
-        "titleEn": "Nudo che scende le scale n. 2",
-        "titleZh": "炸弹般的名作《下楼梯的裸女2号",
+        "title": "Nude Descending a Staircase, No. 2 (下楼梯的裸女2号)",
+        "titleEn": "Nude Descending a Staircase, No. 2",
+        "titleZh": "下楼梯的裸女2号",
         "date": "1912",
         "location": "费城艺术博物馆 (Philadelphia Museum of Art)",
         "museumCity": "Philadelphia, USA",
@@ -3395,7 +3663,9 @@ export const geoRegions = [
           "打破传统具象裸体画规范，将时间与连续运动引入平面",
           "立体主义与未来主义跨界融会的代表作",
           "军械库展览（Armory Show）成名战"
-        ]
+        ],
+        "titleIt": "Nudo che scende le scale n. 2",
+        "titleEs": "Desnudo bajando una escalera nº 2"
       },
       {
         "id": "bicycle-wheel",
@@ -3417,7 +3687,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "艺术史上第一件现成品拼合装置作品",
           "将旋转的动态与无目的的观赏结合"
-        ]
+        ],
+        "titleIt": "Ruota di bicicletta",
+        "titleEs": "Rueda de bicicleta"
       },
       {
         "id": "persistence-of-memory",
@@ -3440,7 +3712,9 @@ export const geoRegions = [
           "超现实主义最具标志性的标志符号：融化的软表",
           "用古典细致入微的写实风格呈现极致梦境幻象",
           "探讨硬与软、坚固与流逝、理性与梦境的对立"
-        ]
+        ],
+        "titleIt": "La persistenza della memoria",
+        "titleEs": "La persistencia de la memoria"
       },
       {
         "id": "i-and-the-village",
@@ -3462,7 +3736,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "立体主义几何分割与梦幻回忆的诗意融合",
           "绿色人脸与羊对视构成的浓郁乡愁隐喻"
-        ]
+        ],
+        "titleIt": "Io e il villaggio",
+        "titleEs": "Yo y la aldea"
       },
       {
         "id": "chagall-birthday",
@@ -3484,7 +3760,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "夏加尔代表性'飘浮恋人'图像符号的经典之作",
           "用浓烈的红地毯与不合物理常理的身体扭转传达爱的狂喜"
-        ]
+        ],
+        "titleIt": "Il compleanno",
+        "titleEs": "El cumpleaños"
       },
       {
         "id": "the-lovers",
@@ -3506,7 +3784,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "被遮蔽的脸部造成的疏离感与不安氛围",
           "探讨沟通的障碍、爱与无法透视的真实"
-        ]
+        ],
+        "titleIt": "Gli amanti",
+        "titleEs": "Los amantes"
       },
       {
         "id": "menaced-assassin",
@@ -3528,7 +3808,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "戏剧性悬疑侦探场景与凝固时间的叙事氛围",
           "对窥视癖、罪案与冷酷现实的奇特构图"
-        ]
+        ],
+        "titleIt": "L'assassino minacciato",
+        "titleEs": "El asesino amenazado"
       },
       {
         "id": "son-of-man",
@@ -3550,7 +3832,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "流行文化中最知名的艺术符号之一（被无数电影与广告致敬）",
           "探讨隐藏与可见（What is hidden and what is visible）的心理冲突"
-        ]
+        ],
+        "titleIt": "Il figlio dell'uomo",
+        "titleEs": "El hijo del hombre"
       },
       {
         "id": "the-tilled-field",
@@ -3572,7 +3856,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "米罗彻底成熟的生物符号语言雏形",
           "将具象动物提炼为游走生命体符号"
-        ]
+        ],
+        "titleIt": "Il campo arato",
+        "titleEs": "Tierra labrada"
       },
       {
         "id": "girls-romances",
@@ -3594,7 +3880,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "漫画印刷网点（Ben-Day Dots）的符号化放大",
           "大众流行情感商品的冷静机械化再现"
-        ]
+        ],
+        "titleIt": "Girls' Romances",
+        "titleEs": "Girls' Romances"
       },
       {
         "id": "campbell-soup",
@@ -3605,8 +3893,8 @@ export const geoRegions = [
         "artistId": "andy-warhol",
         "artistName": "安迪·沃霍尔",
         "artistEnglishName": "Andy Warhol",
-        "title": "Campbell's Soup I (坎贝尔罐头汤)",
-        "titleEn": "Campbell's Soup I",
+        "title": "Campbell's Soup Cans (坎贝尔罐头汤)",
+        "titleEn": "Campbell's Soup Cans",
         "titleZh": "坎贝尔罐头汤",
         "date": "1968",
         "location": "纽约现代艺术博物馆 (MoMA)",
@@ -3617,7 +3905,9 @@ export const geoRegions = [
           "波普艺术标志性超级符号",
           "用机械丝网印刷消解艺术家个人独创手触",
           "对消费主义社会高度标准化与批量复制的宣示"
-        ]
+        ],
+        "titleIt": "Zuppa Campbell (Campbell's Soup)",
+        "titleEs": "Latas de sopa Campbell"
       },
       {
         "id": "shot-marilyns",
@@ -3640,7 +3930,9 @@ export const geoRegions = [
           "大众名人文化（Celebrity Culture）与死亡隐喻",
           "色彩重叠与丝网印刷复制的极致代表",
           "拍卖史上最昂贵的20世纪艺术品"
-        ]
+        ],
+        "titleIt": "Shot Marilyns",
+        "titleEs": "Marilyn (Shot Marilyns)"
       },
       {
         "id": "elvis-presley",
@@ -3651,8 +3943,8 @@ export const geoRegions = [
         "artistId": "andy-warhol",
         "artistName": "安迪·沃霍尔",
         "artistEnglishName": "Andy Warhol",
-        "title": "Elvis Presley (猫王埃尔维斯·普雷斯利)",
-        "titleEn": "Elvis Presley",
+        "title": "Triple Elvis (猫王埃尔维斯·普雷斯利)",
+        "titleEn": "Triple Elvis",
         "titleZh": "猫王埃尔维斯·普雷斯利",
         "date": "1963",
         "location": "多处博物馆",
@@ -3661,7 +3953,9 @@ export const geoRegions = [
         "notes": "用银色底色与丝网重复叠加牛仔造型的猫王持枪形象，探讨大众传媒塑造的英雄神话。",
         "knowledgePoints": [
           "摇滚巨星符号与银色电影梦幻感"
-        ]
+        ],
+        "titleIt": "Elvis Presley (Triple Elvis)",
+        "titleEs": "Triple Elvis"
       },
       {
         "id": "coca-cola",
@@ -3672,8 +3966,8 @@ export const geoRegions = [
         "artistId": "andy-warhol",
         "artistName": "安迪·沃霍尔",
         "artistEnglishName": "Andy Warhol",
-        "title": "Coca cola (绿色可口可乐瓶)",
-        "titleEn": "Coca cola",
+        "title": "Green Coca-Cola Bottles (绿色可口可乐瓶)",
+        "titleEn": "Green Coca-Cola Bottles",
         "titleZh": "绿色可口可乐瓶",
         "date": "1962",
         "location": "惠特尼美国艺术博物馆",
@@ -3683,7 +3977,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "消费社会人人平等的商品哲学阐释",
           "大众工业符号阵列化"
-        ]
+        ],
+        "titleIt": "Bottiglie verdi di Coca-Cola",
+        "titleEs": "Botellas verdes de Coca-Cola"
       },
       {
         "id": "autumn-rhythm",
@@ -3694,8 +3990,8 @@ export const geoRegions = [
         "artistId": "jackson-pollock",
         "artistName": "保罗·杰克逊·波洛克",
         "artistEnglishName": "Paul Jackson Pollock",
-        "title": "Autumn Rhythm: Number 30 (秋天的节奏)",
-        "titleEn": "Autumn Rhythm: Number 30",
+        "title": "Autumn Rhythm (Number 30) (秋天的节奏)",
+        "titleEn": "Autumn Rhythm (Number 30)",
         "titleZh": "秋天的节奏",
         "date": "1950",
         "location": "纽约大都会艺术博物馆 (Metropolitan Museum of Art)",
@@ -3706,7 +4002,9 @@ export const geoRegions = [
           "行动绘画（Action Painting）与滴洒技法顶峰代表",
           "全形态绘画（All-over painting）消解中心与边际",
           "展现创作过程中肢体能量与颜料自由重力的碰撞"
-        ]
+        ],
+        "titleIt": "Ritmo d'autunno (Numero 30)",
+        "titleEs": "Ritmo de otoño (Número 30)"
       },
       {
         "id": "one-number-31",
@@ -3728,7 +4026,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "MoMA镇馆宝藏之一",
           "极端的抽象形式引发批评界对即时性与随机性的巨大轰动"
-        ]
+        ],
+        "titleIt": "Uno: Numero 31, 1950",
+        "titleEs": "Uno: Número 31, 1950"
       },
       {
         "id": "one-world-trade-center",
@@ -3739,7 +4039,7 @@ export const geoRegions = [
         "artistId": "daniel-libeskind",
         "artistName": "丹尼尔·里伯斯金",
         "artistEnglishName": "Daniel Libeskind",
-        "title": "One World Trade Center (世界贸易中心一号大楼 / 自由塔总体规划)",
+        "title": "One World Trade Center (世界贸易中心一号大楼)",
         "titleEn": "One World Trade Center",
         "titleZh": "世界贸易中心一号大楼",
         "date": "2002 - 2014",
@@ -3751,7 +4051,9 @@ export const geoRegions = [
           "里伯斯金世贸遗址总体规划（Memory Foundations）与'归零地'（Ground Zero）纪念水池",
           "建筑高度1776英尺（541.3米）象征历史独立与重生",
           "正方形基座渐变为八边形、再收束于顶部正方形的抗风倒角超高层工程"
-        ]
+        ],
+        "titleIt": "One World Trade Center",
+        "titleEs": "One World Trade Center"
       }
     ]
   },
@@ -3794,7 +4096,9 @@ export const geoRegions = [
           "托马斯·杰斐逊帕拉迪奥与新古典主义最高代表作",
           "古罗马万神殿半比例纯圆顶神庙缩影",
           "世界文化遗产，美国'学术村'规划核心"
-        ]
+        ],
+        "titleIt": "Rotonda dell'Università della Virginia",
+        "titleEs": "Rotonda de la Universidad de Virginia"
       },
       {
         "id": "white-house",
@@ -3817,7 +4121,9 @@ export const geoRegions = [
           "由 James Hoban 赢取竞标设计",
           "弗吉尼亚阿奎亚砂岩砌筑，粉刷白色保护涂层",
           "爱奥尼双层门廊与对称庄重的国家元首府邸范本"
-        ]
+        ],
+        "titleIt": "Casa Bianca",
+        "titleEs": "La Casa Blanca"
       },
       {
         "id": "the-farm",
@@ -3839,7 +4145,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "米罗艺术生涯的关键转折标志性巨作",
           "将加泰罗尼亚乡土记忆转化为符号化细节集合"
-        ]
+        ],
+        "titleIt": "La fattoria",
+        "titleEs": "La masía"
       },
       {
         "id": "look-mickey",
@@ -3861,7 +4169,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "利希滕斯坦波普风格诞生的标志突破作品",
           "直接将迪士尼流行文化卡通引入美术馆"
-        ]
+        ],
+        "titleIt": "Guarda Topolino (Look Mickey)",
+        "titleEs": "¡Mira Mickey!"
       }
     ]
   },
@@ -3906,7 +4216,9 @@ export const geoRegions = [
           "1871年芝加哥大火催生的钢框架高层商业建筑革命",
           "安全电梯普及与大面积三段式芝加哥窗（Chicago Window）",
           "路易斯·沙利文提出'形式服从功能'（Form follows function）名言"
-        ]
+        ],
+        "titleIt": "Scuola di Chicago (Grattacieli)",
+        "titleEs": "Escuela de Chicago (Rascacielos)"
       },
       {
         "id": "farnsworth-house",
@@ -3928,7 +4240,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "极简主义住宅巅峰：工字钢架空与全景落地玻璃幕墙",
           "彻底模糊室内外生活边界，纯粹的结构与漂浮感"
-        ]
+        ],
+        "titleIt": "Casa Farnsworth",
+        "titleEs": "Casa Farnsworth"
       },
       {
         "id": "robie-house",
@@ -3951,7 +4265,9 @@ export const geoRegions = [
           "草原学派（Prairie School）代表杰作",
           "极度延伸的水平挑檐（Cantilever）与连通起居室流动空间",
           "中央壁炉核心与彩色艺术铅封玻璃窗"
-        ]
+        ],
+        "titleIt": "Casa Robie",
+        "titleEs": "Casa Robie"
       },
       {
         "id": "la-banana",
@@ -3962,9 +4278,9 @@ export const geoRegions = [
         "artistId": "andy-warhol",
         "artistName": "安迪·沃霍尔",
         "artistEnglishName": "Andy Warhol",
-        "title": "地下丝绒乐队专辑封面 (著名的黄色大香蕉)",
-        "titleEn": "地下丝绒乐队专辑封面",
-        "titleZh": "著名的黄色大香蕉",
+        "title": "The Velvet Underground & Nico (Banana) (地下丝绒大香蕉)",
+        "titleEn": "The Velvet Underground & Nico (Banana)",
+        "titleZh": "地下丝绒大香蕉",
         "date": "1967",
         "location": "专辑封面与设计艺术",
         "museumCity": "Pittsburgh, USA",
@@ -3973,7 +4289,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "波普艺术与摇滚流行乐跨界交融的经典例子",
           "极简商业图案的流行文化符号传播"
-        ]
+        ],
+        "titleIt": "La Banana (The Velvet Underground)",
+        "titleEs": "The Velvet Underground & Nico"
       }
     ]
   },
@@ -4004,8 +4322,8 @@ export const geoRegions = [
         "artistId": "man-ray",
         "artistName": "曼·雷",
         "artistEnglishName": "Man Ray",
-        "title": "Ingres's Violin (安格尔的小提琴)",
-        "titleEn": "Ingres's Violin",
+        "title": "Le Violon d'Ingres (安格尔的小提琴)",
+        "titleEn": "Le Violon d'Ingres",
         "titleZh": "安格尔的小提琴",
         "date": "1924",
         "location": "洛杉矶保罗·盖蒂博物馆",
@@ -4016,7 +4334,9 @@ export const geoRegions = [
           "视觉隐喻（Visual Metaphor）的摄影巅峰典范",
           "向新古典主义大师安格尔致敬并赋予达达式幽默",
           "探讨人体形态与器物符号的重叠结合"
-        ]
+        ],
+        "titleIt": "Le Violon d'Ingres",
+        "titleEs": "El violín de Ingres"
       },
       {
         "id": "treachery-of-images",
@@ -4027,8 +4347,8 @@ export const geoRegions = [
         "artistId": "rene-magritte",
         "artistName": "雷内·马格里特",
         "artistEnglishName": "René Magritte",
-        "title": "The Treachery of Images - 这不是烟斗 (形象的叛逆)",
-        "titleEn": "The Treachery of Images - 这不是烟斗",
+        "title": "The Treachery of Images (形象的叛逆)",
+        "titleEn": "The Treachery of Images",
         "titleZh": "形象的叛逆",
         "date": "1929",
         "location": "洛杉矶县立艺术博物馆 (LACMA)",
@@ -4039,7 +4359,9 @@ export const geoRegions = [
           "艺术史与符号学上最著名的反思画作",
           "揭示图像（Representation）、文字与实体物之间的断裂",
           "对后现代观念艺术与波普艺术产生深远启发"
-        ]
+        ],
+        "titleIt": "Il tradimento delle immagini",
+        "titleEs": "La traición de las imágenes"
       },
       {
         "id": "golconda",
@@ -4050,8 +4372,8 @@ export const geoRegions = [
         "artistId": "rene-magritte",
         "artistName": "雷内·马格里特",
         "artistEnglishName": "René Magritte",
-        "title": "雨般降落的圆顶帽子绅士 (戈尔孔达)",
-        "titleEn": "雨般降落的圆顶帽子绅士",
+        "title": "Golconda (戈尔孔达)",
+        "titleEn": "Golconda",
         "titleZh": "戈尔孔达",
         "date": "1953",
         "location": "休斯顿梅尼尔收藏馆 (The Menil Collection)",
@@ -4061,7 +4383,9 @@ export const geoRegions = [
         "knowledgePoints": [
           "标志性戴圆顶礼帽绅士形象的重复阵列",
           "将日常平庸的社会群体符号转化为超现实奇观"
-        ]
+        ],
+        "titleIt": "Golconda",
+        "titleEs": "Golconda"
       },
       {
         "id": "walt-disney-concert-hall",
@@ -4072,7 +4396,7 @@ export const geoRegions = [
         "artistId": "frank-gehry",
         "artistName": "弗兰克·盖里",
         "artistEnglishName": "Frank Gehry",
-        "title": "Walt Disney Concert Hall (洛杉矶华特·迪士尼音乐厅)",
+        "title": "Walt Disney Concert Hall (华特·迪士尼音乐厅)",
         "titleEn": "Walt Disney Concert Hall",
         "titleZh": "华特·迪士尼音乐厅",
         "date": "1999 - 2003",
@@ -4084,7 +4408,9 @@ export const geoRegions = [
           "抛光与雾面不锈钢板打造的风帆状金属雕塑群落",
           "日本著名声学大师丰田泰久参与调试的'葡萄园式'无瑕声学内胆",
           "洛杉矶市中心文化复兴核心引擎"
-        ]
+        ],
+        "titleIt": "Walt Disney Concert Hall",
+        "titleEs": "Walt Disney Concert Hall"
       }
     ]
   },
@@ -4127,7 +4453,9 @@ export const geoRegions = [
           "16根抛物线形双曲面混凝土立柱构成的王冠形向心结构",
           "地下暗门进入与穹顶直射自然天光形成强烈的受难与复活对比",
           "巴西利亚列入联合国教科文组织世界文化遗产的核心地标"
-        ]
+        ],
+        "titleIt": "Cattedrale di Brasilia",
+        "titleEs": "Catedral de Brasilia"
       },
       {
         "id": "niteroi-contemporary-art-museum",
@@ -4138,7 +4466,7 @@ export const geoRegions = [
         "artistId": "oscar-niemeyer",
         "artistName": "奥斯卡·尼迈耶",
         "artistEnglishName": "Oscar Niemeyer",
-        "title": "Niterói Contemporary Art Museum (尼泰罗伊当代艺术博物馆 / MAC)",
+        "title": "Niterói Contemporary Art Museum (尼泰罗伊当代艺术博物馆)",
         "titleEn": "Niterói Contemporary Art Museum",
         "titleZh": "尼泰罗伊当代艺术博物馆",
         "date": "1996",
@@ -4150,7 +4478,9 @@ export const geoRegions = [
           "单点中心柱支撑的巨型倒圆台悬挑薄壳结构设计",
           "盘旋曲折的亮红色悬空步道与周围蓝色海湾的戏剧性对比",
           "360度全景观景窗将里约热内卢糖面包山与大西洋尽收眼底"
-        ]
+        ],
+        "titleIt": "Museo d'Arte Contemporanea di Niterói",
+        "titleEs": "Museo de Arte Contemporáneo de Niterói"
       }
     ]
   },
@@ -4191,7 +4521,9 @@ export const geoRegions = [
           "生态仿生与被动式风力对流冷却的高技术典范",
           "耐用木百叶结构随着海风与光线产生呼吸般的开合感",
           "对土著原住民历史记忆与岛屿自然生态的崇高致敬"
-        ]
+        ],
+        "titleIt": "Centro Culturale Jean-Marie Tjibaou",
+        "titleEs": "Centro Cultural Jean-Marie Tjibaou"
       }
     ]
   }

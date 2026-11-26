@@ -2,6 +2,7 @@ import React, { createContext, useState, useEffect, useCallback, useRef } from '
 import { getAllCustomImages, saveCustomImage, deleteCustomImage, clearAllCustomImages } from '../utils/imageStorage';
 import { translations, LANGUAGES } from '../i18n/translations';
 import { localizedContent } from '../data/localizedContent';
+import { formatArtworkTitle as formatTitleHelper, getArtworkTitleParts as getTitlePartsHelper } from '../utils/artworkTitle';
 
 export const AppContext = createContext();
 
@@ -22,6 +23,18 @@ export const AppProvider = ({ children }) => {
   });
   const [cfWorkerUrl, setCfWorkerUrl] = useState(localStorage.getItem('cfWorkerUrl') || '');
   const [language, setLanguageState] = useState(() => localStorage.getItem('app_lang') || 'zh');
+  const [archedTrack, setArchedTrackState] = useState(() => {
+    const saved = localStorage.getItem('arched_track');
+    return saved === 'it' ? 'it' : 'en';
+  });
+
+  const setArchedTrack = useCallback((track) => {
+    const next = track === 'it' ? 'it' : 'en';
+    setArchedTrackState(next);
+    try {
+      localStorage.setItem('arched_track', next);
+    } catch {}
+  }, []);
   
   const [theme, setThemeState] = useState(() => localStorage.getItem('app_theme') || 'light');
   const [systemIsDark, setSystemIsDark] = useState(() => {
@@ -154,19 +167,63 @@ export const AppProvider = ({ children }) => {
     return item[`${field}_${language}`] || item[`${field}_zh`] || item[`${field}_en`] || item[field] || [];
   }, [language]);
 
+  const formatArtworkTitle = useCallback((artwork, overrides = {}) => {
+    return formatTitleHelper(artwork, {
+      archedTrack: overrides.archedTrack || archedTrack,
+      language: overrides.language || language
+    });
+  }, [archedTrack, language]);
+
+  const getArtworkTitleParts = useCallback((artwork, overrides = {}) => {
+    return getTitlePartsHelper(artwork, {
+      archedTrack: overrides.archedTrack || archedTrack,
+      language: overrides.language || language
+    });
+  }, [archedTrack, language]);
+
   const [progress, setProgress] = useState(() => {
     const defaults = {
       viewedArtworks: [],
       favorites: [],
       quizScores: [],
-      masteryLevel: 0
+      masteryLevel: 0,
+      examHistory: [],
+      domainStats: {},
+      wrongQuestions: {},
+      srsCards: {}
     };
     try {
-      const saved = localStorage.getItem('artProgress');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return { ...defaults, ...parsed };
-      }
+      const savedRaw = localStorage.getItem('artProgress');
+      const parsed = savedRaw ? JSON.parse(savedRaw) : {};
+      // Migrate legacy 'progress' key (from pre-unified ExamSimulator) if present
+      let legacyExamHistory = [];
+      try {
+        const legacyRaw = localStorage.getItem('progress');
+        if (legacyRaw) {
+          const legacyParsed = JSON.parse(legacyRaw);
+          if (Array.isArray(legacyParsed?.examHistory)) {
+            legacyExamHistory = legacyParsed.examHistory;
+          }
+        }
+      } catch {}
+
+      const mergedExamHistory = Array.isArray(parsed.examHistory) ? [...parsed.examHistory] : [];
+      const seenDates = new Set(mergedExamHistory.map(e => e.date));
+      legacyExamHistory.forEach(item => {
+        if (item && item.date && !seenDates.has(item.date)) {
+          mergedExamHistory.push(item);
+          seenDates.add(item.date);
+        }
+      });
+
+      return {
+        ...defaults,
+        ...parsed,
+        examHistory: mergedExamHistory,
+        domainStats: parsed.domainStats || {},
+        wrongQuestions: parsed.wrongQuestions || {},
+        srsCards: parsed.srsCards || {}
+      };
     } catch (e) {
       // corrupted localStorage, reset
     }
@@ -226,9 +283,9 @@ export const AppProvider = ({ children }) => {
     });
   };
 
-  const addQuizScore = (scorePercentage) => {
+  const addQuizScore = useCallback((scorePercentage) => {
     setProgress(prev => {
-      const newScores = [...prev.quizScores, scorePercentage];
+      const newScores = [...(prev.quizScores || []), scorePercentage];
       const avg = Math.round(newScores.reduce((a, b) => a + b, 0) / newScores.length);
       return {
         ...prev,
@@ -236,12 +293,172 @@ export const AppProvider = ({ children }) => {
         masteryLevel: avg
       };
     });
-  };
+  }, []);
+
+  const recordQuestionOutcome = useCallback(({ questionId, domain = 'general', isCorrect, selectedOption = null }) => {
+    if (!questionId) return;
+    setProgress(prev => {
+      const prevDomains = { ...(prev.domainStats || {}) };
+      const curDom = prevDomains[domain] || { total: 0, correct: 0, wrong: 0, omitted: 0 };
+      prevDomains[domain] = {
+        ...curDom,
+        total: (curDom.total || 0) + 1,
+        correct: (curDom.correct || 0) + (isCorrect ? 1 : 0),
+        wrong: (curDom.wrong || 0) + (isCorrect ? 0 : 1)
+      };
+
+      const prevWrong = { ...(prev.wrongQuestions || {}) };
+      const existing = prevWrong[questionId];
+      if (!isCorrect) {
+        prevWrong[questionId] = {
+          id: questionId,
+          domain,
+          lastWrongAt: Date.now(),
+          wrongCount: (existing?.wrongCount || 0) + 1,
+          consecutiveCorrect: 0,
+          lastSelected: selectedOption,
+          status: 'active'
+        };
+      } else if (existing && existing.status === 'active') {
+        const nextConsec = (existing.consecutiveCorrect || 0) + 1;
+        prevWrong[questionId] = {
+          ...existing,
+          consecutiveCorrect: nextConsec,
+          lastCorrectAt: Date.now(),
+          status: nextConsec >= 2 ? 'resolved' : 'active',
+          resolvedAt: nextConsec >= 2 ? Date.now() : existing.resolvedAt
+        };
+      }
+
+      return {
+        ...prev,
+        domainStats: prevDomains,
+        wrongQuestions: prevWrong
+      };
+    });
+  }, []);
+
+  const recordExamAttempt = useCallback((examRecord, questionOutcomes = []) => {
+    if (!examRecord) return;
+    setProgress(prev => {
+      const nextHistory = [...(prev.examHistory || []), examRecord];
+      const newScores = [...(prev.quizScores || []), examRecord.percentage ?? 0];
+      const avg = Math.round(newScores.reduce((a, b) => a + b, 0) / newScores.length);
+
+      const nextDomains = { ...(prev.domainStats || {}) };
+      if (examRecord.domainStats) {
+        Object.entries(examRecord.domainStats).forEach(([dom, stat]) => {
+          const cur = nextDomains[dom] || { total: 0, correct: 0, wrong: 0, omitted: 0 };
+          nextDomains[dom] = {
+            total: (cur.total || 0) + (stat.total || 0),
+            correct: (cur.correct || 0) + (stat.correct || 0),
+            wrong: (cur.wrong || 0) + (stat.wrong || 0),
+            omitted: (cur.omitted || 0) + (stat.omitted || 0)
+          };
+        });
+      }
+
+      const nextWrong = { ...(prev.wrongQuestions || {}) };
+      questionOutcomes.forEach(({ questionId, domain = 'general', isCorrect, omitted, selectedOption }) => {
+        if (!questionId || omitted) return;
+        const existing = nextWrong[questionId];
+        if (!isCorrect) {
+          nextWrong[questionId] = {
+            id: questionId,
+            domain,
+            lastWrongAt: Date.now(),
+            wrongCount: (existing?.wrongCount || 0) + 1,
+            consecutiveCorrect: 0,
+            lastSelected: selectedOption,
+            status: 'active'
+          };
+        } else if (existing && existing.status === 'active') {
+          const nextConsec = (existing.consecutiveCorrect || 0) + 1;
+          nextWrong[questionId] = {
+            ...existing,
+            consecutiveCorrect: nextConsec,
+            lastCorrectAt: Date.now(),
+            status: nextConsec >= 2 ? 'resolved' : 'active',
+            resolvedAt: nextConsec >= 2 ? Date.now() : existing.resolvedAt
+          };
+        }
+      });
+
+      return {
+        ...prev,
+        examHistory: nextHistory,
+        quizScores: newScores,
+        masteryLevel: avg,
+        domainStats: nextDomains,
+        wrongQuestions: nextWrong
+      };
+    });
+  }, []);
+
+  const clearWrongQuestion = useCallback((questionId) => {
+    setProgress(prev => {
+      const nextWrong = { ...(prev.wrongQuestions || {}) };
+      delete nextWrong[questionId];
+      return { ...prev, wrongQuestions: nextWrong };
+    });
+  }, []);
+
+  const updateFlashcardSrs = useCallback((cardId, outcome) => {
+    if (!cardId) return;
+    const LEITNER_INTERVALS_MS = [0, 0, 1 * 86400000, 3 * 86400000, 7 * 86400000, 21 * 86400000];
+    setProgress(prev => {
+      const prevSrs = { ...(prev.srsCards || {}) };
+      const existing = prevSrs[cardId] || { box: 1, reviews: 0 };
+      let nextBox = existing.box || 1;
+      let status = existing.status || 'learning';
+
+      if (outcome === 'mastered' || outcome === 'good' || outcome === 'easy') {
+        nextBox = outcome === 'easy' ? Math.min(5, nextBox + 2) : Math.min(5, nextBox + 1);
+        status = 'mastered';
+      } else if (outcome === 'review' || outcome === 'again') {
+        nextBox = 1;
+        status = 'review';
+      } else if (outcome === 'hard') {
+        nextBox = Math.max(1, nextBox);
+        status = 'review';
+      } else if (outcome === 'reset') {
+        delete prevSrs[cardId];
+        return { ...prev, srsCards: prevSrs };
+      }
+
+      const now = Date.now();
+      prevSrs[cardId] = {
+        id: cardId,
+        box: nextBox,
+        status,
+        reviews: (existing.reviews || 0) + 1,
+        lastReviewedAt: now,
+        nextReviewAt: now + (LEITNER_INTERVALS_MS[nextBox] || 0)
+      };
+
+      return {
+        ...prev,
+        srsCards: prevSrs
+      };
+    });
+  }, []);
 
   const resetProgress = () => {
-    const fresh = { viewedArtworks: [], favorites: [], quizScores: [], masteryLevel: 0 };
+    const fresh = {
+      viewedArtworks: [],
+      favorites: [],
+      quizScores: [],
+      masteryLevel: 0,
+      examHistory: [],
+      domainStats: {},
+      wrongQuestions: {},
+      srsCards: {}
+    };
     setProgress(fresh);
-    localStorage.setItem('artProgress', JSON.stringify(fresh));
+    try {
+      localStorage.setItem('artProgress', JSON.stringify(fresh));
+      localStorage.removeItem('progress');
+    } catch {}
   };
 
   // Custom image handlers
@@ -297,6 +514,7 @@ export const AppProvider = ({ children }) => {
   // Global AI Floating Assistant & Chat Memory state
   const [isAiOpen, setIsAiOpen] = useState(false);
   const [aiContextData, setAiContextData] = useState(null);
+  const [pendingAiPrompt, setPendingAiPrompt] = useState('');
   const [chatHistory, setChatHistory] = useState(() => {
     try {
       const saved = localStorage.getItem('ai_chat_history');
@@ -325,6 +543,9 @@ export const AppProvider = ({ children }) => {
     if (contextInfo) {
       setAiContextData(contextInfo);
     }
+    if (initialPrompt && typeof initialPrompt === 'string') {
+      setPendingAiPrompt(initialPrompt);
+    }
     setIsAiOpen(true);
   }, []);
 
@@ -340,6 +561,10 @@ export const AppProvider = ({ children }) => {
       setCfWorkerUrl,
       language,
       setLanguage,
+      archedTrack,
+      setArchedTrack,
+      formatArtworkTitle,
+      getArtworkTitleParts,
       theme,
       setTheme,
       isDark,
@@ -352,6 +577,10 @@ export const AppProvider = ({ children }) => {
       markArtworkViewed,
       toggleFavorite,
       addQuizScore,
+      recordQuestionOutcome,
+      recordExamAttempt,
+      clearWrongQuestion,
+      updateFlashcardSrs,
       resetProgress,
       customImages,
       setCustomImage,
@@ -363,6 +592,8 @@ export const AppProvider = ({ children }) => {
       setIsAiOpen,
       aiContextData,
       setAiContextData,
+      pendingAiPrompt,
+      setPendingAiPrompt,
       chatHistory,
       setChatHistory,
       clearChatHistory,

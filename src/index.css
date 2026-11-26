@@ -244,13 +244,14 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 clamp(1rem, 4vw, 2.2rem);
+  gap: 0.75rem;
+  padding: 0 clamp(0.85rem, 2.5vw, 1.8rem);
   height: 60px;
   background-color: var(--glass-bg);
   backdrop-filter: blur(12px) saturate(150%);
   -webkit-backdrop-filter: blur(12px) saturate(150%);
   transform: translateZ(0);
-  contain: paint;
+  contain: layout;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -313,6 +314,82 @@ h3 {
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-hairline);
   z-index: 0;
+}
+
+/* EN / IT ARCHED Artwork Title Track Switcher */
+.arched-track-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.arched-track-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.73rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--transition-fast);
+}
+
+.arched-track-btn:hover {
+  color: var(--text-primary);
+}
+
+.arched-track-btn.active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.arched-track-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  box-shadow: var(--shadow-subtle);
+  z-index: 0;
+}
+
+.arched-track-label-full {
+  position: relative;
+  z-index: 1;
+}
+
+.arched-track-label-short {
+  display: none;
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 1280px) {
+  .nav-link {
+    padding: 5px 9px;
+    font-size: 0.8rem;
+  }
+  .arched-track-btn {
+    padding: 4px 8px;
+    font-size: 0.71rem;
+  }
+}
+
+@media (max-width: 1080px) {
+  .nav-brand span:last-child {
+    display: none;
+  }
 }
 
 /* ==========================================================================
@@ -939,6 +1016,19 @@ h3 {
   background: var(--text-tertiary);
 }
 
+.exam-workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .exam-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ==========================================================================
    Responsive
    ========================================================================== */
@@ -962,6 +1052,20 @@ h3 {
 
   .nav-controls {
     grid-area: controls;
+    gap: 0.35rem !important;
+  }
+
+  .arched-track-label-full {
+    display: none;
+  }
+
+  .arched-track-label-short {
+    display: inline;
+  }
+
+  .arched-track-btn {
+    padding: 3px 7px;
+    font-size: 0.7rem;
   }
 
   .nav-links {
@@ -1437,6 +1541,51 @@ button.btn:active,
 
 .globe-pill:hover {
   box-shadow: var(--shadow-card-hover);
+}
+
+.globe-timeline-scrubber {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  z-index: 15;
+  box-shadow: var(--shadow-card);
+  max-width: calc(100% - 2rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.globe-timeline-scrubber::-webkit-scrollbar {
+  display: none;
+}
+.globe-timeline-btn {
+  border: none;
+  cursor: pointer;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.72rem;
+  font-family: var(--font-sans);
+  background: transparent;
+  color: var(--text-secondary);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+.globe-timeline-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+.globe-timeline-btn.active {
+  background: var(--accent-blue);
+  color: #fff;
+  font-weight: 600;
 }
 
 .gesture-camera-dock {
