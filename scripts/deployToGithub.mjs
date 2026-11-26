@@ -17,16 +17,16 @@ const headers = {
   'Content-Type': 'application/json'
 };
 
-async function api(endpoint, options = {}, maxRetries = 3) {
+async function api(endpoint, options = {}, maxRetries = 5) {
   const url = `https://api.github.com/repos/${OWNER}/${REPO}${endpoint}`;
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
       const res = await fetch(url, { ...options, headers: { ...headers, ...options.headers } });
       if (!res.ok) {
         const errText = await res.text();
-        if (attempt < maxRetries && (res.status >= 500 || res.status === 403)) {
+        if (attempt < maxRetries && (res.status >= 500 || res.status === 403 || res.status === 429)) {
           console.log(`⚠️ Retry ${attempt}/${maxRetries} on HTTP ${res.status}...`);
-          await new Promise(r => setTimeout(r, 1000 * attempt));
+          await new Promise(r => setTimeout(r, 1500 * attempt));
           continue;
         }
         throw new Error(`API ${options.method || 'GET'} ${endpoint} failed (${res.status}): ${errText}`);
@@ -34,7 +34,8 @@ async function api(endpoint, options = {}, maxRetries = 3) {
       return res.json();
     } catch (err) {
       if (attempt < maxRetries) {
-        await new Promise(r => setTimeout(r, 1000 * attempt));
+        console.log(`⚠️ Retry ${attempt}/${maxRetries} on network error (${err.message})...`);
+        await new Promise(r => setTimeout(r, 1500 * attempt));
         continue;
       }
       throw err;
@@ -54,7 +55,7 @@ async function createBlob(contentBuffer) {
 }
 
 // Upload map of files with concurrency
-async function uploadFilesConcurrent(fileMap, concurrency = 6) {
+async function uploadFilesConcurrent(fileMap, concurrency = 4) {
   const entries = Object.entries(fileMap);
   const treeItems = [];
   let index = 0;
@@ -74,7 +75,7 @@ async function uploadFilesConcurrent(fileMap, concurrency = 6) {
         sha
       });
 
-      if (treeItems.length % 10 === 0 || treeItems.length === entries.length) {
+      if (treeItems.length % 20 === 0 || treeItems.length === entries.length) {
         console.log(`  Uploaded ${treeItems.length}/${entries.length} files...`);
       }
     }
@@ -232,18 +233,22 @@ async function main() {
     if (fs.existsSync(full)) mainFiles[f] = full;
   }
 
-  const mainSha = await commitToBranch(
-    'main',
-    mainFiles,
-    'feat: return to 2D soft-glowing celestial particle globe, preserve high density, and correct real-world NASA continent boundaries'
-  );
+  if (!process.argv.includes('--gh-pages-only')) {
+    const mainSha = await commitToBranch(
+      'main',
+      mainFiles,
+      'feat: ARCHED overhaul: bilingual track switch, 5-option exam simulator, smart mistakes notebook, radar dashboard, AI sprint & 4D globe scrubber'
+    );
 
-  // Sync local git HEAD
-  try {
-    const gitHead = path.join(rootDir, '.git', 'refs', 'heads', 'main');
-    fs.writeFileSync(gitHead, `${mainSha}\n`);
-    console.log(`📌 Local .git/refs/heads/main synchronized.`);
-  } catch (e) {}
+    // Sync local git HEAD
+    try {
+      const gitHead = path.join(rootDir, '.git', 'refs', 'heads', 'main');
+      fs.writeFileSync(gitHead, `${mainSha}\n`);
+      console.log(`📌 Local .git/refs/heads/main synchronized.`);
+    } catch (e) {}
+  } else {
+    console.log(`⏩ Skipping 'main' branch (--gh-pages-only specified)`);
+  }
 
   // 2. Files for 'gh-pages' branch:
   // Upload fresh dist files
