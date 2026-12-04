@@ -30,17 +30,12 @@ import {
   test,
   assert,
   assertEqual,
-  assertNotEqual,
-  assertDeepEqual,
   assertIncludes,
-  assertMatch,
-  assertThrows,
   assertGreaterThanOrEqual,
   assertLessThanOrEqual,
   runner,
   PROJECT_ROOT,
-  setupMockEnvironment,
-  setNavigatorOnLine
+  setupMockEnvironment
 } from './e2e/test_runner.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -68,35 +63,21 @@ const ARCHED_QUESTION_BANK = archedQuestionBankMod.ARCHED_QUESTION_BANK;
 
 const questionBankServiceMod = await viteServer.ssrLoadModule('./src/services/questionBankService.js');
 const {
-  questionBankService,
   getAllQuestions,
-  getQuestionsByDomain,
-  getQuestionsByDifficulty,
-  getQuestionById,
   getCustomQuestions,
   queryQuestions,
   getRandomExamSet,
-  getSummary,
   addCustomQuestion,
-  updateQuestion,
   deleteQuestion,
   resetToFactoryDefaults
 } = questionBankServiceMod;
 
 const aiAgentServiceMod = await viteServer.ssrLoadModule('./src/services/aiAgentService.js');
 const {
-  ALLOWED_TOOLS,
   AI_SETTINGS_KEY,
-  PRACTICE_CONFIG_KEY,
-  sanitizeInput,
-  getAISettings,
   saveAISettings,
-  getPracticeConfig,
   executeSandboxedTool,
-  GEMINI_TOOL_DECLARATIONS,
-  OPENAI_TOOL_DECLARATIONS,
-  handleDeterministicFallback,
-  processAgentMessage
+  handleDeterministicFallback
 } = aiAgentServiceMod;
 
 // =========================================================================
@@ -246,7 +227,6 @@ describe('T5-Challenger-1 Suite 2: ArtworkImage Resilient Loader & Fallback Orac
   });
 
   test('2.4: showMetaBadge generates secure external link with rel="noreferrer"', () => {
-    const sourceUrl = 'https://commons.wikimedia.org/wiki/File:Mona_Lisa.jpg';
     const sourceCode = fs.readFileSync(path.resolve(PROJECT_ROOT, 'src/components/ArtworkImage.jsx'), 'utf8');
 
     assertIncludes(sourceCode, 'showMetaBadge && effectiveSourceUrl');
@@ -285,7 +265,7 @@ describe('T5-Challenger-1 Suite 3: Canonical ARCHED Question Bank Integrity & Di
   });
 
   test('3.3: 100% Bilingual Option Parity (optionsZh: 4, optionsEn: 4) & Valid Answer Keys', () => {
-    ARCHED_QUESTION_BANK.forEach((q, idx) => {
+    ARCHED_QUESTION_BANK.forEach((q) => {
       assert(typeof q.questionZh === 'string' && q.questionZh.length > 5, `Q ${q.id} invalid questionZh`);
       assert(typeof q.questionEn === 'string' && q.questionEn.length > 5, `Q ${q.id} invalid questionEn`);
 
@@ -472,7 +452,7 @@ describe('T5-Challenger-1 Suite 5: ExamSimulator Scoring Oracle & State Resilien
 
   test('5.1: Polimi ARCHED Scoring Formula Oracle across comprehensive test vectors', () => {
     // Formula: (correct * 1.5) - (wrong * 0.25), clamped at 0
-    function computeScore(correctCount, wrongCount, omittedCount) {
+    function computeScore(correctCount, wrongCount, _omittedCount) {
       const rawScore = (correctCount * 1.5) - (wrongCount * 0.25);
       const finalScore = parseFloat(Math.max(0, rawScore).toFixed(2));
       const maxScore = 20 * 1.5; // 30.0

@@ -168,7 +168,7 @@ class MockBrowser {
         if (query.includes('pointer: coarse')) return this.mql;
         return new MockMediaQueryList(query, false);
       },
-      addEventListener: (evt, fn, opts) => {
+      addEventListener: (evt, fn, _opts) => {
         if (!this.windowListeners.has(evt)) this.windowListeners.set(evt, new Set());
         this.windowListeners.get(evt).add(fn);
       },
@@ -193,7 +193,7 @@ class MockBrowser {
 
     this.document = {
       body: new MockElement('body'),
-      addEventListener: (evt, fn, opts) => {
+      addEventListener: (evt, fn, _opts) => {
         if (!this.documentListeners.has(evt)) this.documentListeners.set(evt, new Set());
         this.documentListeners.get(evt).add(fn);
       },
@@ -210,7 +210,7 @@ class MockBrowser {
     this.currentFrame++;
     const pending = Array.from(this.rafCallbacks.entries());
     this.rafCallbacks.clear();
-    for (const [id, cb] of pending) {
+    for (const [, cb] of pending) {
       cb();
     }
     return pending.length > 0;
@@ -409,29 +409,6 @@ export async function runEmpiricalStressSuite() {
   const compiledCode = await getCompiledMouseSpotlight();
   assert(compiledCode.length > 500, 'Compiled code must be non-empty');
   console.log(`✅ Compiled MouseSpotlight successfully (${(compiledCode.length / 1024).toFixed(1)} KB ESM)\n`);
-
-  // Write temporary compiled module wrapped to accept custom react hook dispatchers
-  const tempModulePath = path.resolve(__dirname, '.temp_spotlight_wrapper.mjs');
-  const wrappedCode = `
-import { useEffect as defaultUseEffect, useRef as defaultUseRef, useState as defaultUseState } from 'react';
-
-${compiledCode.replace(/import\s*\{[^}]*\}\s*from\s*['"]react['"];?/g, '')}
-
-export default function WrappedSpotlight(props, customReact) {
-  const prevUseEffect = globalThis.__currentReact?.useEffect;
-  const prevUseRef = globalThis.__currentReact?.useRef;
-  const prevUseState = globalThis.__currentReact?.useState;
-
-  if (customReact) {
-    globalThis.__currentReact = customReact;
-  }
-  try {
-    return MouseSpotlight(props);
-  } finally {
-    if (prevUseEffect) globalThis.__currentReact = { useEffect: prevUseEffect, useRef: prevUseRef, useState: prevUseState };
-  }
-}
-`;
 
   // We load the module via a file that dynamically delegates hooks
   const harnessModulePath = path.resolve(__dirname, '.temp_harness_runner.mjs');

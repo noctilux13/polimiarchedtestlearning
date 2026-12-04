@@ -18,16 +18,10 @@ import { ARCHED_QUESTION_BANK } from '../src/data/archedQuestionBank.js';
 import {
   questionBankService,
   getAllQuestions,
-  getQuestionsByDomain,
-  getQuestionsByDifficulty,
   getQuestionById,
-  getCustomQuestions,
   queryQuestions,
   getRandomExamSet,
-  getSummary,
   addCustomQuestion,
-  updateQuestion,
-  deleteQuestion,
   resetToFactoryDefaults
 } from '../src/services/questionBankService.js';
 

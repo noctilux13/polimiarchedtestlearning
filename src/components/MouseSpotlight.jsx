@@ -1,12 +1,14 @@
 import React, { useRef, useEffect, useState } from 'react';
 
+const EMPTY_STYLE = {};
+
 /**
  * High-Performance Ambient Mouse Spotlight
  * - Zero Layout Thrashing: Caches card document-origin on entry, 0 getBoundingClientRect calls during mouse movement
- * - Idle Throttled: Pauses rAF loop when cursor is stationary (<0.25px delta) or window is exited
- * - Touch Bypassed: Completely disables viewport layers and listeners on pointer: coarse devices
+ * - Idle Throttled: Pauses rAF loop when cursor is stationary (<0.25px delta) or window/tab is hidden/blurred
+ * - Touch & Reduced Motion Bypassed: Disables viewport layers and listeners on pointer: coarse or prefers-reduced-motion
  */
-export default function MouseSpotlight({ children, className = '', style = {} }) {
+export default function MouseSpotlight({ children, className = '', style = EMPTY_STYLE, disabled = false }) {
   const containerRef = useRef(null);
   const coreRef = useRef(null);
   const orbRef = useRef(null);
@@ -16,6 +18,11 @@ export default function MouseSpotlight({ children, className = '', style = {} })
   const [isTouchDevice, setIsTouchDevice] = useState(() => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(pointer: coarse)').matches;
+  });
+
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
   const posRef = useRef({
@@ -34,8 +41,10 @@ export default function MouseSpotlight({ children, className = '', style = {} })
   const cardOriginRef = useRef(null);
   const isLoopRunningRef = useRef(false);
   const rafRef = useRef(null);
+  const scrollRafRef = useRef(null);
+  const scrollPendingRef = useRef(false);
 
-  // Dynamic media query tracking for hybrid devices & DevTools emulation
+  // Dynamic media query tracking for hybrid devices, DevTools emulation & reduced-motion changes
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -45,13 +54,24 @@ export default function MouseSpotlight({ children, className = '', style = {} })
     };
     mql.addEventListener?.('change', handleMediaChange);
 
+    const motionMql = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleMotionChange = (e) => {
+      setPrefersReducedMotion(e.matches);
+    };
+    motionMql.addEventListener?.('change', handleMotionChange);
+
     return () => {
       mql.removeEventListener?.('change', handleMediaChange);
+      motionMql.removeEventListener?.('change', handleMotionChange);
     };
   }, []);
 
   useEffect(() => {
-    if (isTouchDevice) return;
+    const posState = posRef.current;
+    if (disabled || isTouchDevice || prefersReducedMotion) {
+      posState.isHovering = false;
+      return;
+    }
 
     const clearActiveCard = () => {
       if (activeCardRef.current) {
@@ -193,11 +213,21 @@ export default function MouseSpotlight({ children, className = '', style = {} })
       isLoopRunningRef.current = false;
     };
 
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        handleMouseLeave();
+      }
+    };
+
+    const handleWindowBlur = () => {
+      handleMouseLeave();
+    };
+
     const handleResize = () => {
       clearActiveCard();
     };
 
-    const handleScroll = () => {
+    const refreshActiveCardOrigin = () => {
       if (activeCardRef.current) {
         const rect = activeCardRef.current.getBoundingClientRect();
         cardOriginRef.current = {
@@ -207,22 +237,52 @@ export default function MouseSpotlight({ children, className = '', style = {} })
       }
     };
 
+    const handleScroll = () => {
+      if (!activeCardRef.current) return;
+      if (scrollRafRef.current === null) {
+        refreshActiveCardOrigin();
+        scrollRafRef.current = requestAnimationFrame(() => {
+          scrollRafRef.current = null;
+          if (scrollPendingRef.current) {
+            scrollPendingRef.current = false;
+            refreshActiveCardOrigin();
+          }
+        });
+      } else {
+        scrollPendingRef.current = true;
+      }
+    };
+
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('blur', handleWindowBlur);
     window.addEventListener('resize', handleResize, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleWindowBlur);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('scroll', handleScroll);
       clearActiveCard();
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+      if (scrollRafRef.current) {
+        cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
+      scrollPendingRef.current = false;
+      isLoopRunningRef.current = false;
+      posState.isHovering = false;
     };
-  }, [isTouchDevice]);
+  }, [disabled, isTouchDevice, prefersReducedMotion]);
 
-  if (isTouchDevice) {
+  if (disabled || isTouchDevice || prefersReducedMotion) {
     return (
       <div ref={containerRef} className={`mouse-spotlight-wrapper ${className}`} style={style}>
         <div className="spotlight-content" style={{ position: 'relative', zIndex: 1 }}>

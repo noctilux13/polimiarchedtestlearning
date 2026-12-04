@@ -25,17 +25,9 @@ const PROJECT_ROOT = path.resolve(__dirname, '..');
 import { ARCHED_QUESTION_BANK } from '../src/data/archedQuestionBank.js';
 import {
   questionBankService,
-  getAllQuestions,
-  getQuestionsByDomain,
-  getQuestionsByDifficulty,
-  getQuestionById,
-  getCustomQuestions,
   queryQuestions,
   getRandomExamSet,
-  getSummary,
   addCustomQuestion,
-  updateQuestion,
-  deleteQuestion,
   resetToFactoryDefaults
 } from '../src/services/questionBankService.js';
 
@@ -402,7 +394,7 @@ console.log('\n--- Tier 6: Practice Modules Scoring & Gesture Oracles ---');
 
 check('6.1: Polimi ARCHED scoring formula oracle (+1.5, -0.25, 0.0, clamp to 0.0)', () => {
   // Oracle function replicating ExamSimulator.jsx calculateExamScore
-  function oracleScore(correct, wrong, omitted) {
+  function oracleScore(correct, wrong, _omitted) {
     const raw = correct * 1.5 - wrong * 0.25;
     const finalScore = Math.max(0, raw);
     const pct = Math.round((finalScore / 30.0) * 100);

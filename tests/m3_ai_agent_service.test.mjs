@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
-import { fileURLToPath } from 'url';
 
 import { setupMockEnvironment, setNavigatorOnLine, PROJECT_ROOT } from './e2e/test_runner.mjs';
 
@@ -17,8 +16,7 @@ async function runTests() {
   const mod = await import('file:///' + servicePath.replace(/\\/g, '/'));
 
   const qbPath = path.resolve(PROJECT_ROOT, 'src/services/questionBankService.js');
-  const qbMod = await import('file:///' + qbPath.replace(/\\/g, '/'));
-  const qb = qbMod.questionBankService || qbMod;
+  await import('file:///' + qbPath.replace(/\\/g, '/'));
 
   let passed = 0;
   let failed = 0;

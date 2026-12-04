@@ -15,7 +15,6 @@
 
 import assert from 'node:assert';
 import { questionBankService } from '../src/services/questionBankService.js';
-import { ARCHED_QUESTION_BANK } from '../src/data/archedQuestionBank.js';
 
 let passedTests = 0;
 let totalTests = 0;
@@ -24,19 +23,6 @@ function test(name, fn) {
   totalTests++;
   try {
     fn();
-    passedTests++;
-    console.log(`  ✓ [PASS] ${name}`);
-  } catch (err) {
-    console.error(`  ✗ [FAIL] ${name}`);
-    console.error(`    ${err.message}`);
-    throw err;
-  }
-}
-
-async function testAsync(name, fn) {
-  totalTests++;
-  try {
-    await fn();
     passedTests++;
     console.log(`  ✓ [PASS] ${name}`);
   } catch (err) {
@@ -268,7 +254,6 @@ test('2.2: Timer Countdown simulation and auto-submit trigger at 0 seconds', () 
   let timeLeft = 3;
   let autoSubmitted = false;
   let intervalCleared = false;
-  let intervalId = 1001;
 
   function simulateTick() {
     if (timeLeft <= 1) {

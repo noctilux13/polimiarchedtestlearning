@@ -34,7 +34,7 @@ const ArtworkImageModule = await viteServer.ssrLoadModule('./src/components/Artw
 const ArtworkImage = ArtworkImageModule.ArtworkImage;
 const ArchedOfflinePlaceholder = ArtworkImageModule.ArchedOfflinePlaceholder;
 
-const AppContextModule = await viteServer.ssrLoadModule('./src/context/AppContext.jsx');
+const AppContextModule = await viteServer.ssrLoadModule('./src/context/appContextValue.js');
 const AppContext = AppContextModule.AppContext;
 
 const cachePath = path.resolve(PROJECT_ROOT, 'src/data/artworksCache.json');

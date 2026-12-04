@@ -20,7 +20,6 @@
 
 import assert from 'node:assert';
 import { questionBankService } from '../src/services/questionBankService.js';
-import { ARCHED_QUESTION_BANK } from '../src/data/archedQuestionBank.js';
 
 let totalTests = 0;
 let passedTests = 0;

@@ -317,7 +317,7 @@ questionBank.forEach((q, idx) => {
 
 // 3.2 Duplicate options check (all 4 options must be strictly distinct)
 let duplicateOptionCount = 0;
-questionBank.forEach((q, idx) => {
+questionBank.forEach((q) => {
   if (Array.isArray(q.optionsZh)) {
     const setZh = new Set(q.optionsZh.map(s => String(s).trim()));
     if (setZh.size !== 4) {
@@ -339,7 +339,7 @@ if (duplicateOptionCount === 0) {
 
 // 3.3 Empty strings or non-string fields
 let emptyStringErrors = 0;
-questionBank.forEach((q, idx) => {
+questionBank.forEach((q) => {
   ['questionZh', 'questionEn', 'explanationZh', 'explanationEn', 'subCategory', 'era'].forEach(f => {
     if (typeof q[f] !== 'string' || q[f].trim().length === 0) {
       edgeCaseErrors.push(`${q.id}: Field '${f}' is empty or non-string.`);

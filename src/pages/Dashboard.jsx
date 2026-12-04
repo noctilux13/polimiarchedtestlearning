@@ -1,10 +1,9 @@
-import React, { useContext, useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import React, { useContext, useState, useMemo, useEffect } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { artData } from '../data/artData';
-import { AppContext } from '../context/AppContext';
+import { AppContext } from '../context/appContextValue';
 import { generateStudyReport } from '../services/aiService';
-import MouseSpotlight from '../components/MouseSpotlight';
 import { ArtworkImage } from '../components/ArtworkImage';
 import {
   BookOpen,
@@ -22,7 +21,7 @@ import {
   Target
 } from 'lucide-react';
 
-const EASE = [0.16, 1, 0.3, 1];
+const EASE = [0.23, 1, 0.32, 1];
 
 const DOMAINS_CONFIG = [
   { key: 'architecture_history', labelZh: '建筑史', labelEn: 'Architecture History', angle: -90 },
@@ -39,6 +38,19 @@ export default function Dashboard() {
   const [errorReport, setErrorReport] = useState('');
 
   const isEn = language === 'en' || language === 'it';
+  const shouldReduceMotion = useReducedMotion();
+  const [canHover, setCanHover] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setCanHover(mql.matches);
+    const onChange = (e) => setCanHover(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
 
   const allArtworks = useMemo(() => {
     return artData.flatMap(m =>
@@ -91,19 +103,24 @@ export default function Dashboard() {
   const examHistory = useMemo(() => progress.examHistory || [], [progress.examHistory]);
   const examStats = useMemo(() => {
     if (examHistory.length === 0) {
-      return { count: 0, avgPct: 0, bestScore: 0, totalPenalties: 0, latest: null };
+      return { count: 0, avgPct: 0, bestScore: 0, totalPenalties: 0, latest: null, latestPct: 0 };
     }
     const count = examHistory.length;
     let sumPct = 0;
     let best = 0;
     let penalties = 0;
+    let latestPct = 0;
 
-    examHistory.forEach(item => {
-      const pct = typeof item.percentage === 'number' ? item.percentage : Math.round((item.rawScore / item.maxScore) * 100) || 0;
+    examHistory.forEach((item, idx) => {
+      const itemScore = item.rawScore ?? item.score ?? 0;
+      const pct = typeof item.percentage === 'number'
+        ? item.percentage
+        : (item.maxScore ? Math.round((itemScore / item.maxScore) * 100) : 0) || 0;
       sumPct += pct;
-      if ((item.rawScore || 0) > best) best = item.rawScore || 0;
+      if (itemScore > best) best = itemScore;
       const penaltyRate = item.scoringMode === 'polimi' ? 0.25 : 0.25;
       penalties += (item.wrongCount || 0) * penaltyRate;
+      if (idx === count - 1) latestPct = pct;
     });
 
     return {
@@ -111,7 +128,8 @@ export default function Dashboard() {
       avgPct: Math.round(sumPct / count),
       bestScore: Number(best.toFixed(2)),
       totalPenalties: Number(penalties.toFixed(2)),
-      latest: examHistory[examHistory.length - 1]
+      latest: examHistory[examHistory.length - 1],
+      latestPct
     };
   }, [examHistory]);
 
@@ -126,7 +144,7 @@ export default function Dashboard() {
   const readinessTier = useMemo(() => {
     if (readinessIndex >= 85) return { label: isEn ? 'Polimi Ready' : '全真达标', chip: 'chip-green', color: 'var(--accent-sage)' };
     if (readinessIndex >= 70) return { label: isEn ? 'Sprint Target' : '强化冲刺', chip: 'chip-blue', color: 'var(--accent-blue)' };
-    if (readinessIndex >= 45) return { label: isEn ? 'Consolidating' : '考点深化', chip: 'chip-yellow', color: '#d97706' };
+    if (readinessIndex >= 45) return { label: isEn ? 'Consolidating' : '考点深化', chip: 'chip-yellow', color: 'var(--accent-ochre)' };
     return { label: isEn ? 'Foundation Stage' : '蓄力起跑', chip: 'chip-terracotta', color: 'var(--accent-terracotta)' };
   }, [readinessIndex, isEn]);
 
@@ -202,18 +220,17 @@ export default function Dashboard() {
       const res = await generateStudyReport(progress);
       setReport(res);
     } catch (err) {
-      setErrorReport(err.message || (t ? t('dashboard.emptyFavorites', 'Report generation failed.') : 'Report generation failed.'));
+      setErrorReport(err.message || (isEn ? 'Report generation failed.' : '诊断报告生成失败，请稍后重试。'));
     } finally {
       setLoadingReport(false);
     }
   };
 
   return (
-    <MouseSpotlight>
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: EASE }}
+    <motion.div
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: EASE }}
         className="container"
         style={{ maxWidth: '980px', paddingBottom: '3.5rem' }}
       >
@@ -237,10 +254,10 @@ export default function Dashboard() {
           {/* Readiness Index */}
           <motion.div
             className="card card-highlight-sage"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.04, ease: EASE }}
-            whileHover={{ y: -3, transition: { type: 'spring', stiffness: 360, damping: 24 } }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.03, ease: EASE }}
+            whileHover={canHover && !shouldReduceMotion ? { y: -2, transition: { duration: 0.16, ease: EASE } } : undefined}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
               <span className={`chip ${readinessTier.chip}`} style={{ fontSize: '0.72rem' }}>
@@ -261,10 +278,10 @@ export default function Dashboard() {
           {/* Catalog Coverage */}
           <motion.div
             className="card card-highlight-blue"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.08, ease: EASE }}
-            whileHover={{ y: -3, transition: { type: 'spring', stiffness: 360, damping: 24 } }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.06, ease: EASE }}
+            whileHover={canHover && !shouldReduceMotion ? { y: -2, transition: { duration: 0.16, ease: EASE } } : undefined}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
               <span className="chip chip-blue" style={{ fontSize: '0.72rem' }}>
@@ -277,10 +294,10 @@ export default function Dashboard() {
             </div>
             <div style={{ marginTop: '0.85rem', width: '100%', backgroundColor: 'var(--bg-subtle)', height: '4px', borderRadius: 'var(--radius-pill)', overflow: 'hidden' }}>
               <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${viewPercentage}%` }}
-                transition={{ duration: 0.8, delay: 0.2, ease: EASE }}
-                style={{ backgroundColor: 'var(--accent-blue)', height: '100%', borderRadius: 'var(--radius-pill)' }}
+                initial={shouldReduceMotion ? { opacity: 0 } : { scaleX: 0 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { scaleX: viewPercentage / 100 }}
+                transition={{ duration: 0.26, delay: shouldReduceMotion ? 0 : 0.12, ease: EASE }}
+                style={{ width: '100%', height: '100%', transformOrigin: 'left', backgroundColor: 'var(--accent-blue)', borderRadius: 'var(--radius-pill)' }}
               />
             </div>
           </motion.div>
@@ -288,17 +305,17 @@ export default function Dashboard() {
           {/* Mistakes Notebook */}
           <motion.div
             className="card card-highlight-terracotta"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.12, ease: EASE }}
-            whileHover={{ y: -3, transition: { type: 'spring', stiffness: 360, damping: 24 } }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.09, ease: EASE }}
+            whileHover={canHover && !shouldReduceMotion ? { y: -2, transition: { duration: 0.16, ease: EASE } } : undefined}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
               <span className="chip chip-terracotta" style={{ fontSize: '0.72rem' }}>
                 <BrainCircuit size={11} /> 错题攻坚本
               </span>
               {activeWrongQuestionsCount > 0 ? (
-                <Link to="/quiz?category=mistakes" style={{ fontSize: '0.74rem', color: 'var(--accent-terracotta)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                <Link to="/quiz?mode=mistakes" style={{ fontSize: '0.74rem', color: 'var(--accent-terracotta)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
                   攻坚 <ArrowRight size={10} />
                 </Link>
               ) : (
@@ -306,7 +323,7 @@ export default function Dashboard() {
               )}
             </div>
             <div style={{ fontSize: '2.3rem', fontWeight: 600, fontFamily: 'var(--font-serif)', color: 'var(--text-primary)', marginBottom: '0.2rem' }}>
-              {activeWrongQuestionsCount} <span style={{ fontSize: '0.88rem', color: 'var(--text-tertiary)', fontWeight: 400, fontFamily: 'var(--font-sans)' }}>道待强化</span>
+              {activeWrongQuestionsCount} <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', fontWeight: 400, fontFamily: 'var(--font-sans)' }}>道待强化</span>
             </div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.85rem' }}>
               连续2次答对自动移出
@@ -316,10 +333,10 @@ export default function Dashboard() {
           {/* Leitner SRS Flashcards */}
           <motion.div
             className="card"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.16, ease: EASE }}
-            whileHover={{ y: -3, transition: { type: 'spring', stiffness: 360, damping: 24 } }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.12, ease: EASE }}
+            whileHover={canHover && !shouldReduceMotion ? { y: -2, transition: { duration: 0.16, ease: EASE } } : undefined}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
               <span className="chip chip-sage" style={{ fontSize: '0.72rem' }}>
@@ -330,7 +347,7 @@ export default function Dashboard() {
               </Link>
             </div>
             <div style={{ fontSize: '2.3rem', fontWeight: 600, fontFamily: 'var(--font-serif)', color: 'var(--text-primary)', marginBottom: '0.2rem' }}>
-              {srsStats.dueCount} <span style={{ fontSize: '0.88rem', color: 'var(--text-tertiary)', fontWeight: 400, fontFamily: 'var(--font-sans)' }}>张今日到期</span>
+              {srsStats.dueCount} <span style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', fontWeight: 400, fontFamily: 'var(--font-sans)' }}>张今日到期</span>
             </div>
             <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.85rem' }}>
               Box 5 (掌握): {srsStats.boxes[5] || 0} 张
@@ -339,13 +356,13 @@ export default function Dashboard() {
         </div>
 
         {/* Section 2: 5-Domain Radar & Mock Exam Trajectory (Split 2-Column) */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: '1.4rem', marginBottom: '2.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))', gap: '1.4rem', marginBottom: '2.5rem' }}>
           {/* Radar Chart Card */}
           <motion.div
             className="card-editorial"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.18, ease: EASE }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : 0.12, ease: EASE }}
             style={{ display: 'flex', flexDirection: 'column' }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.2rem', paddingBottom: '0.6rem', borderBottom: '1px solid var(--border-hairline)' }}>
@@ -353,7 +370,7 @@ export default function Dashboard() {
                 <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', margin: 0, fontWeight: 600 }}>
                   ARCHED 考纲五维能力雷达
                 </h3>
-                <span style={{ fontSize: '0.76rem', color: 'var(--text-tertiary)' }}>
+                <span style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                   基于真题分类测验答题正误率与考纲权重生成
                 </span>
               </div>
@@ -390,31 +407,38 @@ export default function Dashboard() {
                   />
                 ))}
 
-                {/* Data Fill Polygon */}
-                <polygon
-                  points={radarSvgData.polygonPointsString}
-                  fill="rgba(56, 189, 248, 0.18)"
-                  stroke="var(--accent-blue)"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                />
+                {/* Data Fill Polygon & Vertex Dots */}
+                <motion.g
+                  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                  animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.26, delay: shouldReduceMotion ? 0 : 0.14, ease: EASE }}
+                  style={{ transformBox: 'view-box', transformOrigin: `${radarSvgData.cx}px ${radarSvgData.cy}px` }}
+                >
+                  <polygon
+                    points={radarSvgData.polygonPointsString}
+                    fill="rgba(56, 189, 248, 0.18)"
+                    stroke="var(--accent-blue)"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
 
-                {/* Data Vertex Dots */}
-                {radarSvgData.dataPoints.map((pt, idx) => (
-                  <g key={idx}>
-                    <circle cx={pt.x} cy={pt.y} r="4" fill="var(--accent-blue)" stroke="var(--bg-surface)" strokeWidth="2" />
-                    <text
-                      x={pt.x}
-                      y={pt.y - 7}
-                      textAnchor="middle"
-                      fill="var(--accent-blue)"
-                      fontSize="9"
-                      fontWeight="650"
-                    >
-                      {pt.score}%
-                    </text>
-                  </g>
-                ))}
+                  {/* Data Vertex Dots */}
+                  {radarSvgData.dataPoints.map((pt, idx) => (
+                    <g key={idx}>
+                      <circle cx={pt.x} cy={pt.y} r="4" fill="var(--accent-blue)" stroke="var(--bg-surface)" strokeWidth="2" />
+                      <text
+                        x={pt.x}
+                        y={pt.y - 7}
+                        textAnchor="middle"
+                        fill="var(--accent-blue)"
+                        fontSize="9"
+                        fontWeight="650"
+                      >
+                        {pt.score}%
+                      </text>
+                    </g>
+                  ))}
+                </motion.g>
 
                 {/* Axis Labels */}
                 {radarSvgData.axes.map((ax, idx) => (
@@ -455,9 +479,9 @@ export default function Dashboard() {
           {/* Exam Simulator Trajectory & Score Analytics */}
           <motion.div
             className="card-editorial"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.22, ease: EASE }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : 0.15, ease: EASE }}
             style={{ display: 'flex', flexDirection: 'column' }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.2rem', paddingBottom: '0.6rem', borderBottom: '1px solid var(--border-hairline)' }}>
@@ -465,7 +489,7 @@ export default function Dashboard() {
                 <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', margin: 0, fontWeight: 600 }}>
                   全真模考走势与扣分分析
                 </h3>
-                <span style={{ fontSize: '0.76rem', color: 'var(--text-tertiary)' }}>
+                <span style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
                   米兰理工 / CISIA 倒扣分机制与答题轨迹
                 </span>
               </div>
@@ -479,19 +503,19 @@ export default function Dashboard() {
                 {/* Metric Summary Badges */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.8rem', marginBottom: '1.4rem' }}>
                   <div style={{ backgroundColor: 'var(--bg-subtle)', padding: '0.75rem', borderRadius: 'var(--radius-sm)', textAlign: 'center' }}>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)' }}>模考轮次</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>模考轮次</div>
                     <div style={{ fontSize: '1.3rem', fontWeight: 600, fontFamily: 'var(--font-serif)', color: 'var(--text-primary)' }}>
                       {examStats.count}
                     </div>
                   </div>
                   <div style={{ backgroundColor: 'var(--bg-subtle)', padding: '0.75rem', borderRadius: 'var(--radius-sm)', textAlign: 'center' }}>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)' }}>最高得分</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>最高得分</div>
                     <div style={{ fontSize: '1.3rem', fontWeight: 600, fontFamily: 'var(--font-serif)', color: 'var(--accent-sage)' }}>
                       {examStats.bestScore}
                     </div>
                   </div>
                   <div style={{ backgroundColor: 'var(--bg-subtle)', padding: '0.75rem', borderRadius: 'var(--radius-sm)', textAlign: 'center' }}>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)' }}>扣分损失</div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>扣分损失</div>
                     <div style={{ fontSize: '1.3rem', fontWeight: 600, fontFamily: 'var(--font-serif)', color: 'var(--accent-terracotta)' }}>
                       -{examStats.totalPenalties}
                     </div>
@@ -500,24 +524,29 @@ export default function Dashboard() {
 
                 {/* Score Progression Sparkline */}
                 <div style={{ marginBottom: '1.2rem' }}>
-                  <div style={{ fontSize: '0.76rem', color: 'var(--text-tertiary)', marginBottom: '0.4rem', display: 'flex', justifyContent: 'space-between' }}>
+                  <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', marginBottom: '0.4rem', display: 'flex', justifyContent: 'space-between' }}>
                     <span>近 {Math.min(8, examHistory.length)} 轮正确率走向</span>
-                    <span>最新得分: {examStats.latest ? `${examStats.latest.rawScore}分 (${examStats.latest.percentage}%)` : '--'}</span>
+                    <span>最新得分: {examStats.latest ? `${examStats.latest.rawScore ?? examStats.latest.score ?? 0}分 (${examStats.latestPct}%)` : '--'}</span>
                   </div>
                   <div style={{ width: '100%', height: '80px', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-sm)', padding: '8px 12px', display: 'flex', alignItems: 'flex-end', gap: '8px' }}>
                     {examHistory.slice(-8).map((ex, idx) => {
-                      const pct = typeof ex.percentage === 'number' ? ex.percentage : Math.round((ex.rawScore / ex.maxScore) * 100) || 0;
+                      const exScore = ex.rawScore ?? ex.score ?? 0;
+                      const pct = typeof ex.percentage === 'number'
+                        ? ex.percentage
+                        : (ex.maxScore ? Math.round((exScore / ex.maxScore) * 100) : 0) || 0;
                       const barH = Math.max(12, Math.round((pct / 100) * 58));
                       return (
                         <div key={idx} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px' }}>
-                          <span style={{ fontSize: '0.64rem', color: 'var(--text-tertiary)' }}>{pct}%</span>
+                          <span style={{ fontSize: '0.64rem', color: 'var(--text-secondary)' }}>{pct}%</span>
                           <motion.div
-                            initial={{ height: 0 }}
-                            animate={{ height: `${barH}px` }}
-                            transition={{ duration: 0.5, delay: idx * 0.05 }}
+                            initial={shouldReduceMotion ? { opacity: 0 } : { scaleY: 0 }}
+                            animate={shouldReduceMotion ? { opacity: 1 } : { scaleY: 1 }}
+                            transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : Math.min(idx * 0.03, 0.21), ease: EASE }}
                             style={{
                               width: '100%',
                               maxWidth: '24px',
+                              height: `${barH}px`,
+                              transformOrigin: 'bottom',
                               backgroundColor: pct >= 80 ? 'var(--accent-sage)' : pct >= 60 ? 'var(--accent-blue)' : 'var(--accent-terracotta)',
                               borderRadius: '3px 3px 0 0'
                             }}
@@ -533,23 +562,23 @@ export default function Dashboard() {
                   {examHistory.slice(-3).reverse().map((ex, idx) => (
                     <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.55rem 0.8rem', backgroundColor: 'var(--bg-subtle)', borderRadius: 'var(--radius-xs)', fontSize: '0.78rem' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <Clock size={12} style={{ color: 'var(--text-tertiary)' }} />
+                        <Clock size={12} style={{ color: 'var(--text-secondary)' }} />
                         <span style={{ color: 'var(--text-secondary)' }}>{new Date(ex.date).toLocaleDateString()}</span>
-                        <span className="chip" style={{ fontSize: '0.66rem', padding: '1px 5px' }}>
+                        <span className="chip chip-neutral" style={{ fontSize: '0.66rem', padding: '1px 5px' }}>
                           {ex.fiveOptionMode ? '5选1 (CISIA)' : '4选1'}
                         </span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <span style={{ color: 'var(--accent-sage)', fontWeight: 650 }}>+{ex.correctCount} 对</span>
                         <span style={{ color: 'var(--accent-terracotta)', fontSize: '0.72rem' }}>-{ex.wrongCount} 错</span>
-                        <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{ex.rawScore}分</span>
+                        <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>{ex.rawScore ?? ex.score ?? 0}分</span>
                       </div>
                     </div>
                   ))}
                 </div>
               </>
             ) : (
-              <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--text-tertiary)', fontSize: '0.86rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+              <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: 'var(--text-secondary)', fontSize: '0.86rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
                 <TrendingUp size={28} style={{ opacity: 0.4 }} />
                 <div>暂无全真模考记录</div>
                 <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', maxWidth: '300px' }}>
@@ -575,10 +604,10 @@ export default function Dashboard() {
               {favoritedArtworks.map((w, idx) => (
                 <motion.div
                   key={w.id}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: Math.min(0.08 + idx * 0.025, 0.25), ease: EASE }}
-                  whileHover={{ y: -3, scale: 1.01, transition: { type: 'spring', stiffness: 380, damping: 22 } }}
+                  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                  animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : Math.min(idx * 0.03, 0.21), ease: EASE }}
+                  whileHover={canHover && !shouldReduceMotion ? { y: -2, scale: 1.01, transition: { duration: 0.16, ease: EASE } } : undefined}
                 >
                   <Link to={`/artwork/${w.movementId}/${w.artistId}/${w.id}`}>
                     <div className="card" style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', padding: '0.9rem' }}>
@@ -589,7 +618,7 @@ export default function Dashboard() {
                         <h4 style={{ fontSize: '0.88rem', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden', fontFamily: 'var(--font-serif)', fontWeight: 600, margin: '0 0 2px 0' }}>
                           {formatArtworkTitle(w)}
                         </h4>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-tertiary)' }}>{w.artistName} · {w.movementName}</div>
+                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>{w.artistName} · {w.movementName}</div>
                       </div>
                     </div>
                   </Link>
@@ -598,7 +627,7 @@ export default function Dashboard() {
             </div>
           ) : (
             <div style={{ padding: '2.5rem', backgroundColor: 'var(--bg-surface)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-hairline)', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-              {t ? t('dashboard.emptyFavorites', '暂无收藏作品。在作品详情页点击「收藏作品」即可加入您的个人精选集！') : '暂无收藏作品。在作品详情页点击「收藏作品」即可加入您的个人精选集！'}
+              {t ? t('dashboard.emptyFavorites', '暂无收藏作品') : (isEn ? 'No saved artworks' : '暂无收藏作品')}
             </div>
           )}
         </div>
@@ -607,9 +636,9 @@ export default function Dashboard() {
         <motion.div
           className="card-editorial"
           style={{ marginBottom: '2.8rem' }}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.2, ease: EASE }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : 0.16, ease: EASE }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.2rem', flexWrap: 'wrap', gap: '1rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -626,7 +655,7 @@ export default function Dashboard() {
                 <h2 style={{ fontSize: '1.15rem', fontFamily: 'var(--font-serif)', margin: 0, fontWeight: 600 }}>
                   AI 备考诊断与弱项强化规划
                 </h2>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
                   基于五维雷达薄弱考点、错题高频陷阱与遗忘曲线的个性化学习建议
                 </div>
               </div>
@@ -636,8 +665,8 @@ export default function Dashboard() {
               className="btn btn-primary"
               onClick={handleGenerateReport}
               disabled={loadingReport}
-              whileHover={{ scale: 1.025, y: -1 }}
-              whileTap={{ scale: 0.975 }}
+              whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.16, ease: EASE } } : undefined}
+              whileTap={!shouldReduceMotion ? { scale: 0.98 } : undefined}
               style={{ borderRadius: 'var(--radius-pill)', fontSize: '0.82rem' }}
             >
               {loadingReport ? (
@@ -659,8 +688,8 @@ export default function Dashboard() {
               {report}
             </div>
           ) : (
-            <div style={{ backgroundColor: 'var(--bg-subtle)', padding: '1.35rem', borderRadius: 'var(--radius-sm)', marginTop: '0.5rem', textAlign: 'center', color: 'var(--text-tertiary)', fontSize: '0.84rem', border: '1px solid var(--border-hairline)' }}>
-              点击「生成 AI 备考诊断报告」，系统将综合五维考点雷达、错题攻坚本与模考轨迹，为您输出结构化冲刺建议。
+            <div style={{ backgroundColor: 'var(--bg-subtle)', padding: '1.35rem', borderRadius: 'var(--radius-sm)', marginTop: '0.5rem', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.84rem', border: '1px solid var(--border-hairline)' }}>
+              {isEn ? 'Synthesizes five-domain radar metrics, mistakes notebook, and exam history into a structured study diagnosis.' : '基于五维考点雷达、错题攻坚本与模考轨迹生成结构化冲刺诊断。'}
             </div>
           )}
         </motion.div>
@@ -670,14 +699,13 @@ export default function Dashboard() {
           <motion.button
             className="btn btn-outline"
             onClick={() => { if (window.confirm(t ? t('dashboard.clearConfirm', '确认重置所有研读进度与模考记录？') : 'Reset all study records?')) resetProgress(); }}
-            style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', borderRadius: 'var(--radius-pill)' }}
-            whileHover={{ scale: 1.025, y: -1 }}
-            whileTap={{ scale: 0.975 }}
+            style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', borderRadius: 'var(--radius-pill)' }}
+            whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.16, ease: EASE } } : undefined}
+            whileTap={!shouldReduceMotion ? { scale: 0.98 } : undefined}
           >
             <RotateCcw size={13} /> {t ? t('dashboard.clearProgress', '重置所有研读与测验记录') : '重置所有研读与测验记录'}
           </motion.button>
         </div>
-      </motion.div>
-    </MouseSpotlight>
+    </motion.div>
   );
 }

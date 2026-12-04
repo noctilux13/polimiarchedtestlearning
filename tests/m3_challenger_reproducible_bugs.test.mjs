@@ -1,6 +1,4 @@
-import fs from 'fs';
 import path from 'path';
-import assert from 'assert';
 
 import { setupMockEnvironment, PROJECT_ROOT } from './e2e/test_runner.mjs';
 

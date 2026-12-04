@@ -1,5 +1,5 @@
 import React, { useState, useContext, useRef, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import {
   Bot,
@@ -21,17 +21,44 @@ import {
   WifiOff,
   AlertTriangle
 } from 'lucide-react';
-import { AppContext } from '../context/AppContext';
-import {
-  processAgentMessage,
-  executeSandboxedTool,
-  getAISettings
-} from '../services/aiAgentService';
+import { AppContext } from '../context/appContextValue';
 
-const EASE = [0.16, 1, 0.3, 1];
+const EASE_OUT = [0.23, 1, 0.32, 1];
+
+let aiAgentModulePromise = null;
+const loadAiAgentService = () => {
+  if (!aiAgentModulePromise) {
+    aiAgentModulePromise = import('../services/aiAgentService').catch((err) => {
+      aiAgentModulePromise = null;
+      throw err;
+    });
+  }
+  return aiAgentModulePromise;
+};
+
+function readStoredAiMeta() {
+  try {
+    const raw = globalThis.localStorage?.getItem('arched_ai_settings');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch {
+    // fallback to legacy keys
+  }
+
+  const key = (globalThis.localStorage?.getItem('aiApiKey') || globalThis.localStorage?.getItem('groqApiKey') || '').trim();
+  const endpoint = (globalThis.localStorage?.getItem('aiApiEndpoint') || '').trim();
+  let provider = 'gemini';
+  if (key.startsWith('AIzaSy')) provider = 'gemini';
+  else if (key.startsWith('sk-') && !endpoint.includes('deepseek')) provider = 'openai';
+  else if (endpoint && !endpoint.includes('googleapis.com')) provider = 'custom';
+  return { provider, apiKey: key };
+}
 
 export default function AIFloatingAssistant() {
   const navigate = useNavigate();
+  const shouldReduceMotion = useReducedMotion();
   const {
     apiKey,
     t,
@@ -49,8 +76,20 @@ export default function AIFloatingAssistant() {
   const [copiedIndex, setCopiedIndex] = useState(null);
   const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [pendingConfirm, setPendingConfirm] = useState(null);
+  const [aiSettings, setAiSettings] = useState(() => readStoredAiMeta());
+  const [canHover, setCanHover] = useState(false);
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setCanHover(mql.matches);
+    const onChange = (e) => setCanHover(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
 
   useEffect(() => {
     const handleOnline = () => setIsOnline(true);
@@ -63,7 +102,12 @@ export default function AIFloatingAssistant() {
     };
   }, []);
 
-  const aiSettings = getAISettings();
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
   const hasValidKey = Boolean(apiKey || aiSettings.apiKey);
   const activeMode = isOnline && hasValidKey ? 'online' : 'offline_fallback';
 
@@ -81,21 +125,29 @@ export default function AIFloatingAssistant() {
         role: 'assistant',
         content: defaultGreeting,
         mode: 'fallback_offline',
-        timestamp: Date.now()
+        timestamp: 0
       }
     ];
   }, [chatHistory, defaultGreeting]);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   useEffect(() => {
-    if (isAiOpen) {
-      scrollToBottom();
-      setTimeout(() => inputRef.current?.focus(), 150);
-    }
-  }, [displayMessages, isAiOpen]);
+    if (!isAiOpen) return;
+    let cancelled = false;
+    loadAiAgentService()
+      .then((mod) => {
+        if (!cancelled && mod?.getAISettings) {
+          setAiSettings(mod.getAISettings());
+        }
+      })
+      .catch(() => {});
+
+    messagesEndRef.current?.scrollIntoView({ behavior: shouldReduceMotion ? 'auto' : 'smooth' });
+    const focusTimer = setTimeout(() => inputRef.current?.focus(), 150);
+    return () => {
+      cancelled = true;
+      clearTimeout(focusTimer);
+    };
+  }, [displayMessages, isAiOpen, shouldReduceMotion]);
 
   const handleSend = async (customPrompt = null) => {
     const textToSend = (customPrompt || inputValue).trim();
@@ -110,6 +162,7 @@ export default function AIFloatingAssistant() {
     setIsLoading(true);
 
     try {
+      const { processAgentMessage } = await loadAiAgentService();
       const response = await processAgentMessage(textToSend, {
         context: aiContextData
       });
@@ -154,6 +207,7 @@ export default function AIFloatingAssistant() {
     if (action === 'reset_question_bank') {
       setIsLoading(true);
       try {
+        const { executeSandboxedTool } = await loadAiAgentService();
         const res = await executeSandboxedTool('reset_question_bank', { confirm: true });
         setChatHistory(prev => [
           ...prev,
@@ -192,7 +246,8 @@ export default function AIFloatingAssistant() {
   const handleCopy = (text, idx) => {
     navigator.clipboard.writeText(text);
     setCopiedIndex(idx);
-    setTimeout(() => setCopiedIndex(null), 2000);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => setCopiedIndex(null), 2000);
   };
 
   const handleClearHistory = () => {
@@ -231,16 +286,19 @@ export default function AIFloatingAssistant() {
               gap: '8px',
               fontSize: '0.84rem',
               fontWeight: 550,
+              transformOrigin: 'bottom right'
             }}
             onClick={() => setIsAiOpen(true)}
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
+            onMouseEnter={() => { loadAiAgentService().catch(() => {}); }}
+            onFocus={() => { loadAiAgentService().catch(() => {}); }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: 10 }}
-            whileHover={{ scale: 1.04, y: -2, transition: { type: 'spring', stiffness: 400, damping: 20 } }}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: 6 }}
+            whileHover={canHover && !shouldReduceMotion ? { scale: 1.03, y: -1, transition: { duration: 0.16, ease: EASE_OUT } } : undefined}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
           >
-            <Bot size={17} style={{ color: 'var(--accent-blue-subtle)' }} />
+            <Bot size={17} style={{ color: 'currentColor', opacity: 0.9 }} />
             <span>{t ? t('assistant.title', 'AI 助教') : 'AI 助教'}</span>
             <span
               style={{
@@ -276,11 +334,12 @@ export default function AIFloatingAssistant() {
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
+              transformOrigin: 'bottom right'
             }}
-            initial={{ opacity: 0, y: 24, scale: 0.95 }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 350, damping: 28 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: EASE_OUT }}
           >
             {/* Header */}
             <div
@@ -322,7 +381,7 @@ export default function AIFloatingAssistant() {
                         borderRadius: 'var(--radius-pill)',
                         fontSize: '0.66rem',
                         fontWeight: 600,
-                        backgroundColor: activeMode === 'online' ? 'var(--accent-sage-subtle)' : 'var(--bg-canvas)',
+                        backgroundColor: activeMode === 'online' ? 'var(--accent-sage-subtle)' : 'var(--bg-surface)',
                         color: activeMode === 'online' ? 'var(--accent-sage)' : 'var(--text-secondary)',
                         border: `1px solid ${activeMode === 'online' ? 'var(--accent-sage-border)' : 'var(--border-hairline)'}`
                       }}
@@ -408,7 +467,17 @@ export default function AIFloatingAssistant() {
                 <button
                   type="button"
                   onClick={() => setAiContextData(null)}
-                  style={{ background: 'none', border: 'none', color: 'var(--accent-blue)', cursor: 'pointer', fontSize: '0.72rem', textDecoration: 'underline' }}
+                  style={{
+                    background: 'var(--bg-surface)',
+                    border: '1px solid var(--accent-blue-border)',
+                    borderRadius: 'var(--radius-pill)',
+                    padding: '2px 8px',
+                    color: 'var(--accent-blue)',
+                    cursor: 'pointer',
+                    fontSize: '0.7rem',
+                    fontWeight: 550,
+                    flexShrink: 0
+                  }}
                 >
                   清除
                 </button>
@@ -430,10 +499,10 @@ export default function AIFloatingAssistant() {
                 const isUser = msg.role === 'user';
                 return (
                   <motion.div
-                    key={idx}
-                    initial={{ opacity: 0, y: 10 }}
+                    key={`${msg.role}-${msg.timestamp ?? idx}`}
+                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, ease: EASE }}
+                    transition={{ duration: 0.2, ease: EASE_OUT }}
                     style={{
                       display: 'flex',
                       flexDirection: 'column',
@@ -472,7 +541,7 @@ export default function AIFloatingAssistant() {
                         padding: '0.85rem 1.05rem',
                         borderRadius: isUser ? '14px 14px 2px 14px' : '14px 14px 14px 2px',
                         backgroundColor: isUser ? 'var(--accent-primary)' : 'var(--bg-subtle)',
-                        color: isUser ? '#fff' : 'var(--text-primary)',
+                        color: isUser ? 'var(--text-inverse)' : 'var(--text-primary)',
                         fontSize: '0.88rem',
                         lineHeight: '1.68',
                         border: isUser ? 'none' : '1px solid var(--border-hairline)',
@@ -595,8 +664,9 @@ export default function AIFloatingAssistant() {
               {/* Action Confirmation Card if pending */}
               {pendingConfirm && (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
+                  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
                   animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.18, ease: EASE_OUT }}
                   style={{
                     padding: '12px',
                     borderRadius: 'var(--radius-sm)',
@@ -622,7 +692,7 @@ export default function AIFloatingAssistant() {
                         fontSize: '0.76rem',
                         backgroundColor: 'var(--accent-terracotta)',
                         borderColor: 'var(--accent-terracotta)',
-                        color: '#fff',
+                        color: 'var(--text-inverse)',
                         borderRadius: 'var(--radius-pill)'
                       }}
                     >
@@ -659,11 +729,11 @@ export default function AIFloatingAssistant() {
               overflowX: 'auto',
               whiteSpace: 'nowrap'
             }}>
-              {QUICK_PROMPTS.map((qp, qidx) => {
+              {QUICK_PROMPTS.map((qp) => {
                 const Icon = qp.icon;
                 return (
                   <button
-                    key={qidx}
+                    key={qp.label}
                     type="button"
                     onClick={() => handleSend(qp.prompt || qp.label)}
                     disabled={isLoading}
@@ -732,8 +802,8 @@ export default function AIFloatingAssistant() {
                 }}
                 onClick={() => handleSend()}
                 disabled={isLoading || !inputValue.trim()}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={canHover && !shouldReduceMotion ? { scale: 1.04 } : undefined}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
                 title="发送 (Enter)"
               >
                 <Send size={15} />

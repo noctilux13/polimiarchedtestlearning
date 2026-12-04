@@ -169,7 +169,7 @@ export async function callAiService({ prompt, systemPrompt = '', jsonFormat = fa
       try {
         const parsed = JSON.parse(errText);
         errorMsg = parsed.error?.message || errText;
-      } catch (e) {}
+      } catch {}
       throw new Error(`API 响应异常 [${response.status}] (${payload.model}): ${errorMsg}`);
     }
 
@@ -346,7 +346,7 @@ export async function generateSocraticQuestionAnalysis(question, selectedIdx = n
 /**
  * Interactive Assistant Chat Response (Concise & Direct)
  */
-export async function generateAssistantChatResponse(userMessage, context = {}) {
+export async function generateAssistantChatResponse(userMessage, _context = {}) {
   const systemPrompt = `你是一位精练严谨的艺术史随身学术助教。
 【严格准则】
 1. 直截了当回答问题，严禁寒暄问候、自我介绍或多余客套。

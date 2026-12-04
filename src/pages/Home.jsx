@@ -1,35 +1,46 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useMemo, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { artData } from '../data/artData';
-import { AppContext } from '../context/AppContext';
-import MouseSpotlight from '../components/MouseSpotlight';
+import { AppContext } from '../context/appContextValue';
 import { ArtworkImage } from '../components/ArtworkImage';
 import { ArrowRight, Search, BookOpen, Layers, Users, X, Landmark, Palette, Globe } from 'lucide-react';
 
-const EASE_SPRING = [0.16, 1, 0.3, 1];
-
-const fadeUp = {
-  initial: { opacity: 0, y: 14 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -8, scale: 0.98 },
-};
+const EASE_OUT = [0.23, 1, 0.32, 1];
 
 export default function Home() {
   const { t, l, lArray, formatArtworkTitle } = useContext(AppContext);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
+  const shouldReduceMotion = useReducedMotion();
+  const hasMountedRef = useRef(false);
+  const [canHover, setCanHover] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
+  );
 
-  const CATEGORIES = [
+  useEffect(() => {
+    hasMountedRef.current = true;
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setCanHover(mql.matches);
+    const onChange = (e) => setCanHover(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
+
+  const CATEGORIES = useMemo(() => [
     { key: 'all', label: t('home.all', 'All'), count: artData.length },
     { key: 'art', label: t('home.art', 'Art History'), icon: Palette, count: artData.filter(m => m.category === 'art').length, badgeClass: 'chip-blue' },
     { key: 'architecture', label: t('home.architecture', 'Architecture'), icon: Landmark, count: artData.filter(m => m.category === 'architecture').length, badgeClass: 'chip-green' },
-  ];
+  ], [t]);
 
-  const totalArtists = artData.reduce((acc, m) => acc + m.artists.length, 0);
-  const totalArtworks = artData.reduce((acc, m) => acc + m.artists.reduce((a2, a) => a2 + a.artworks.length, 0), 0);
+  const totalArtists = useMemo(() => artData.reduce((acc, m) => acc + m.artists.length, 0), []);
+  const totalArtworks = useMemo(
+    () => artData.reduce((acc, m) => acc + m.artists.reduce((a2, a) => a2 + a.artworks.length, 0), 0),
+    []
+  );
 
-  const filteredMovements = artData.filter(m => {
+  const filteredMovements = useMemo(() => artData.filter(m => {
     if (activeCategory !== 'all' && m.category !== activeCategory) return false;
     const term = searchTerm.toLowerCase().trim();
     if (!term) return true;
@@ -44,16 +55,15 @@ export default function Home() {
       (w.notes && w.notes.toLowerCase().includes(term))
     ));
     return matchesMovement || matchesArtist || matchesArtwork;
-  });
+  }), [activeCategory, searchTerm]);
 
   return (
-    <MouseSpotlight>
-      <div className="container">
+    <div className="container">
         {/* ── Hero Section ── */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: EASE_SPRING }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: EASE_OUT }}
           style={{ textAlign: 'center', maxWidth: '780px', margin: '1.2rem auto 3rem auto' }}
         >
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', marginBottom: '1.2rem' }}>
@@ -84,9 +94,9 @@ export default function Home() {
 
           {/* Quick Stats Banner */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.38, delay: 0.1, ease: EASE_SPRING }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+            transition={{ duration: 0.2, delay: shouldReduceMotion ? 0 : 0.04, ease: EASE_OUT }}
             style={{
               display: 'inline-flex', alignItems: 'center', gap: '1.4rem',
               padding: '7px 22px', borderRadius: 'var(--radius-pill)',
@@ -114,9 +124,9 @@ export default function Home() {
 
           {/* ── Prominent 3D Global Explorer Spotlight Card (Emil Kowalski Design) ── */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.42, delay: 0.12, ease: EASE_SPRING }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : 0.08, ease: EASE_OUT }}
             style={{
               margin: '0 auto 2.2rem auto',
               padding: '1.25rem 1.4rem',
@@ -176,23 +186,11 @@ export default function Home() {
                 fontSize: '0.84rem',
                 color: 'var(--text-secondary)',
                 lineHeight: '1.55',
-                margin: '0 0 0.75rem 0',
+                margin: 0,
                 maxWidth: '560px'
               }}>
                 {t('home.explorerSubtitle', '基于三维地理空间整合 154 件代表作与建筑地标。支持启用摄像头隔空手势旋转地球仪、缩放视野及选看作品。')}
               </p>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', fontSize: '0.72rem', color: 'var(--text-tertiary)' }}>
-                <span style={{ backgroundColor: 'var(--bg-subtle)', padding: '2px 7px', borderRadius: 'var(--radius-pill)', border: '1px solid var(--border-hairline)' }}>
-                  👋 挥手平移旋转
-                </span>
-                <span style={{ backgroundColor: 'var(--bg-subtle)', padding: '2px 7px', borderRadius: 'var(--radius-pill)', border: '1px solid var(--border-hairline)' }}>
-                  🤏 捏合/张开缩放
-                </span>
-                <span style={{ backgroundColor: 'var(--bg-subtle)', padding: '2px 7px', borderRadius: 'var(--radius-pill)', border: '1px solid var(--border-hairline)' }}>
-                  ✊ 握拳锁定与浏览
-                </span>
-              </div>
             </div>
 
             <div style={{ zIndex: 1, display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -218,9 +216,9 @@ export default function Home() {
 
           {/* Search Bar */}
           <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.35, delay: 0.14, ease: EASE_SPRING }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, delay: shouldReduceMotion ? 0 : 0.1, ease: EASE_OUT }}
             style={{ maxWidth: '520px', margin: '0 auto 1.5rem auto', position: 'relative' }}
           >
             <Search size={16} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-tertiary)' }} />
@@ -240,6 +238,8 @@ export default function Home() {
             />
             {searchTerm && (
               <button
+                type="button"
+                aria-label={t('home.resetSearch', 'Reset Search')}
                 onClick={() => setSearchTerm('')}
                 style={{
                   position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)',
@@ -255,7 +255,7 @@ export default function Home() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.3, delay: 0.18 }}
+            transition={{ duration: 0.2, delay: shouldReduceMotion ? 0 : 0.12, ease: EASE_OUT }}
             className="tab-bar"
             style={{ borderRadius: 'var(--radius-pill)', padding: '4px' }}
           >
@@ -274,7 +274,7 @@ export default function Home() {
                       layoutId="category-tab-indicator"
                       className="tab-indicator"
                       style={{ borderRadius: 'var(--radius-pill)' }}
-                      transition={{ type: 'spring', stiffness: 380, damping: 30, mass: 0.5 }}
+                      transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 32 }}
                     />
                   )}
                   <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
@@ -315,7 +315,7 @@ export default function Home() {
             margin: '1rem 0'
           }}>
             <h3 style={{ fontFamily: 'var(--font-serif)', marginBottom: '0.5rem' }}>{t('home.noResultsTitle', 'No matching items found')}</h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>{t('home.noResultsDesc', 'Try different keywords (e.g. Brunelleschi, Gothic, Duchamp, Baroque)')}</p>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>{t('home.noResultsDesc', 'No movements, artists, or artworks match this query.')}</p>
             <button className="btn btn-outline" onClick={() => { setSearchTerm(''); setActiveCategory('all'); }}>
               {t('home.resetSearch', 'Reset Search')}
             </button>
@@ -329,16 +329,18 @@ export default function Home() {
                 return (
                   <motion.div
                     key={movement.id}
-                    layout
-                    {...fadeUp}
+                    layout={shouldReduceMotion ? false : 'position'}
+                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.97 }}
+                    animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                    exit={shouldReduceMotion ? { opacity: 0, transition: { duration: 0.12, delay: 0 } } : { opacity: 0, scale: 0.97, transition: { duration: 0.15, delay: 0, ease: EASE_OUT } }}
                     transition={{
-                      duration: 0.4,
-                      delay: Math.min(idx * 0.035, 0.28),
-                      ease: [0.16, 1, 0.3, 1],
-                      layout: { type: 'spring', stiffness: 320, damping: 28 }
+                      duration: hasMountedRef.current ? 0.2 : 0.22,
+                      delay: shouldReduceMotion || hasMountedRef.current ? 0 : Math.min(idx * 0.03, 0.18),
+                      ease: EASE_OUT,
+                      layout: { duration: 0.2, ease: EASE_OUT }
                     }}
-                    whileHover={{ y: -6, scale: 1.012, transition: { type: 'spring', stiffness: 320, damping: 22, mass: 0.6 } }}
-                    whileTap={{ scale: 0.985, transition: { type: 'spring', stiffness: 500, damping: 25 } }}
+                    whileHover={canHover && !shouldReduceMotion ? { y: -4, scale: 1.008, transition: { duration: 0.18, ease: EASE_OUT } } : undefined}
+                    whileTap={shouldReduceMotion ? undefined : { scale: 0.985, transition: { duration: 0.12, ease: EASE_OUT } }}
                   >
                     <Link to={`/movement/${movement.id}`}>
                       <div
@@ -417,6 +419,5 @@ export default function Home() {
           </div>
         )}
       </div>
-    </MouseSpotlight>
   );
 }

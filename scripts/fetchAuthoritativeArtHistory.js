@@ -192,7 +192,7 @@ async function searchFallback(query) {
     const matches = [...html.matchAll(/murl&quot;:&quot;(.*?)&quot;/g)];
     const urls = matches.map(m => m[1]).filter(u => u && (u.startsWith('http://') || u.startsWith('https://')));
     return urls;
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -219,7 +219,7 @@ async function main() {
         console.log(`✓ 艺术家肖像已精准更新: [${artistId}] (${buf.length} bytes)`);
         downloaded = true;
         break;
-      } catch (err) {}
+      } catch {}
     }
 
     if (!downloaded) {
@@ -233,7 +233,7 @@ async function main() {
           console.log(`✓ 艺术家肖像备选更新: [${artistId}]`);
           downloaded = true;
           break;
-        } catch (e) {}
+        } catch {}
       }
     }
   }
@@ -242,7 +242,6 @@ async function main() {
   for (const [artworkId, url] of Object.entries(authoritativeArtworks)) {
     const dest = path.join(ARTWORKS_DIR, `${artworkId}.jpg`);
     const cacheDest = path.join(CACHE_DIR, `${artworkId}.jpg`);
-    let downloaded = false;
 
     try {
       const buf = await downloadBuffer(url);
@@ -253,7 +252,6 @@ async function main() {
       fs.writeFileSync(dest, buf);
       fs.writeFileSync(cacheDest, buf);
       console.log(`✓ 画作已精准更新: [${artworkId}] (${buf.length} bytes)`);
-      downloaded = true;
     } catch (err) {
       console.log(`-> 搜索真实画作: [${artworkId}] (${err.message})`);
       const fb = await searchFallback(`${artworkId.replace(/-/g, ' ')} masterpiece painting art`);
@@ -265,10 +263,9 @@ async function main() {
             fs.writeFileSync(dest, buf);
             fs.writeFileSync(cacheDest, buf);
             console.log(`✓ 画作备选已更新: [${artworkId}]`);
-            downloaded = true;
             break;
           }
-        } catch (e) {}
+        } catch {}
       }
     }
 

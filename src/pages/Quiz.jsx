@@ -1,12 +1,12 @@
 import React, { useContext, useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Link, useSearchParams } from 'react-router-dom';
 import confetti from 'canvas-confetti';
-import { AppContext } from '../context/AppContext';
+import { AppContext } from '../context/appContextValue';
 import { questionBankService } from '../services/questionBankService';
 import { getQuizQuestions } from '../data/artData';
 import { generateAiQuizFromContent, generateSocraticQuestionAnalysis } from '../services/aiService';
-import MouseSpotlight from '../components/MouseSpotlight';
+import { getAssetUrl } from '../utils/assetUrl';
 import {
   Brain,
   AlertCircle,
@@ -28,16 +28,30 @@ import {
   Trash2
 } from 'lucide-react';
 
-const EASE = [0.16, 1, 0.3, 1];
+const EASE = [0.23, 1, 0.32, 1];
 
 export default function Quiz() {
-  const { apiKey, addQuizScore, recordQuestionOutcome, clearWrongQuestion, progress, language, archedTrack } = useContext(AppContext);
+  const { addQuizScore, recordQuestionOutcome, clearWrongQuestion, progress, language, archedTrack } = useContext(AppContext);
+  const shouldReduceMotion = useReducedMotion();
+  const [canHover, setCanHover] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setCanHover(mql.matches);
+    const onChange = (e) => setCanHover(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
   const isZh = !language || language.startsWith('zh');
   const [searchParams, setSearchParams] = useSearchParams();
 
   const initialCat = (() => {
     const mode = searchParams.get('mode');
-    if (mode === 'mistakes') return 'mistakes';
+    const category = searchParams.get('category');
+    if (mode === 'mistakes' || category === 'mistakes') return 'mistakes';
     const dom = searchParams.get('domain');
     if (dom && ['chronology', 'visual_id', 'avant_garde', 'artist_movement', 'renaissance_classical'].includes(dom)) return dom;
     return 'all';
@@ -57,6 +71,7 @@ export default function Quiz() {
   const [showBilingual, setShowBilingual] = useState(false);
   const [socraticText, setSocraticText] = useState('');
   const [socraticLoading, setSocraticLoading] = useState(false);
+  const [failedImageKey, setFailedImageKey] = useState(null);
 
   const activeMistakeEntries = useMemo(() => {
     return Object.values(progress?.wrongQuestions || {})
@@ -69,8 +84,9 @@ export default function Quiz() {
   // Sync URL search params (e.g., when navigating from AI Assistant or ExamSimulator CTA)
   useEffect(() => {
     const mode = searchParams.get('mode');
+    const category = searchParams.get('category');
     const dom = searchParams.get('domain');
-    if (mode === 'mistakes') {
+    if (mode === 'mistakes' || category === 'mistakes') {
       setSelectedCategory('mistakes');
     } else if (dom && ['chronology', 'visual_id', 'avant_garde', 'artist_movement', 'renaissance_classical'].includes(dom)) {
       setSelectedCategory(dom);
@@ -111,6 +127,7 @@ export default function Quiz() {
         setFinished(false);
         setAiGenerated(false);
         setErrorMsg('');
+        setFailedImageKey(null);
         return;
       }
 
@@ -139,10 +156,12 @@ export default function Quiz() {
       setFinished(false);
       setAiGenerated(false);
       setErrorMsg('');
+      setFailedImageKey(null);
     } catch (err) {
       console.error('Failed to load quiz questions:', err);
       const fallback = getQuizQuestions('all');
       setQuestions(fallback.slice(0, 10));
+      setFailedImageKey(null);
     }
   };
 
@@ -165,6 +184,7 @@ export default function Quiz() {
         setShowExplanation(false);
         setFinished(false);
         setAiGenerated(true);
+        setFailedImageKey(null);
       } else {
         throw new Error('Invalid AI response format');
       }
@@ -213,7 +233,7 @@ export default function Quiz() {
       setFinished(true);
       try {
         confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
-      } catch (e) {
+      } catch {
         // Confetti non-fatal
       }
     }
@@ -234,7 +254,7 @@ export default function Quiz() {
   if (loading) {
     return (
       <div className="container" style={{ textAlign: 'center', padding: '6rem 0' }}>
-        <Sparkles size={32} className="animate-spin" style={{ color: 'var(--accent-blue)', marginBottom: '1rem', display: 'inline-block' }} />
+        <Loader2 size={32} className="animate-spin" style={{ color: 'var(--accent-blue)', marginBottom: '1rem', display: 'inline-block' }} />
         <h2 style={{ fontFamily: 'var(--font-serif)', marginBottom: '0.4rem' }}>
           {isZh ? 'AI 正在组卷 ARCHED 考题...' : 'Generating AI ARCHED Quiz...'}
         </h2>
@@ -251,11 +271,10 @@ export default function Quiz() {
     const percentage = total > 0 ? Math.round((score / total) * 100) : 0;
 
     return (
-      <MouseSpotlight>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4, ease: EASE }}
+      <motion.div
+        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+          transition={{ duration: 0.22, ease: EASE }}
           className="container"
           style={{ maxWidth: '640px', textAlign: 'center', padding: '3rem 1.5rem' }}
         >
@@ -285,8 +304,8 @@ export default function Quiz() {
               <motion.button
                 className="btn btn-outline"
                 onClick={() => loadQuestions(selectedCategory)}
-                whileHover={{ scale: 1.025, y: -1 }}
-                whileTap={{ scale: 0.975 }}
+                whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.16, ease: EASE } } : undefined}
+                whileTap={!shouldReduceMotion ? { scale: 0.98 } : undefined}
                 style={{ borderRadius: 'var(--radius-pill)' }}
               >
                 <RotateCcw size={14} /> {isZh ? '重新测验' : 'Retry Quiz'}
@@ -294,8 +313,8 @@ export default function Quiz() {
               <motion.button
                 className="btn btn-primary"
                 onClick={handleGenerateAiQuiz}
-                whileHover={{ scale: 1.025, y: -1 }}
-                whileTap={{ scale: 0.975 }}
+                whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.16, ease: EASE } } : undefined}
+                whileTap={!shouldReduceMotion ? { scale: 0.98 } : undefined}
                 style={{ borderRadius: 'var(--radius-pill)' }}
               >
                 <Sparkles size={14} /> {isZh ? 'AI 针对性出题' : 'AI Targeted Quiz'}
@@ -317,7 +336,6 @@ export default function Quiz() {
             </div>
           </div>
         </motion.div>
-      </MouseSpotlight>
     );
   }
 
@@ -339,14 +357,16 @@ export default function Quiz() {
       : (currentQ.explanationEn || currentQ.explanation || 'Refer to the historical syllabus context.'))
     : '';
 
-  const hasImage = Boolean(currentQ?.image || currentQ?.fallbackImage);
+  const primaryImageUrl = getAssetUrl(currentQ?.image || currentQ?.fallbackImage || '');
+  const fallbackImageUrl = getAssetUrl(currentQ?.fallbackImage || '');
+  const imageKey = currentQ ? `${currentQ.id}:${primaryImageUrl}` : '';
+  const hasImage = Boolean(primaryImageUrl) && failedImageKey !== imageKey;
 
   return (
-    <MouseSpotlight>
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: EASE }}
+    <motion.div
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: EASE }}
         className="container"
         style={{ maxWidth: '780px' }}
       >
@@ -385,8 +405,8 @@ export default function Quiz() {
               className="btn btn-primary"
               onClick={handleGenerateAiQuiz}
               disabled={loading}
-              whileHover={{ scale: 1.025, y: -1 }}
-              whileTap={{ scale: 0.975 }}
+              whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.16, ease: EASE } } : undefined}
+              whileTap={!shouldReduceMotion ? { scale: 0.98 } : undefined}
               style={{ borderRadius: 'var(--radius-pill)', fontSize: '0.82rem' }}
             >
               <Sparkles size={13} /> {aiGenerated ? (isZh ? '再出5道AI题' : 'More AI Quiz') : (isZh ? 'AI 动态出题' : 'AI Quiz')}
@@ -425,7 +445,7 @@ export default function Quiz() {
                     layoutId="quiz-domain-indicator"
                     className="tab-indicator"
                     style={{ borderRadius: 'var(--radius-pill)' }}
-                    transition={{ type: 'spring', bounce: 0.16, duration: 0.42 }}
+                    transition={shouldReduceMotion ? { duration: 0.15 } : { type: 'spring', bounce: 0, duration: 0.24 }}
                   />
                 )}
                 <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
@@ -476,15 +496,15 @@ export default function Quiz() {
           <AnimatePresence mode="wait">
             <motion.div
               key={currentQ.id + '-' + currentIdx}
-              initial={{ opacity: 0, x: 12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -12 }}
-              transition={{ duration: 0.28, ease: EASE }}
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 8 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: -8 }}
+              transition={{ duration: 0.18, ease: EASE }}
               className="card-editorial"
               style={{ padding: '2.2rem' }}
             >
               {/* Header / Badges */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text-tertiary)', fontSize: '0.82rem', fontWeight: 550, marginBottom: '1.2rem', flexWrap: 'wrap', gap: '0.5rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: 'var(--text-secondary)', fontSize: '0.82rem', fontWeight: 550, marginBottom: '1.2rem', flexWrap: 'wrap', gap: '0.5rem' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                   <span style={{ fontFamily: 'var(--font-mono)' }}>
                     {isZh ? '题目' : 'Question'} {currentIdx + 1} / {questions.length}
@@ -522,7 +542,7 @@ export default function Quiz() {
                         handleNextQuestion();
                       }}
                       style={{ padding: '2px 8px', fontSize: '0.72rem', borderRadius: 'var(--radius-pill)' }}
-                      title={isZh ? '手动移出错题本' : 'Remove from mistakes'}
+                      aria-label={isZh ? '手动移出错题本' : 'Remove from mistakes'}
                     >
                       <Trash2 size={11} />
                     </button>
@@ -550,7 +570,8 @@ export default function Quiz() {
                 }}
               >
                 <img
-                  src={currentQ.image || currentQ.fallbackImage}
+                  key={imageKey}
+                  src={primaryImageUrl}
                   alt={currentQ.questionEn || 'Visual stimulus'}
                   style={{
                     maxWidth: '100%',
@@ -558,10 +579,17 @@ export default function Quiz() {
                     objectFit: 'contain',
                     borderRadius: 'var(--radius-xs)'
                   }}
+                  onLoad={(e) => {
+                    delete e.currentTarget.dataset.fallbackTried;
+                  }}
                   onError={(e) => {
-                    if (currentQ.fallbackImage && e.target.src !== currentQ.fallbackImage) {
-                      e.target.src = currentQ.fallbackImage;
+                    const img = e.currentTarget;
+                    if (!img.dataset.fallbackTried && fallbackImageUrl && fallbackImageUrl !== primaryImageUrl) {
+                      img.dataset.fallbackTried = '1';
+                      img.src = fallbackImageUrl;
+                      return;
                     }
+                    setFailedImageKey(imageKey);
                   }}
                 />
               </div>
@@ -621,13 +649,13 @@ export default function Quiz() {
                     style={optStyle}
                     onClick={() => handleSelectOption(idx)}
                     disabled={selectedOption !== null}
-                    whileHover={selectedOption === null ? { x: 3, transition: { type: 'spring', stiffness: 450, damping: 25 } } : {}}
-                    whileTap={selectedOption === null ? { scale: 0.99 } : {}}
+                    whileHover={canHover && !shouldReduceMotion && selectedOption === null ? { x: 3, transition: { duration: 0.14, ease: EASE } } : undefined}
+                    whileTap={!shouldReduceMotion && selectedOption === null ? { scale: 0.985, transition: { duration: 0.12, ease: EASE } } : undefined}
                   >
                     <div>
                       <span><strong>{String.fromCharCode(65 + idx)}.</strong> {opt}</span>
                       {secondaryOpt && (
-                        <div style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', marginTop: '2px', paddingLeft: '1.2rem' }}>
+                        <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '2px', paddingLeft: '1.2rem' }}>
                           {secondaryOpt}
                         </div>
                       )}
@@ -642,9 +670,9 @@ export default function Quiz() {
             {/* Explanation & Review Feedback */}
             {showExplanation && (
               <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, ease: EASE }}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: EASE }}
                 style={{ borderTop: '1px solid var(--border-hairline)', paddingTop: '1.1rem', marginTop: '1.1rem' }}
               >
                 <div style={{ marginBottom: '1.35rem', backgroundColor: 'var(--bg-subtle)', padding: '1.1rem 1.3rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-hairline)' }}>
@@ -681,8 +709,8 @@ export default function Quiz() {
                   <motion.button
                     className="btn btn-primary"
                     onClick={handleNextQuestion}
-                    whileHover={{ scale: 1.025, y: -1 }}
-                    whileTap={{ scale: 0.975 }}
+                    whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.16, ease: EASE } } : undefined}
+                    whileTap={!shouldReduceMotion ? { scale: 0.98 } : undefined}
                     style={{ borderRadius: 'var(--radius-pill)' }}
                   >
                     <span>{currentIdx + 1 === questions.length ? (isZh ? '查看测验结果' : 'View Results') : (isZh ? '下一题' : 'Next Question')}</span>
@@ -701,6 +729,5 @@ export default function Quiz() {
         </AnimatePresence>
         )}
       </motion.div>
-    </MouseSpotlight>
   );
 }

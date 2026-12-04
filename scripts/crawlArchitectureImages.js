@@ -801,7 +801,7 @@ async function searchBingImages(query) {
     const html = await res.text();
     const matches = [...html.matchAll(/murl&quot;:&quot;(.*?)&quot;/g)];
     return matches.map(m => m[1]).filter(u => u && (u.startsWith('http://') || u.startsWith('https://')));
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -820,7 +820,7 @@ async function searchWikipediaImage(query) {
       }
       return urls;
     }
-  } catch (e) {}
+  } catch {}
   return [];
 }
 
@@ -833,7 +833,7 @@ async function crawlAndSave(query, destPath, cachePath) {
       fs.writeFileSync(destPath, buf);
       if (cachePath) fs.writeFileSync(cachePath, buf);
       return { success: true, source: url };
-    } catch (e) {}
+    } catch {}
   }
 
   // 2. Bing Images search
@@ -844,7 +844,7 @@ async function crawlAndSave(query, destPath, cachePath) {
       fs.writeFileSync(destPath, buf);
       if (cachePath) fs.writeFileSync(cachePath, buf);
       return { success: true, source: url };
-    } catch (e) {}
+    } catch {}
   }
 
   return { success: false, source: null };
@@ -860,7 +860,7 @@ async function main() {
   if (fs.existsSync(cacheFile)) {
     try {
       currentCache = JSON.parse(fs.readFileSync(cacheFile, 'utf-8'));
-    } catch (e) {}
+    } catch {}
   }
 
   let architectCount = 0;

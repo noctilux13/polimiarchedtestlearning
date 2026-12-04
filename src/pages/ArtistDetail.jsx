@@ -1,21 +1,34 @@
-import React, { useState, useContext } from 'react';
+import React, { useState, useContext, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { artData } from '../data/artData';
-import { AppContext } from '../context/AppContext';
-import MouseSpotlight from '../components/MouseSpotlight';
+import { AppContext } from '../context/appContextValue';
 import { ArtworkImage } from '../components/ArtworkImage';
 import ImageUploadModal from '../components/ImageUploadModal';
 import { getAssetUrl } from '../utils/assetUrl';
 import { ArrowRight, ChevronRight, Calendar, Landmark, Palette, Camera, Edit3 } from 'lucide-react';
 
-const EASE = [0.16, 1, 0.3, 1];
+const EASE_OUT = [0.23, 1, 0.32, 1];
 
 export default function ArtistDetail() {
   const { movementId, id } = useParams();
   const { resolveArtistAvatar, customImages, t, l, formatArtworkTitle, getArtworkTitleParts } = useContext(AppContext) || {};
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [artworkModalTarget, setArtworkModalTarget] = useState(null);
+  const [avatarHovered, setAvatarHovered] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+  const [canHover, setCanHover] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setCanHover(mql.matches);
+    const onChange = (e) => setCanHover(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
 
   const movement = artData.find(m => m.id === movementId);
   const artist = movement?.artists.find(a => a.id === id);
@@ -35,11 +48,10 @@ export default function ArtistDetail() {
   const isCustomized = Boolean(customImages?.[`artist:${artist.id}`] || customImages?.[artist.id]);
 
   return (
-    <MouseSpotlight>
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: EASE }}
+    <motion.div
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: EASE_OUT }}
         className="container"
       >
         {/* Breadcrumb */}
@@ -55,17 +67,30 @@ export default function ArtistDetail() {
         <motion.div
           className={`card-editorial ${isArch ? 'card-highlight-sage' : 'card-highlight-blue'}`}
           style={{ marginBottom: '3rem' }}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.06, ease: EASE }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.04, ease: EASE_OUT }}
         >
           <div style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start', flexWrap: 'wrap' }}>
             {/* Avatar with hover edit overlay */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.94 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.35, delay: 0.1, ease: EASE }}
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+              transition={{ duration: 0.2, delay: shouldReduceMotion ? 0 : 0.06, ease: EASE_OUT }}
               onClick={() => setShowUploadModal(true)}
+              role="button"
+              tabIndex={0}
+              aria-label={t ? t('artist.changeAvatar', '更换肖像') : '更换肖像'}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setShowUploadModal(true);
+                }
+              }}
+              onMouseEnter={() => { if (canHover) setAvatarHovered(true); }}
+              onMouseLeave={() => setAvatarHovered(false)}
+              onFocus={() => setAvatarHovered(true)}
+              onBlur={() => setAvatarHovered(false)}
               style={{
                 width: '112px', height: '112px', borderRadius: '50%',
                 overflow: 'hidden', backgroundColor: 'var(--bg-subtle)',
@@ -73,7 +98,6 @@ export default function ArtistDetail() {
                 boxShadow: 'var(--shadow-card)', position: 'relative',
                 cursor: 'pointer'
               }}
-              title="点击更换/修正肖像图片"
             >
               <img
                 src={avatarUrl}
@@ -87,16 +111,15 @@ export default function ArtistDetail() {
                 style={{
                   position: 'absolute', inset: 0,
                   backgroundColor: 'rgba(0,0,0,0.5)',
-                  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                  opacity: 0, transition: 'opacity 0.2s ease', color: '#fff',
-                  fontSize: '0.72rem', fontWeight: 500, backdropFilter: 'blur(2px)'
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  opacity: avatarHovered ? 1 : 0,
+                  pointerEvents: 'none',
+                  transition: 'opacity 180ms var(--ease-out)',
+                  color: 'rgba(255,255,255,0.94)',
+                  backdropFilter: 'blur(2px)'
                 }}
-                className="hover-reveal"
-                onMouseEnter={(e) => e.currentTarget.style.opacity = '1'}
-                onMouseLeave={(e) => e.currentTarget.style.opacity = '0'}
               >
-                <Camera size={18} style={{ marginBottom: '2px' }} />
-                <span>{t ? t('artist.changeAvatar', '更换肖像') : '更换肖像'}</span>
+                <Camera size={18} />
               </div>
             </motion.div>
 
@@ -182,11 +205,11 @@ export default function ArtistDetail() {
             return (
               <motion.div
                 key={work.id}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: Math.min(0.06 + wIdx * 0.035, 0.3), ease: EASE }}
-                whileHover={{ y: -5, scale: 1.01, transition: { type: 'spring', stiffness: 380, damping: 22 } }}
-                whileTap={{ scale: 0.985 }}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : Math.min(0.04 + wIdx * 0.03, 0.22), ease: EASE_OUT }}
+                whileHover={canHover && !shouldReduceMotion ? { y: -4, scale: 1.008, transition: { duration: 0.18, ease: EASE_OUT } } : undefined}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.985, transition: { duration: 0.12, ease: EASE_OUT } }}
               >
                 <Link to={`/artwork/${movement.id}/${artist.id}/${work.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
                   <div className="card" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', position: 'relative' }}>
@@ -202,23 +225,25 @@ export default function ArtistDetail() {
                             e.stopPropagation();
                             setArtworkModalTarget(work);
                           }}
-                          title="更换/修正此作品图片"
+                          aria-label={t ? t('artwork.replaceImage', '更换图片') : '更换图片'}
                           className="btn btn-outline"
                           style={{
                             position: 'absolute',
                             top: '8px',
                             right: '8px',
                             zIndex: 4,
-                            padding: '3px 9px',
-                            fontSize: '0.72rem',
+                            width: '28px',
+                            height: '28px',
+                            padding: 0,
+                            justifyContent: 'center',
                             backgroundColor: 'rgba(0,0,0,0.65)',
-                            color: '#fff',
+                            color: 'rgba(255,255,255,0.94)',
                             border: '1px solid rgba(255,255,255,0.2)',
                             backdropFilter: 'blur(6px)',
-                            borderRadius: 'var(--radius-pill)'
+                            borderRadius: '50%'
                           }}
                         >
-                          <Camera size={11} /> {t ? t('artwork.replaceImage', '更换') : '更换'}
+                          <Camera size={13} />
                         </button>
                       </div>
 
@@ -271,6 +296,5 @@ export default function ArtistDetail() {
           })}
         </div>
       </motion.div>
-    </MouseSpotlight>
   );
 }

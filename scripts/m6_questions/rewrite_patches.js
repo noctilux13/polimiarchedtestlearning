@@ -110,6 +110,8 @@ export const REWRITE_PATCHES = {
   },
 
   arched_050: {
+    questionZh: '1919年在一张古典肖像名画明信片上添画八字胡与山羊胡，并在底部题写双关谐音字母“L.H.O.O.Q.”的达达主义艺术家是：',
+    questionEn: 'Identify the author of the 1919 assisted readymade featuring a postcard reproduction of an iconic classical portrait with a penciled mustache and goatee and the title \'L.H.O.O.Q.\':',
     optionsZh: [
       '马塞尔·杜尚 (Marcel Duchamp)',
       '翁贝托·薄邱尼 (Umberto Boccioni)',
@@ -122,8 +124,11 @@ export const REWRITE_PATCHES = {
       'René Magritte',
       'Salvador Dalí'
     ],
-    explanationZh: '1919年达达主义大师马塞尔·杜尚（Marcel Duchamp）在一张卢浮宫《蒙娜丽莎》彩色明信片上，用铅笔为达·芬奇的典范美人添画了八字胡和山羊胡，并在底部题写大写字母“L.H.O.O.Q.”（法语字母连读谐音为“Elle a chaud au cul”，意即她坐立难安/欲火中烧）。这一“辅助现成品”（Assisted Ready-made）以前卫达达的挑衅幽默彻底解构了资产阶级神圣化的古典艺术偶像。薄邱尼为未来主义领袖，马格里特与达利为超现实主义大师。',
-    explanationEn: 'In 1919, Marcel Duchamp created the assisted readymade L.H.O.O.Q. by drawing a moustache and goatee onto a postcard reproduction of the Mona Lisa. The letters phoneticize in French as "Elle a chaud au cul", a scandalous pun deflating classical bourgeois reverence through iconoclastic Dada humor.'
+    image: 'https://upload.wikimedia.org/wikipedia/en/7/74/Marcel_Duchamp%2C_1919%2C_L.H.O.O.Q.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original',
+    fallbackImage: '/images/artworks/lhooq.jpg',
+    explanationZh: '1919年达达主义大师马塞尔·杜尚（Marcel Duchamp）在一张彩色明信片上，用铅笔为经典贵妇肖像添画了八字胡和山羊胡，并在底部题写大写字母“L.H.O.O.Q.”（法语字母连读谐音为“Elle a chaud au cul”，意即她坐立难安/欲火中烧）。这一“辅助现成品”（Assisted Ready-made）以前卫达达的挑衅幽默彻底解构了资产阶级神圣化的古典艺术偶像。薄邱尼为未来主义领袖，马格里特与达利为超现实主义大师。',
+    explanationEn: 'In 1919, Marcel Duchamp created the assisted readymade L.H.O.O.Q. by drawing a moustache and goatee onto a postcard reproduction of an iconic Renaissance portrait. The letters phoneticize in French as "Elle a chaud au cul", a scandalous pun deflating classical bourgeois reverence through iconoclastic Dada humor.',
+    tags: ['VisualID', 'Duchamp', 'Dada', 'Readymade', 'Conceptual']
   },
 
   arched_052: {
@@ -293,7 +298,8 @@ export const REWRITE_PATCHES = {
       'Adolf Loos'
     ],
     explanationZh: '维也纳分离派会馆（Secession Building, 1898）由约瑟夫·玛丽亚·欧尔布里希（Joseph Maria Olbrich）设计。建筑立面简洁纯净，顶部冠以由上千片镀金青铜月桂树叶编织而成的镂空金色球形穹顶（俗称“金卷心菜”），大门上方雕刻分离派运动著名座右铭：“时代有其艺术，艺术有其自由”（Der Zeit ihre Kunst, der Kunst ihre Freiheit）。奥塔在布鲁塞尔开创新艺术运动，吉马尔设计巴黎地铁入口，路斯倡导《装饰即罪恶》。',
-    explanationEn: 'The Vienna Secession Building (1898) was designed by Joseph Maria Olbrich. Crowned with a perforated dome of gilded bronze laurel leaves ("golden cabbage"), its portal bears the famous inscription: "To every age its art, to art its freedom".'
+    explanationEn: 'The Vienna Secession Building (1898) was designed by Joseph Maria Olbrich. Crowned with a perforated dome of gilded bronze laurel leaves ("golden cabbage"), its portal bears the famous inscription: "To every age its art, to art its freedom".',
+    tags: ['AvantGarde', 'Architecture', 'Vienna Secession', 'Olbrich', 'SecessionBuilding']
   },
 
   arched_105: {
@@ -408,16 +414,6 @@ export const REWRITE_PATCHES = {
     explanationEn: 'Architects and artists including Joseph Maria Olbrich founded the Vienna Secession in 1897. Josef Hoffmann and Koloman Moser created the Wiener Werkstätte craft enterprise in 1903. Hermann Muthesius and designers launched the Deutscher Werkbund in Munich in 1907. Gropius unified these traditions at the Bauhaus in Weimar in 1919.'
   },
 
-  arched_050: {
-    questionZh: '1919年在一张古典肖像名画明信片上添画八字胡与山羊胡，并在底部题写双关谐音字母“L.H.O.O.Q.”的达达主义艺术家是：',
-    questionEn: 'Identify the author of the 1919 assisted readymade featuring a postcard reproduction of an iconic classical portrait with a penciled mustache and goatee and the title \'L.H.O.O.Q.\':',
-    image: 'https://upload.wikimedia.org/wikipedia/en/7/74/Marcel_Duchamp%2C_1919%2C_L.H.O.O.Q.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original',
-    fallbackImage: '/images/artworks/lhooq.jpg',
-    explanationZh: '1919年达达主义大师马塞尔·杜尚（Marcel Duchamp）在一张彩色明信片上，用铅笔为经典贵妇肖像添画了八字胡和山羊胡，并在底部题写大写字母“L.H.O.O.Q.”（法语字母连读谐音为“Elle a chaud au cul”，意即她坐立难安/欲火中烧）。这一“辅助现成品”（Assisted Ready-made）以前卫达达的挑衅幽默彻底解构了资产阶级神圣化的古典艺术偶像。薄邱尼为未来主义领袖，马格里特与达利为超现实主义大师。',
-    explanationEn: 'In 1919, Marcel Duchamp created the assisted readymade L.H.O.O.Q. by drawing a moustache and goatee onto a postcard reproduction of an iconic Renaissance portrait. The letters phoneticize in French as "Elle a chaud au cul", a scandalous pun deflating classical bourgeois reverence through iconoclastic Dada humor.',
-    tags: ['VisualID', 'Duchamp', 'Dada', 'Readymade', 'Conceptual']
-  },
-
   arched_139: {
     explanationZh: '卡洛·卡拉（Carlo Carrà）的艺术生涯浓缩了20世纪意大利艺术变迁：从早期未来派的红黑警棍与马匹暴动冲击波，到一战期间转入形而上人偶静物，再到20年代倡导原初朴素、厚重体积感的古典秩序回归。',
     explanationEn: 'Carlo Carrà was a signatory of the 1910 Futurist manifestos, famously painting the swirling riot of Galli\'s funeral in Milan; in 1917 he met de Chirico in Ferrara, transitioning to metaphysical dreamscapes and archaic solid figures with monumental volumetric calm.'
@@ -426,10 +422,6 @@ export const REWRITE_PATCHES = {
   arched_178: {
     explanationZh: '马拉泰斯塔圣殿被史学家誉为第一座纯正复兴古罗马凯旋门母题的基督教堂。建筑两侧以雄浑连续半圆拱券盲廊收纳学者石棺，内部饰有精美浮雕壁饰，虽穹顶未竟却名垂青史。',
     explanationEn: 'The Tempio Malatestiano was the first Renaissance building to adapt the Roman triumphal arch for a Christian facade, placing deep rounded blind arcades along the lateral flanks to shelter the sarcophagi of Malatesta\'s court humanists.'
-  },
-
-  arched_101: {
-    tags: ['AvantGarde', 'Architecture', 'Vienna Secession', 'Olbrich', 'SecessionBuilding']
   },
 
   arched_134: {

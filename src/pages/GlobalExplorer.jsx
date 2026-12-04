@@ -2,7 +2,7 @@ import React, { useRef, useEffect, useState, useContext, useCallback, useMemo } 
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import * as THREE from 'three';
-import { AppContext } from '../context/AppContext';
+import { AppContext } from '../context/appContextValue';
 import { geoRegions } from '../data/geoArtData';
 import { isLandAt } from '../data/earthLandMask';
 import GestureCameraHUD from '../components/GestureCameraHUD';
@@ -284,6 +284,10 @@ export default function GlobalExplorer() {
   const globeRef = useRef(null);
   const pinsGroupRef = useRef(null);
   const pinMeshesRef = useRef([]);
+  const isDarkRef = useRef(isDark);
+  const sceneHandlesRef = useRef(null);
+  const airBrakeUiActiveRef = useRef(false);
+  const fistCamDirRef = useRef(new THREE.Vector3());
 
   const [selectedRegion, setSelectedRegion] = useState(geoRegions[0]);
   const [hoveredRegion, setHoveredRegion] = useState(null);
@@ -297,12 +301,24 @@ export default function GlobalExplorer() {
   const activeYearRange = useMemo(() => {
     return ERA_TIMELINES.find(e => e.id === selectedEra)?.range || [300, 2020];
   }, [selectedEra]);
-  const activeYearRangeRef = useRef(activeYearRange);
-  useEffect(() => {
-    activeYearRangeRef.current = activeYearRange;
-  }, [activeYearRange]);
 
   const isEraActive = selectedEra !== 'all';
+  const eraMatchingRegionIds = useMemo(() => {
+    if (!isEraActive) return null;
+    const matched = new Set();
+    geoRegions.forEach((reg) => {
+      if (reg.artworks.some((w) => isArtworkInEra(w, activeYearRange))) {
+        matched.add(reg.id);
+      }
+    });
+    return matched;
+  }, [isEraActive, activeYearRange]);
+
+  const eraMatchingRegionIdsRef = useRef(eraMatchingRegionIds);
+  useEffect(() => {
+    eraMatchingRegionIdsRef.current = eraMatchingRegionIds;
+    sceneHandlesRef.current?.wakeLoop?.(false);
+  }, [eraMatchingRegionIds]);
   const displayedArtworks = useMemo(() => {
     if (!isEraActive) return selectedRegion.artworks.map(w => ({ ...w, isMatchingEra: true }));
     const matching = [];
@@ -329,11 +345,13 @@ export default function GlobalExplorer() {
   const selectedRegionRef = useRef(selectedRegion);
   useEffect(() => {
     selectedRegionRef.current = selectedRegion;
+    sceneHandlesRef.current?.wakeLoop?.(false);
   }, [selectedRegion]);
 
   const hoveredRegionRef = useRef(hoveredRegion);
   useEffect(() => {
     hoveredRegionRef.current = hoveredRegion;
+    sceneHandlesRef.current?.wakeLoop?.(false);
   }, [hoveredRegion]);
 
   const europeNavModeRef = useRef(europeNavMode);
@@ -442,6 +460,7 @@ export default function GlobalExplorer() {
     c.velocityY = 0;
     c.autoRotate = false;
     c.lastInteractionTime = Date.now();
+    sceneHandlesRef.current?.wakeLoop?.(true);
 
     const cardElem = document.getElementById(`europe-country-${country.id}`);
     if (cardElem) {
@@ -494,6 +513,7 @@ export default function GlobalExplorer() {
     c.velocityY = 0;
     c.autoRotate = false;
     c.lastInteractionTime = Date.now();
+    sceneHandlesRef.current?.wakeLoop?.(true);
   }, []);
 
   const focusRegionRef = useRef(focusRegion);
@@ -514,20 +534,24 @@ export default function GlobalExplorer() {
       // Holding hand steady actively interrupts and dampens any spinning inertia with smooth spring settle
       const c = controlsRef.current;
       const cutSpeed = Math.hypot(c.velocityX, c.velocityY);
-      
+
       if (cutSpeed > 0.0006) {
         // Trigger air-brake holographic visual field and HUD
         if (airBrakeRefCurrent.current) {
           airBrakeRefCurrent.current.active = true;
           airBrakeRefCurrent.current.lastActiveTime = Date.now();
         }
-        setIsAirBrakeActive(true);
+        if (!airBrakeUiActiveRef.current) {
+          airBrakeUiActiveRef.current = true;
+          setIsAirBrakeActive(true);
+        }
 
         // Elastic cushion
         const impulse = Math.min(0.04, 0.012 + cutSpeed * 1.4);
         c.interruptSquash = 1.0 - impulse;
         c.interruptVelocity = -impulse * 0.35;
         triggerShockwaveRef.current?.(Math.min(1.2, 0.5 + cutSpeed * 10));
+        sceneHandlesRef.current?.wakeLoop?.(true);
       }
 
       // Strong aerodynamic drag
@@ -644,16 +668,15 @@ export default function GlobalExplorer() {
       // Center-of-Screen Selection (Fixed: Locks onto region closest to central line of sight)
       const cam = cameraRef.current;
       if (cam) {
-        const camDir = cam.position.clone().normalize();
+        const camDir = fistCamDirRef.current.copy(cam.position).normalize();
         let centerRegion = null;
         let maxDot = -Infinity;
 
-        geoRegions.forEach((reg) => {
-          const pinVec = latLngToVector3(reg.lat, reg.lng, 1.0).normalize();
-          const dot = pinVec.dot(camDir);
+        pinMeshesRef.current.forEach((p) => {
+          const dot = p.normal.dot(camDir);
           if (dot > maxDot) {
             maxDot = dot;
-            centerRegion = reg;
+            centerRegion = p.region;
           }
         });
 
@@ -681,15 +704,39 @@ export default function GlobalExplorer() {
         }
       }
     }
+    sceneHandlesRef.current?.wakeLoop?.(true);
   }, []);
 
-  // Three.js WebGL Scene Initialization (ONLY RUNS ONCE ON MOUNT / THEME CHANGE)
+  // Three.js WebGL Scene Initialization (ONLY RUNS ONCE ON MOUNT; theme updates handled separately)
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    const width = container.clientWidth;
-    const height = container.clientHeight;
+    let isDisposed = false;
+    const initialDark = isDarkRef.current;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false);
+
+    if (prefersReducedMotion) {
+      controlsRef.current.autoRotate = false;
+    }
+
+    const bounds = {
+      left: 0,
+      top: 0,
+      width: container.clientWidth || 1,
+      height: container.clientHeight || 1
+    };
+
+    const updateBounds = () => {
+      const r = container.getBoundingClientRect();
+      bounds.left = r.left;
+      bounds.top = r.top;
+      bounds.width = r.width || container.clientWidth || 1;
+      bounds.height = r.height || container.clientHeight || 1;
+    };
+    updateBounds();
 
     // 1. Scene
     const scene = new THREE.Scene();
@@ -698,13 +745,14 @@ export default function GlobalExplorer() {
     // 2. Camera
     const baseFov = 45;
     const mobileHorizontalFov = 56;
-    const aspect = width / height;
-    const fov = aspect < 1.0 
-      ? 2 * Math.atan(Math.tan((mobileHorizontalFov * Math.PI) / 360) / aspect) * (180 / Math.PI)
-      : baseFov;
+    const aspect = bounds.width / bounds.height;
+    let currentBaseFov =
+      aspect < 1.0
+        ? 2 * Math.atan(Math.tan((mobileHorizontalFov * Math.PI) / 360) / aspect) * (180 / Math.PI)
+        : baseFov;
 
-    // 2. Camera: Dynamically scale portrait FOV so the 3D globe is framed comfortably on mobile screens
-    const camera = new THREE.PerspectiveCamera(fov, aspect, 0.1, 100);
+    // Dynamically scale portrait FOV so the 3D globe is framed comfortably on mobile screens
+    const camera = new THREE.PerspectiveCamera(currentBaseFov, aspect, 0.1, 100);
     const initialDist = aspect < 1.0 ? 4.0 : 3.8;
     camera.position.set(0, 0, initialDist);
     controlsRef.current.currentDist = initialDist;
@@ -717,65 +765,210 @@ export default function GlobalExplorer() {
 
     // 3. Renderer with calibrated dynamic range exposure
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setSize(width, height);
+    renderer.setSize(bounds.width, bounds.height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = isDark ? 1.82 : 1.68;
+    renderer.toneMappingExposure = initialDark ? 1.45 : 1.32;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
     container.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // 4. Multi-Source Sci-Fi Lighting (Brightened, high-vibrancy specular & diffuse)
-    const ambientLight = new THREE.AmbientLight(0xffffff, isDark ? 2.8 : 3.0);
+    // 4. Calibrated 4-Light Rig (preserves terminator contrast & oceanic specular highlights)
+    const ambientLight = new THREE.AmbientLight(0xffffff, initialDark ? 0.55 : 0.85);
     scene.add(ambientLight);
 
-    const dirLight1 = new THREE.DirectionalLight(0xfffaf0, isDark ? 3.6 : 3.2);
+    const dirLight1 = new THREE.DirectionalLight(0xfffaf0, initialDark ? 2.6 : 2.4);
     dirLight1.position.set(6, 8, 7);
     scene.add(dirLight1);
 
-    const dirLight2 = new THREE.DirectionalLight(0x7dd3fc, isDark ? 2.4 : 2.0);
+    const dirLight2 = new THREE.DirectionalLight(initialDark ? 0x38bdf8 : 0x7dd3fc, initialDark ? 1.8 : 1.5);
     dirLight2.position.set(-7, -2, -5);
     scene.add(dirLight2);
 
-    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.4);
+    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, initialDark ? 0.65 : 0.95);
     scene.add(hemiLight);
 
-    // 5. High-Fidelity 2D Glowing Sci-Fi Continent Particle Globe (高密度柔光粒子网格)
+    // 5. High-Fidelity Globe Group
     const globeRadius = 2.4;
     const globeGroup = new THREE.Group();
     scene.add(globeGroup);
 
-    // 5a. Inner Dark Void Core (Occludes backside particles for authentic 3D spherical depth)
-    const coreGeo = new THREE.SphereGeometry(globeRadius * 0.992, 48, 48);
-    const coreMat = new THREE.MeshBasicMaterial({
-      color: isDark ? 0x050811 : 0x0a1628
+    // 5a. Lit Physical Globe Core with Oceanic Specular Roughness Map
+    const roughnessCanvas = document.createElement('canvas');
+    roughnessCanvas.width = 1024;
+    roughnessCanvas.height = 512;
+    const rCtx = roughnessCanvas.getContext('2d', { willReadFrequently: true });
+    rCtx.fillStyle = '#575757'; // ~0.34 glossy ocean
+    rCtx.fillRect(0, 0, 1024, 512);
+    rCtx.fillStyle = '#ebebeb'; // ~0.92 matte land
+    CONTINENT_POLYGONS.forEach((poly) => {
+      rCtx.beginPath();
+      poly.forEach(([lat, lng], idx) => {
+        const px = Math.round(((lng + 180) / 360) * 1024);
+        const py = Math.round(((90 - lat) / 180) * 512);
+        if (idx === 0) rCtx.moveTo(px, py);
+        else rCtx.lineTo(px, py);
+      });
+      rCtx.closePath();
+      rCtx.fill();
+    });
+
+    const oceanRoughnessTex = new THREE.CanvasTexture(roughnessCanvas);
+    oceanRoughnessTex.colorSpace = THREE.NoColorSpace;
+    oceanRoughnessTex.wrapS = THREE.RepeatWrapping;
+    oceanRoughnessTex.wrapT = THREE.ClampToEdgeWrapping;
+
+    const coreGeo = new THREE.SphereGeometry(globeRadius * 0.992, 64, 48);
+    const coreMat = new THREE.MeshPhysicalMaterial({
+      color: initialDark ? 0x060d1b : 0x0f2342,
+      emissive: initialDark ? 0x020814 : 0x071426,
+      emissiveIntensity: initialDark ? 0.25 : 0.20,
+      roughness: 0.96,
+      metalness: 0.08,
+      roughnessMap: oceanRoughnessTex,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.34,
+      specularIntensity: 0.85
     });
     const coreMesh = new THREE.Mesh(coreGeo, coreMat);
     globeGroup.add(coreMesh);
 
-    // 5b. Particle Sprite Texture (Circular radial soft glow for atmosphere and background)
-    const glowTex = createGlowPointTexture();
+    // 5a-2. Dual-Shell Atmospheric Fresnel Rim (FrontSide limb + BackSide corona)
+    const fresnelGeo = new THREE.SphereGeometry(1, 64, 48);
+    const sunDirVec = new THREE.Vector3(6, 8, 7).normalize();
 
-    // 5c. True 2D High-Density Luminous Points Mesh (THREE.Points with Additive Glow)
+    const fresnelInnerMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uColorInner: { value: new THREE.Color(initialDark ? 0x0ea5e9 : 0x0284c7) },
+        uColorOuter: { value: new THREE.Color(initialDark ? 0x7dd3fc : 0x38bdf8) },
+        uSunDir: { value: sunDirVec },
+        uIntensity: { value: initialDark ? 0.58 : 0.42 },
+        uPower: { value: 3.4 }
+      },
+      vertexShader: /* glsl */ `
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPosition;
+        void main() {
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          vWorldPosition = (modelMatrix * vec4(position, 1.0)).xyz;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uColorInner;
+        uniform vec3 uColorOuter;
+        uniform vec3 uSunDir;
+        uniform float uIntensity;
+        uniform float uPower;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPosition;
+        void main() {
+          vec3 N = normalize(vWorldNormal);
+          vec3 V = normalize(cameraPosition - vWorldPosition);
+          float fresnel = pow(1.0 - max(dot(N, V), 0.0), uPower);
+          float sunTerm = 0.55 + 0.45 * smoothstep(-0.35, 0.75, dot(N, uSunDir));
+          vec3 col = mix(uColorInner, uColorOuter, fresnel);
+          float alpha = clamp(fresnel * sunTerm * uIntensity, 0.0, 0.85);
+          gl_FragColor = vec4(col, alpha);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `
+    });
+    const fresnelInnerMesh = new THREE.Mesh(fresnelGeo, fresnelInnerMat);
+    fresnelInnerMesh.scale.setScalar(globeRadius * 1.008);
+    globeGroup.add(fresnelInnerMesh);
+
+    const fresnelOuterMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.BackSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uColor: { value: new THREE.Color(initialDark ? 0x38bdf8 : 0x0ea5e9) },
+        uSunDir: { value: sunDirVec },
+        uIntensity: { value: initialDark ? 0.42 : 0.28 }
+      },
+      vertexShader: /* glsl */ `
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPosition;
+        void main() {
+          vWorldNormal = normalize(mat3(modelMatrix) * normal);
+          vWorldPosition = (modelMatrix * vec4(position, 1.0)).xyz;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uColor;
+        uniform vec3 uSunDir;
+        uniform float uIntensity;
+        varying vec3 vWorldNormal;
+        varying vec3 vWorldPosition;
+        void main() {
+          vec3 N = normalize(vWorldNormal);
+          vec3 V = normalize(cameraPosition - vWorldPosition);
+          float edge = clamp(dot(-N, V) / 0.35, 0.0, 1.0);
+          float glow = pow(edge, 2.4);
+          float sunTerm = 0.65 + 0.35 * smoothstep(-0.3, 0.7, dot(N, uSunDir));
+          float alpha = clamp(glow * sunTerm * uIntensity, 0.0, 0.65);
+          gl_FragColor = vec4(uColor, alpha);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `
+    });
+    const fresnelOuterMesh = new THREE.Mesh(fresnelGeo, fresnelOuterMat);
+    fresnelOuterMesh.scale.setScalar(globeRadius * 1.055);
+    globeGroup.add(fresnelOuterMesh);
+
+    // 5b. Particle Sprite Texture (Circular radial soft glow in SRGBColorSpace)
+    const glowTex = createGlowPointTexture();
+    glowTex.colorSpace = THREE.SRGBColorSpace;
+
+    // 5c. High-Density Luminous Continent Particle Field with uTime Shimmer
     const particleCount = 55000;
     const particlePositions = new Float32Array(particleCount * 3);
     const particleColors = new Float32Array(particleCount * 3);
+    const particleKinds = new Uint8Array(particleCount);
+    let activeParticleCount = 0;
 
     const particleGeo = new THREE.BufferGeometry();
     particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
     particleGeo.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
 
     const particleMat = new THREE.PointsMaterial({
-      size: isDark ? 0.040 : 0.034,
+      size: initialDark ? 0.040 : 0.034,
       map: glowTex,
       vertexColors: true,
       transparent: true,
-      opacity: isDark ? 0.96 : 0.90,
-      blending: isDark ? THREE.AdditiveBlending : THREE.NormalBlending,
+      opacity: initialDark ? 0.96 : 0.90,
+      blending: initialDark ? THREE.AdditiveBlending : THREE.NormalBlending,
       depthWrite: false
     });
+    particleMat.customProgramCacheKey = () => 'continent-shimmer-particles';
+    particleMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = { value: 0 };
+      particleMat.userData.shader = shader;
+      shader.vertexShader = 'uniform float uTime;\nvarying float vShimmer;\n' + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        float shimmerPhase = position.x * 3.1 + position.y * 4.7 + position.z * 2.9;
+        float latWave = sin(position.y * 2.2 - uTime * 0.85);
+        vShimmer = 0.90 + 0.10 * sin(uTime * 1.9 + shimmerPhase) * (0.6 + 0.4 * latWave);`
+      );
+      shader.fragmentShader = 'varying float vShimmer;\n' + shader.fragmentShader;
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        '#include <color_fragment>\ndiffuseColor.rgb *= vShimmer;'
+      );
+    };
 
     const particleMesh = new THREE.Points(particleGeo, particleMat);
     globeGroup.add(particleMesh);
@@ -783,6 +976,19 @@ export default function GlobalExplorer() {
 
     const goldenPhi = Math.PI * (Math.sqrt(5) - 1);
     const tempColor = new THREE.Color();
+
+    const applyParticleKindColor = (kind, dark, targetColor) => {
+      if (kind === 2) {
+        if (dark) targetColor.setRGB(1.00, 1.00, 1.00);
+        else targetColor.setRGB(0.12, 0.88, 0.98);
+      } else if (kind === 1) {
+        if (dark) targetColor.setRGB(0.38, 0.94, 1.00);
+        else targetColor.setRGB(0.08, 0.58, 0.98);
+      } else {
+        if (dark) targetColor.setRGB(0.06, 0.20, 0.42);
+        else targetColor.setRGB(0.72, 0.82, 0.92);
+      }
+    };
 
     // Offscreen Canvas for Geographic Sampling (1024x512 equirectangular map)
     const sampleCanvas = document.createElement('canvas');
@@ -808,6 +1014,7 @@ export default function GlobalExplorer() {
     });
 
     function computeParticles(data, w, h) {
+      const dark = isDarkRef.current;
       let count = 0;
       const totalSamples = 175000;
 
@@ -843,37 +1050,26 @@ export default function GlobalExplorer() {
         }
 
         let radiusOffset = 1.002;
+        let kind = 0;
 
         if (isLand) {
           // Coastlines & islands vs interior continent highlands
           const isCoast = !isLandAt(lat + 0.6, lng) || !isLandAt(lat - 0.6, lng) || !isLandAt(lat, lng + 0.8) || !isLandAt(lat, lng - 0.8) || brightness >= 0.25;
 
           if (isCoast) {
-            // Coastlines & island edges: sparkling diamond contrast
             radiusOffset = 1.006;
-            if (isDark) {
-              tempColor.setRGB(1.00, 1.00, 1.00); // Brilliant pure white highlight
-            } else {
-              tempColor.setRGB(0.12, 0.88, 0.98); // Crystal turquoise
-            }
+            kind = 2;
           } else {
-            // Continent interior: luminous electric cyan
             radiusOffset = 1.003;
-            if (isDark) {
-              tempColor.setRGB(0.38, 0.94, 1.00); // Luminous electric cyan
-            } else {
-              tempColor.setRGB(0.08, 0.58, 0.98); // Vibrant Mediterranean cobalt
-            }
+            kind = 1;
           }
         } else {
-          // Ocean reference markers
           radiusOffset = 1.001;
-          if (isDark) {
-            tempColor.setRGB(0.06, 0.20, 0.42); // Dim celestial navy
-          } else {
-            tempColor.setRGB(0.72, 0.82, 0.92); // Soft misty blue
-          }
+          kind = 0;
         }
+
+        applyParticleKindColor(kind, dark, tempColor);
+        particleKinds[count] = kind;
 
         const pt = latLngToVector3(lat, lng, globeRadius * radiusOffset);
         const idx3 = count * 3;
@@ -888,7 +1084,10 @@ export default function GlobalExplorer() {
         count++;
       }
 
+      activeParticleCount = count;
+
       for (let k = count; k < particleCount; k++) {
+        particleKinds[k] = 0;
         const k3 = k * 3;
         particlePositions[k3] = 0;
         particlePositions[k3 + 1] = 0;
@@ -900,20 +1099,13 @@ export default function GlobalExplorer() {
 
       particleGeo.attributes.position.needsUpdate = true;
       particleGeo.attributes.color.needsUpdate = true;
+      if (sceneHandlesRef.current) {
+        sceneHandlesRef.current.activeParticleCount = activeParticleCount;
+      }
     }
 
     // Run initial computation immediately with vector continents + landmask
     computeParticles(sCtx.getImageData(0, 0, 1024, 512).data, 1024, 512);
-
-    // Step 2: Asynchronously load NASA specular high-res texture to refine coastlines & islands
-    const specularImg = new Image();
-    specularImg.crossOrigin = 'anonymous';
-    specularImg.src = getAssetUrl('textures/earth_specular_2048.jpg');
-    specularImg.onload = () => {
-      sCtx.drawImage(specularImg, 0, 0, 1024, 512);
-      const detailedData = sCtx.getImageData(0, 0, 1024, 512).data;
-      computeParticles(detailedData, 1024, 512);
-    };
 
     // 5d. Atmospheric Floating Halo Particles (Dimmed to subtle whisper)
     const haloGeo = new THREE.BufferGeometry();
@@ -935,16 +1127,16 @@ export default function GlobalExplorer() {
     const haloMat = new THREE.PointsMaterial({
       size: 0.020,
       map: glowTex,
-      color: isDark ? 0x38bdf8 : 0x0284c7,
+      color: initialDark ? 0x38bdf8 : 0x0284c7,
       transparent: true,
-      opacity: isDark ? 0.12 : 0.07,
+      opacity: initialDark ? 0.12 : 0.07,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
     const haloMesh = new THREE.Points(haloGeo, haloMat);
     globeGroup.add(haloMesh);
 
-    // 5e. Great-Circle 3D Cultural Flight Arcs with Traveling Pulses
+    // 5e. Great-Circle 3D Cultural Flight Arcs (Merged LineSegments + InstancedMesh Pulses)
     const arcGroup = new THREE.Group();
     globeGroup.add(arcGroup);
 
@@ -959,13 +1151,12 @@ export default function GlobalExplorer() {
       { from: [40.7, -74.0], to: [41.8, -87.6] }  // New York - Chicago
     ];
 
-    const arcPulseMeshes = [];
-    const pulseGeo = new THREE.SphereGeometry(0.022, 10, 10);
-    const pulseMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.95
-    });
+    const arcSegmentPositions = [];
+    const arcRoutes = [];
+    const _pulsePos = new THREE.Vector3();
+    const _pulseScale = new THREE.Vector3();
+    const _identityQuat = new THREE.Quaternion();
+    const _pulseMatrix = new THREE.Matrix4();
 
     ARC_ROUTES.forEach((route, idx) => {
       const p1 = latLngToVector3(route.from[0], route.from[1], globeRadius * 1.008);
@@ -978,21 +1169,42 @@ export default function GlobalExplorer() {
 
       const curve = new THREE.QuadraticBezierCurve3(p1, controlPoint, p2);
       const curvePoints = curve.getPoints(44);
-      const curveGeo = new THREE.BufferGeometry().setFromPoints(curvePoints);
-      const curveMat = new THREE.LineBasicMaterial({
-        color: 0x38bdf8,
-        transparent: true,
-        opacity: isDark ? 0.20 : 0.14,
-        blending: THREE.AdditiveBlending
-      });
-      const arcLine = new THREE.Line(curveGeo, curveMat);
-      arcGroup.add(arcLine);
-
-      const pulse = new THREE.Mesh(pulseGeo, pulseMat);
-      pulse.position.copy(p1);
-      arcGroup.add(pulse);
-      arcPulseMeshes.push({ mesh: pulse, curve, offset: idx * 0.1 });
+      for (let j = 0; j < curvePoints.length - 1; j++) {
+        const a = curvePoints[j];
+        const b = curvePoints[j + 1];
+        arcSegmentPositions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+      }
+      arcRoutes.push({ curve, offset: idx * 0.1 });
     });
+
+    const arcGeo = new THREE.BufferGeometry();
+    arcGeo.setAttribute('position', new THREE.Float32BufferAttribute(arcSegmentPositions, 3));
+    const arcLineMat = new THREE.LineBasicMaterial({
+      color: initialDark ? 0x38bdf8 : 0x0284c7,
+      transparent: true,
+      opacity: initialDark ? 0.22 : 0.16,
+      blending: initialDark ? THREE.AdditiveBlending : THREE.NormalBlending,
+      depthWrite: false
+    });
+    const arcLinesMesh = new THREE.LineSegments(arcGeo, arcLineMat);
+    arcGroup.add(arcLinesMesh);
+
+    const pulseGeo = new THREE.SphereGeometry(0.022, 10, 10);
+    const pulseMat = new THREE.MeshBasicMaterial({
+      color: initialDark ? 0x38bdf8 : 0x0284c7,
+      transparent: true,
+      opacity: 0.95
+    });
+    const pulseInstanced = new THREE.InstancedMesh(pulseGeo, pulseMat, arcRoutes.length);
+    for (let i = 0; i < arcRoutes.length; i++) {
+      arcRoutes[i].curve.getPoint(arcRoutes[i].offset, _pulsePos);
+      _pulseScale.setScalar(1);
+      _pulseMatrix.compose(_pulsePos, _identityQuat, _pulseScale);
+      pulseInstanced.setMatrixAt(i, _pulseMatrix);
+    }
+    pulseInstanced.instanceMatrix.needsUpdate = true;
+    pulseInstanced.computeBoundingSphere();
+    arcGroup.add(pulseInstanced);
 
     // 5f. Deep Space Starfield (Dimmed to subtle ambience)
     const starsGeo = new THREE.BufferGeometry();
@@ -1010,9 +1222,9 @@ export default function GlobalExplorer() {
     starsGeo.setAttribute('position', new THREE.Float32BufferAttribute(starCoords, 3));
     const starsMat = new THREE.PointsMaterial({
       size: 0.022,
-      color: isDark ? 0x94a3b8 : 0xcbd5e1,
+      color: initialDark ? 0x94a3b8 : 0xcbd5e1,
       transparent: true,
-      opacity: isDark ? 0.15 : 0.08
+      opacity: initialDark ? 0.15 : 0.08
     });
     const starsMesh = new THREE.Points(starsGeo, starsMat);
     scene.add(starsMesh);
@@ -1020,7 +1232,7 @@ export default function GlobalExplorer() {
     // 5g. Kinetic Interruption Shockwave Ripple Ring (Additive Hologram)
     const shockwaveGeo = new THREE.RingGeometry(globeRadius * 0.99, globeRadius * 1.055, 64);
     const shockwaveMat = new THREE.MeshBasicMaterial({
-      color: isDark ? 0x38bdf8 : 0x0284c7,
+      color: initialDark ? 0x38bdf8 : 0x0284c7,
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
@@ -1055,7 +1267,7 @@ export default function GlobalExplorer() {
 
     const abRing1Geo = new THREE.RingGeometry(globeRadius * 1.025, globeRadius * 1.042, 64);
     const abRing1Mat = new THREE.MeshBasicMaterial({
-      color: isDark ? 0x38bdf8 : 0x0ea5e9,
+      color: initialDark ? 0x38bdf8 : 0x0ea5e9,
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
@@ -1067,7 +1279,7 @@ export default function GlobalExplorer() {
 
     const abRing2Geo = new THREE.RingGeometry(globeRadius * 1.062, globeRadius * 1.078, 64);
     const abRing2Mat = new THREE.MeshBasicMaterial({
-      color: isDark ? 0x60a5fa : 0x2563eb,
+      color: initialDark ? 0x60a5fa : 0x2563eb,
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
@@ -1079,7 +1291,7 @@ export default function GlobalExplorer() {
 
     const airBrakeRef = airBrakeRefCurrent.current;
 
-    // 6. Flat Planar Geographic Region Pins (Tangential Reticles)
+    // 6. Instanced Planar Geographic Region Pins (2 FrontSide draw calls total)
     const pinsGroup = new THREE.Group();
     globeGroup.add(pinsGroup);
     pinsGroupRef.current = pinsGroup;
@@ -1088,44 +1300,137 @@ export default function GlobalExplorer() {
     const flatCircleGeo = new THREE.CircleGeometry(0.038, 24);
     const flatRingGeo = new THREE.RingGeometry(0.048, 0.076, 32);
 
-    geoRegions.forEach((region) => {
+    const pinCount = geoRegions.length;
+    const coreAlphaArray = new Float32Array(pinCount).fill(0.95);
+    const ringAlphaArray = new Float32Array(pinCount).fill(0.55);
+    const coreAlphaAttr = new THREE.InstancedBufferAttribute(coreAlphaArray, 1);
+    const ringAlphaAttr = new THREE.InstancedBufferAttribute(ringAlphaArray, 1);
+    flatCircleGeo.setAttribute('aInstanceAlpha', coreAlphaAttr);
+    flatRingGeo.setAttribute('aInstanceAlpha', ringAlphaAttr);
+
+    const applyInstanceAlphaShader = (mat) => {
+      mat.customProgramCacheKey = () => 'instanced-alpha-pin';
+      mat.onBeforeCompile = (shader) => {
+        shader.vertexShader = 'attribute float aInstanceAlpha;\nvarying float vInstanceAlpha;\n' + shader.vertexShader;
+        shader.vertexShader = shader.vertexShader.replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nvInstanceAlpha = aInstanceAlpha;'
+        );
+        shader.fragmentShader = 'varying float vInstanceAlpha;\n' + shader.fragmentShader;
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <color_fragment>',
+          '#include <color_fragment>\ndiffuseColor.a *= vInstanceAlpha;'
+        );
+      };
+    };
+
+    const pinCoreMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 1.0,
+      side: THREE.FrontSide,
+      depthWrite: false
+    });
+    applyInstanceAlphaShader(pinCoreMat);
+
+    const pinRingMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 1.0,
+      side: THREE.FrontSide,
+      depthWrite: false
+    });
+    applyInstanceAlphaShader(pinRingMat);
+
+    const pinCoreInstanced = new THREE.InstancedMesh(flatCircleGeo, pinCoreMat, pinCount);
+    const pinRingInstanced = new THREE.InstancedMesh(flatRingGeo, pinRingMat, pinCount);
+
+    const _pinHelper = new THREE.Object3D();
+    const _pinScale = new THREE.Vector3(1, 1, 1);
+    const _pinMatrix = new THREE.Matrix4();
+    const _pinColDefault = new THREE.Color(initialDark ? 0x38bdf8 : 0x0284c7);
+    const _pinColSelected = new THREE.Color(initialDark ? 0xe0f2fe : 0x0369a1);
+    const _pinColHovered = new THREE.Color(initialDark ? 0x7dd3fc : 0x0ea5e9);
+    const _pinColDim = new THREE.Color(initialDark ? 0x475569 : 0x94a3b8);
+
+    geoRegions.forEach((region, index) => {
       const pos = latLngToVector3(region.lat, region.lng, globeRadius);
+      const anchorPos = pos.clone().multiplyScalar(1.002);
+      const normal = pos.clone().normalize();
 
-      const pinRoot = new THREE.Group();
-      pinRoot.position.copy(pos.clone().multiplyScalar(1.002));
-      pinRoot.lookAt(pos.clone().multiplyScalar(2)); // Tangent to sphere surface
+      _pinHelper.position.copy(anchorPos);
+      _pinHelper.scale.set(1, 1, 1);
+      _pinHelper.lookAt(pos.x * 2, pos.y * 2, pos.z * 2);
+      _pinHelper.updateMatrix();
 
-      // Planar solid disc
-      const pinCoreMat = new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
-        transparent: true,
-        opacity: 0.95,
-        side: THREE.DoubleSide
+      pinCoreInstanced.setMatrixAt(index, _pinHelper.matrix);
+      pinRingInstanced.setMatrixAt(index, _pinHelper.matrix);
+      pinCoreInstanced.setColorAt(index, _pinColDefault);
+      pinRingInstanced.setColorAt(index, _pinColDefault);
+
+      pinMeshesRef.current.push({
+        index,
+        region,
+        pos,
+        anchorPos,
+        quaternion: _pinHelper.quaternion.clone(),
+        normal
       });
-      const pinCoreMesh = new THREE.Mesh(flatCircleGeo, pinCoreMat);
-      pinCoreMesh.userData = { region };
-      pinRoot.add(pinCoreMesh);
-
-      // Planar pulse ring
-      const pinRingMat = new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
-        transparent: true,
-        opacity: 0.75,
-        side: THREE.DoubleSide
-      });
-      const pinRingMesh = new THREE.Mesh(flatRingGeo, pinRingMat);
-      pinRoot.add(pinRingMesh);
-
-      pinsGroup.add(pinRoot);
-      pinMeshesRef.current.push({ root: pinRoot, dot: pinCoreMesh, ring: pinRingMesh, region, pos });
     });
 
-    // 7. Raycasting & Screen-Space Magnetic Snap (28px Magnetic Radius for European Density)
+    pinCoreInstanced.instanceMatrix.needsUpdate = true;
+    pinRingInstanced.instanceMatrix.needsUpdate = true;
+    if (pinCoreInstanced.instanceColor) pinCoreInstanced.instanceColor.needsUpdate = true;
+    if (pinRingInstanced.instanceColor) pinRingInstanced.instanceColor.needsUpdate = true;
+    pinCoreInstanced.computeBoundingSphere();
+    pinRingInstanced.computeBoundingSphere();
+    pinsGroup.add(pinCoreInstanced);
+    pinsGroup.add(pinRingInstanced);
+
+    // 7. Raycasting, Scratch Vectors, & Sleep/Wake Control
     const raycaster = new THREE.Raycaster();
     const mousePos = new THREE.Vector2();
     const SNAP_RADIUS = 28;
+    const _ptrCamDir = new THREE.Vector3();
+    const _ptrScreenPos = new THREE.Vector3();
+    const _camPos = new THREE.Vector3();
+    const _screenPos = new THREE.Vector3();
+
+    const IDLE_GRACE_MS = prefersReducedMotion ? 400 : 4500;
+    const timer = new THREE.Timer();
+    timer.connect(document);
+
+    let animId = null;
+    let isSleeping = false;
+    let compiled = false;
+    let isHidden = typeof document !== 'undefined' ? document.hidden : false;
+    let isOffscreen = false;
+
+    const wakeLoop = (isUserInteraction = false) => {
+      if (isDisposed) return;
+      if (isUserInteraction) {
+        controlsRef.current.lastInteractionTime = Date.now();
+      }
+      if (isHidden || isOffscreen || !compiled) return;
+      if (isSleeping || animId === null) {
+        isSleeping = false;
+        timer.reset();
+        animId = requestAnimationFrame(animate);
+      }
+    };
+
+    const updateHoveredRegion = (nextRegion) => {
+      const nextId = nextRegion?.id ?? null;
+      const prevId = hoveredRegionRef.current?.id ?? null;
+      if (nextId !== prevId) {
+        hoveredRegionRef.current = nextRegion;
+        setHoveredRegion(nextRegion);
+        wakeLoop(false);
+      }
+    };
 
     const handlePointerDown = (e) => {
+      updateBounds();
       try { container.setPointerCapture?.(e.pointerId); } catch {}
       const c = controlsRef.current;
 
@@ -1150,14 +1455,14 @@ export default function GlobalExplorer() {
       c.velocityY = 0;
       c.lastMoveTime = performance.now();
       c.autoRotate = false;
-      c.lastInteractionTime = Date.now();
+      wakeLoop(true);
     };
 
     const handlePointerMove = (e) => {
       const c = controlsRef.current;
       if (c.isDragging) {
         const now = performance.now();
-        const dt = Math.max(1, now - c.lastMoveTime);
+        const moveDt = Math.max(1, now - c.lastMoveTime);
         const deltaX = e.clientX - c.prevMouseX;
         const deltaY = e.clientY - c.prevMouseY;
 
@@ -1167,54 +1472,54 @@ export default function GlobalExplorer() {
         c.targetPhi = Math.max(0.18, Math.min(Math.PI - 0.18, c.targetPhi - deltaY * sensitivity));
 
         // Velocity tracking for inertia throw
-        c.velocityX = (deltaX * sensitivity) / (dt / 16);
-        c.velocityY = (-deltaY * sensitivity) / (dt / 16);
+        c.velocityX = (deltaX * sensitivity) / (moveDt / 16);
+        c.velocityY = (-deltaY * sensitivity) / (moveDt / 16);
 
         c.prevMouseX = e.clientX;
         c.prevMouseY = e.clientY;
         c.lastMoveTime = now;
+        wakeLoop(true);
       }
 
-      const rect = container.getBoundingClientRect();
-      const mousePxX = e.clientX - rect.left;
-      const mousePxY = e.clientY - rect.top;
+      const mousePxX = e.clientX - bounds.left;
+      const mousePxY = e.clientY - bounds.top;
 
       // Screen-space 28px magnetic snap: projects front-facing pins onto 2D viewport
       let nearestRegion = null;
       let minScreenDist = Infinity;
-      const camPos = camera.position.clone();
+      _ptrCamDir.copy(camera.position).normalize();
 
-      pinMeshesRef.current.forEach(p => {
-        const normal = p.pos.clone().normalize();
-        const camDir = camPos.clone().normalize();
-        if (normal.dot(camDir) > 0.12) {
-          const screenPos = p.pos.clone().project(camera);
-          const sx = ((screenPos.x + 1) / 2) * rect.width;
-          const sy = ((-screenPos.y + 1) / 2) * rect.height;
+      for (let i = 0; i < pinMeshesRef.current.length; i++) {
+        const p = pinMeshesRef.current[i];
+        if (p.normal.dot(_ptrCamDir) > 0.12) {
+          _ptrScreenPos.copy(p.pos).project(camera);
+          const sx = ((_ptrScreenPos.x + 1) / 2) * bounds.width;
+          const sy = ((-_ptrScreenPos.y + 1) / 2) * bounds.height;
           const dist = Math.hypot(mousePxX - sx, mousePxY - sy);
           if (dist < minScreenDist) {
             minScreenDist = dist;
             nearestRegion = p.region;
           }
         }
-      });
+      }
 
       if (minScreenDist < SNAP_RADIUS && nearestRegion) {
-        setHoveredRegion(nearestRegion);
+        updateHoveredRegion(nearestRegion);
         container.style.cursor = 'pointer';
       } else {
-        // Fallback to 3D raycaster
-        mousePos.x = (mousePxX / rect.width) * 2 - 1;
-        mousePos.y = -(mousePxY / rect.height) * 2 + 1;
+        // Fallback to 3D raycaster against instanced core pins
+        mousePos.x = (mousePxX / bounds.width) * 2 - 1;
+        mousePos.y = -(mousePxY / bounds.height) * 2 + 1;
         raycaster.setFromCamera(mousePos, camera);
 
-        const dots = pinMeshesRef.current.map(p => p.dot);
-        const intersects = raycaster.intersectObjects(dots);
-        if (intersects.length > 0) {
-          setHoveredRegion(intersects[0].object.userData.region);
+        const intersects = raycaster.intersectObject(pinCoreInstanced, false);
+        const hitId = intersects.length > 0 ? intersects[0].instanceId : undefined;
+        const hitRegion = hitId !== undefined ? pinMeshesRef.current[hitId]?.region : null;
+        if (hitRegion) {
+          updateHoveredRegion(hitRegion);
           container.style.cursor = 'pointer';
         } else {
-          setHoveredRegion(null);
+          updateHoveredRegion(null);
           container.style.cursor = c.isDragging ? 'grabbing' : 'grab';
         }
       }
@@ -1225,45 +1530,45 @@ export default function GlobalExplorer() {
       if (c.isDragging) {
         c.isDragging = false;
         try { container.releasePointerCapture?.(e.pointerId); } catch {}
+        wakeLoop(true);
 
         // Distinguish drag from click: small travel distance = click
         const distMoved = Math.hypot(e.clientX - c.dragStartX, e.clientY - c.dragStartY);
         if (distMoved < 7) {
-          const rect = container.getBoundingClientRect();
-          const mousePxX = e.clientX - rect.left;
-          const mousePxY = e.clientY - rect.top;
+          const mousePxX = e.clientX - bounds.left;
+          const mousePxY = e.clientY - bounds.top;
 
           // Magnetic snap click
           let nearestRegion = null;
           let minScreenDist = Infinity;
-          const camPos = camera.position.clone();
+          _ptrCamDir.copy(camera.position).normalize();
 
-          pinMeshesRef.current.forEach(p => {
-            const normal = p.pos.clone().normalize();
-            const camDir = camPos.clone().normalize();
-            if (normal.dot(camDir) > 0.12) {
-              const screenPos = p.pos.clone().project(camera);
-              const sx = ((screenPos.x + 1) / 2) * rect.width;
-              const sy = ((-screenPos.y + 1) / 2) * rect.height;
+          for (let i = 0; i < pinMeshesRef.current.length; i++) {
+            const p = pinMeshesRef.current[i];
+            if (p.normal.dot(_ptrCamDir) > 0.12) {
+              _ptrScreenPos.copy(p.pos).project(camera);
+              const sx = ((_ptrScreenPos.x + 1) / 2) * bounds.width;
+              const sy = ((-_ptrScreenPos.y + 1) / 2) * bounds.height;
               const dist = Math.hypot(mousePxX - sx, mousePxY - sy);
               if (dist < minScreenDist) {
                 minScreenDist = dist;
                 nearestRegion = p.region;
               }
             }
-          });
+          }
 
           if (minScreenDist < SNAP_RADIUS && nearestRegion) {
             focusRegionRef.current?.(nearestRegion);
           } else {
-            mousePos.x = (mousePxX / rect.width) * 2 - 1;
-            mousePos.y = -(mousePxY / rect.height) * 2 + 1;
+            mousePos.x = (mousePxX / bounds.width) * 2 - 1;
+            mousePos.y = -(mousePxY / bounds.height) * 2 + 1;
             raycaster.setFromCamera(mousePos, camera);
 
-            const dots = pinMeshesRef.current.map(p => p.dot);
-            const intersects = raycaster.intersectObjects(dots);
-            if (intersects.length > 0) {
-              focusRegionRef.current?.(intersects[0].object.userData.region);
+            const intersects = raycaster.intersectObject(pinCoreInstanced, false);
+            const hitId = intersects.length > 0 ? intersects[0].instanceId : undefined;
+            const hitRegion = hitId !== undefined ? pinMeshesRef.current[hitId]?.region : null;
+            if (hitRegion) {
+              focusRegionRef.current?.(hitRegion);
             }
           }
         }
@@ -1275,7 +1580,7 @@ export default function GlobalExplorer() {
       const c = controlsRef.current;
       c.targetDist = Math.max(3.2, Math.min(7.8, c.targetDist + e.deltaY * 0.0035));
       c.autoRotate = false;
-      c.lastInteractionTime = Date.now();
+      wakeLoop(true);
     };
 
     // Touch Event Handlers for Mobile Multi-Touch Pinch-to-Zoom
@@ -1284,7 +1589,6 @@ export default function GlobalExplorer() {
 
     const handleTouchStart = (e) => {
       const c = controlsRef.current;
-      // Elastic shock absorber cushion & shockwave upon touch interruption
       const cutSpeed = Math.hypot(c.velocityX, c.velocityY);
       if (cutSpeed > 0.0008 || c.autoRotate) {
         const impulse = Math.min(0.045, 0.012 + cutSpeed * 1.6);
@@ -1299,6 +1603,7 @@ export default function GlobalExplorer() {
         touchStartDist = Math.hypot(dx, dy);
         touchStartTargetDist = controlsRef.current.targetDist;
       }
+      wakeLoop(true);
     };
 
     const handleTouchMove = (e) => {
@@ -1311,7 +1616,7 @@ export default function GlobalExplorer() {
         const c = controlsRef.current;
         c.targetDist = Math.max(3.2, Math.min(7.8, touchStartTargetDist * scale));
         c.autoRotate = false;
-        c.lastInteractionTime = Date.now();
+        wakeLoop(true);
       }
     };
 
@@ -1329,23 +1634,26 @@ export default function GlobalExplorer() {
     container.addEventListener('touchmove', handleTouchMove, { passive: false });
     container.addEventListener('touchend', handleTouchEnd);
 
-    // 8. Resize Handler with Mobile Portrait Horizontal FOV Preservation
+    // 8. Resize, Scroll, Visibility, & Intersection Observers
     const handleResize = () => {
-      if (!container || !renderer || !camera) return;
+      if (!container || !renderer || !camera || isDisposed) return;
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (w === 0 || h === 0) return;
-      const aspect = w / h;
-      camera.aspect = aspect;
-      if (aspect < 1.0) {
-        camera.fov = 2 * Math.atan(Math.tan((mobileHorizontalFov * Math.PI) / 360) / aspect) * (180 / Math.PI);
-      } else {
-        camera.fov = baseFov;
-      }
+      updateBounds();
+      const nextAspect = w / h;
+      camera.aspect = nextAspect;
+      currentBaseFov =
+        nextAspect < 1.0
+          ? 2 * Math.atan(Math.tan((mobileHorizontalFov * Math.PI) / 360) / nextAspect) * (180 / Math.PI)
+          : baseFov;
+      camera.fov = currentBaseFov;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
+      wakeLoop(false);
     };
     window.addEventListener('resize', handleResize);
+    window.addEventListener('scroll', updateBounds, { passive: true });
 
     let resizeObserver = null;
     if (typeof ResizeObserver !== 'undefined') {
@@ -1353,63 +1661,114 @@ export default function GlobalExplorer() {
       resizeObserver.observe(container);
     }
 
-    // Pre-allocated scratch vectors to eliminate garbage collection inside 60-120fps RAF loop
-    const _camPos = new THREE.Vector3();
-    const _normal = new THREE.Vector3();
-    const _screenPos = new THREE.Vector3();
+    const handleVisibilityChange = () => {
+      isHidden = document.hidden;
+      if (isHidden) {
+        if (animId !== null) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
+        isSleeping = true;
+      } else {
+        wakeLoop(false);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
-    // 9. Animation Loop (with 0.91 physics inertia decay and zero-re-render direct GPU DOM updates)
-    let animId;
-    let clock = new THREE.Clock();
+    let intersectionObserver = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          isOffscreen = !entry.isIntersecting;
+          if (isOffscreen) {
+            if (animId !== null) {
+              cancelAnimationFrame(animId);
+              animId = null;
+            }
+            isSleeping = true;
+          } else {
+            wakeLoop(false);
+          }
+        },
+        { threshold: 0.01 }
+      );
+      intersectionObserver.observe(container);
+    }
 
-    const animate = () => {
-      animId = requestAnimationFrame(animate);
-      const elapsed = clock.getElapsedTime();
-      const c = controlsRef.current;
-
-      // Resume subtle idle rotation after 7s of inactivity
-      if (!c.isDragging && Date.now() - c.lastInteractionTime > 7000) {
-        c.targetTheta -= 0.0008;
+    // 9. Frame-Rate-Independent Animation Loop with Convergence Sleep
+    function animate(timestamp) {
+      if (isDisposed || isHidden || isOffscreen) {
+        animId = null;
+        isSleeping = true;
+        return;
       }
 
-      // Smooth inertia throw decay (0.91 damping: turns naturally and comes to a full stop)
+      timer.update(timestamp);
+      const dt = Math.min(timer.getDelta(), 0.05);
+      const elapsed = timer.getElapsed();
+      const c = controlsRef.current;
+
+      // Gentle initial drift only during short settle window after mount
+      if (!prefersReducedMotion && c.autoRotate && !c.isDragging) {
+        if (Date.now() - c.lastInteractionTime < 2000) {
+          c.targetTheta -= 0.03 * dt;
+        } else {
+          c.autoRotate = false;
+        }
+      }
+
+      // Frame-rate-independent inertia throw decay
       if (!c.isDragging) {
-        c.targetTheta += c.velocityX;
-        c.targetPhi = Math.max(0.18, Math.min(Math.PI - 0.18, c.targetPhi + c.velocityY));
-        c.velocityX *= 0.91;
-        c.velocityY *= 0.91;
+        const frameScale = dt * 60;
+        c.targetTheta += c.velocityX * frameScale;
+        c.targetPhi = Math.max(0.18, Math.min(Math.PI - 0.18, c.targetPhi + c.velocityY * frameScale));
+        const throwDecay = Math.exp(-5.66 * dt);
+        c.velocityX *= throwDecay;
+        c.velocityY *= throwDecay;
         if (Math.abs(c.velocityX) < 0.0001) c.velocityX = 0;
         if (Math.abs(c.velocityY) < 0.0001) c.velocityY = 0;
       }
 
-      // Spherical Damping Interpolation
-      c.currentTheta += (c.targetTheta - c.currentTheta) * 0.085;
-      c.currentPhi += (c.targetPhi - c.currentPhi) * 0.085;
-      c.currentDist += (c.targetDist - c.currentDist) * 0.085;
+      // Spherical damping interpolation (THREE.MathUtils.damp)
+      c.currentTheta = THREE.MathUtils.damp(c.currentTheta, c.targetTheta, 5.4, dt);
+      c.currentPhi = THREE.MathUtils.damp(c.currentPhi, c.targetPhi, 5.4, dt);
+      c.currentDist = THREE.MathUtils.damp(c.currentDist, c.targetDist, 5.4, dt);
+      if (Math.abs(c.targetTheta - c.currentTheta) <= 1e-4) c.currentTheta = c.targetTheta;
+      if (Math.abs(c.targetPhi - c.currentPhi) <= 1e-4) c.currentPhi = c.targetPhi;
+      if (Math.abs(c.targetDist - c.currentDist) <= 1e-4) c.currentDist = c.targetDist;
 
-      // Dynamic Kinetic FOV Kick proportional to transit angular speed
+      // Dynamic Kinetic FOV Kick preserving portrait currentBaseFov; conditional projection update
       const angSpeed = Math.hypot(c.targetTheta - c.currentTheta, c.targetPhi - c.currentPhi);
-      const targetFov = baseFov + Math.min(3.8, angSpeed * 22);
-      camera.fov += (targetFov - camera.fov) * 0.12;
-      camera.updateProjectionMatrix();
+      const targetFov = currentBaseFov + (prefersReducedMotion ? 0 : Math.min(3.8, angSpeed * 22));
+      const nextFov = THREE.MathUtils.damp(camera.fov, targetFov, 7.7, dt);
+      if (Math.abs(nextFov - camera.fov) > 1e-4) {
+        camera.fov = nextFov;
+        camera.updateProjectionMatrix();
+      } else if (camera.fov !== targetFov) {
+        camera.fov = targetFov;
+        camera.updateProjectionMatrix();
+      }
 
       // Damped harmonic oscillator for interruption squash & elastic rebound
       if (c.interruptSquash !== 1.0 || c.interruptVelocity !== 0) {
+        const step = dt * 60;
         const k = 0.28;
-        const d = 0.74;
+        const d = Math.pow(0.74, step);
         const delta = 1.0 - c.interruptSquash;
-        c.interruptVelocity = (c.interruptVelocity + delta * k) * d;
-        c.interruptSquash += c.interruptVelocity;
+        c.interruptVelocity = (c.interruptVelocity + delta * k * step) * d;
+        c.interruptSquash += c.interruptVelocity * step;
         if (Math.abs(1.0 - c.interruptSquash) < 0.0004 && Math.abs(c.interruptVelocity) < 0.0004) {
           c.interruptSquash = 1.0;
           c.interruptVelocity = 0;
         }
-        globeGroup.scale.set(c.interruptSquash, c.interruptSquash, c.interruptSquash);
+        globeGroup.scale.setScalar(c.interruptSquash);
       }
 
       // Interruption Shockwave Ripple Animation
       if (shockwaveState.active) {
-        shockwaveState.progress += 0.045; // ~22 frames (~360ms)
+        shockwaveState.progress += dt * 2.7;
         if (shockwaveState.progress >= 1.0) {
           shockwaveState.active = false;
           shockwaveMesh.visible = false;
@@ -1417,9 +1776,8 @@ export default function GlobalExplorer() {
           shockwaveMesh.visible = true;
           const p = shockwaveState.progress;
           const s = 1.0 + p * 0.38;
-          shockwaveMesh.scale.set(s, s, s);
-          const alpha = (1 - p) * (1 - p) * 0.85 * shockwaveState.intensity;
-          shockwaveMat.opacity = alpha;
+          shockwaveMesh.scale.setScalar(s);
+          shockwaveMat.opacity = (1 - p) * (1 - p) * 0.85 * shockwaveState.intensity;
           shockwaveMesh.quaternion.copy(camera.quaternion);
         }
       }
@@ -1428,21 +1786,24 @@ export default function GlobalExplorer() {
       if (airBrakeRef.active) {
         if (Date.now() - airBrakeRef.lastActiveTime > 450 && Math.hypot(c.velocityX, c.velocityY) < 0.0003) {
           airBrakeRef.active = false;
-          setIsAirBrakeActive(false);
+          if (airBrakeUiActiveRef.current) {
+            airBrakeUiActiveRef.current = false;
+            setIsAirBrakeActive(false);
+          }
         }
       }
 
       if (airBrakeRef.active) {
-        airBrakeRef.opacity = Math.min(1.0, airBrakeRef.opacity + 0.14);
+        airBrakeRef.opacity = Math.min(1.0, airBrakeRef.opacity + dt * 8.4);
       } else {
-        airBrakeRef.opacity = Math.max(0.0, airBrakeRef.opacity - 0.08);
+        airBrakeRef.opacity = Math.max(0.0, airBrakeRef.opacity - dt * 4.8);
       }
 
       if (airBrakeRef.opacity > 0.01) {
         airBrakeGroup.visible = true;
         airBrakeGroup.quaternion.copy(camera.quaternion);
-        abRing1.rotation.z += 0.035;
-        abRing2.rotation.z -= 0.026;
+        abRing1.rotation.z += dt * 2.1;
+        abRing2.rotation.z -= dt * 1.56;
         const pulse = 0.65 + 0.35 * Math.sin(elapsed * 12);
         abRing1Mat.opacity = airBrakeRef.opacity * 0.75 * pulse;
         abRing2Mat.opacity = airBrakeRef.opacity * 0.45 * pulse;
@@ -1457,42 +1818,67 @@ export default function GlobalExplorer() {
       camera.position.set(cx, cy, cz);
       camera.lookAt(0, 0, 0);
 
-      // Animate flying pulses along cultural arcs
-      arcPulseMeshes.forEach(({ mesh, curve, offset }) => {
-        const t = (elapsed * 0.16 + offset) % 1.0;
-        const pt = curve.getPoint(t);
-        mesh.position.copy(pt);
-        const pScale = 1.0 + 0.4 * Math.sin(t * Math.PI);
-        mesh.scale.set(pScale, pScale, pScale);
-      });
+      // Update particle shimmer shader time
+      if (particleMat.userData.shader) {
+        particleMat.userData.shader.uniforms.uTime.value = prefersReducedMotion ? 0 : elapsed;
+      }
+
+      // Animate instanced flying pulses along cultural arcs (zero allocations)
+      for (let i = 0; i < arcRoutes.length; i++) {
+        const { curve, offset } = arcRoutes[i];
+        const t = prefersReducedMotion ? offset : (elapsed * 0.16 + offset) % 1.0;
+        curve.getPoint(t, _pulsePos);
+        const s = 0.85 + 0.55 * Math.sin(t * Math.PI);
+        _pulseScale.setScalar(s);
+        _pulseMatrix.compose(_pulsePos, _identityQuat, _pulseScale);
+        pulseInstanced.setMatrixAt(i, _pulseMatrix);
+      }
+      pulseInstanced.instanceMatrix.needsUpdate = true;
 
       // Atmospheric halo subtle drift
-      haloMesh.rotation.y = elapsed * 0.012;
+      haloMesh.rotation.y = prefersReducedMotion ? 0 : elapsed * 0.012;
 
-      // Pulse wave ring animation on planar pins
+      // Instanced Pin Pulse & Highlight (O(1) era lookup via memoized Set)
       const currentSelected = selectedRegionRef.current;
       const currentHovered = hoveredRegionRef.current;
-      const currentYearRange = activeYearRangeRef.current;
-      const isEraFiltered = currentYearRange[0] > 300 || currentYearRange[1] < 2020;
+      const eraMatchSet = eraMatchingRegionIdsRef.current;
+      const dark = isDarkRef.current;
 
-      pinMeshesRef.current.forEach(({ dot, ring, region }) => {
-        const isSel = currentSelected?.id === region.id;
-        const isHov = currentHovered?.id === region.id;
-        const hasMatching = !isEraFiltered || region.artworks.some(w => isArtworkInEra(w, currentYearRange));
+      _pinColDefault.setHex(dark ? 0x38bdf8 : 0x0284c7);
+      _pinColSelected.setHex(dark ? 0xe0f2fe : 0x0369a1);
+      _pinColHovered.setHex(dark ? 0x7dd3fc : 0x0ea5e9);
+      _pinColDim.setHex(dark ? 0x475569 : 0x94a3b8);
+
+      for (let i = 0; i < pinMeshesRef.current.length; i++) {
+        const item = pinMeshesRef.current[i];
+        const isSel = currentSelected?.id === item.region.id;
+        const isHov = currentHovered?.id === item.region.id;
+        const hasMatching = !eraMatchSet || eraMatchSet.has(item.region.id);
 
         const baseScale = isSel ? 1.6 : isHov ? 1.3 : hasMatching ? 1.0 : 0.45;
-        const wave = hasMatching ? (1 + 0.35 * Math.sin(elapsed * 4 + region.lat)) : 1.0;
-        ring.scale.set(baseScale * wave, baseScale * wave, 1);
-        ring.material.opacity = !hasMatching ? 0.12 : isSel ? 0.95 : isHov ? 0.85 : 0.55;
-        if (dot?.material) {
-          dot.material.opacity = !hasMatching ? 0.2 : 0.95;
-        }
-      });
+        const wave = !prefersReducedMotion && hasMatching ? 1 + 0.35 * Math.sin(elapsed * 4 + item.region.lat) : 1.0;
 
-      // Zero-React-Re-render City Labels: Direct GPU DOM Updates via translate3d
+        _pinScale.set(baseScale * wave, baseScale * wave, 1);
+        _pinMatrix.compose(item.anchorPos, item.quaternion, _pinScale);
+        pinRingInstanced.setMatrixAt(i, _pinMatrix);
+
+        ringAlphaArray[i] = !hasMatching ? 0.12 : isSel ? 0.95 : isHov ? 0.85 : 0.55;
+        coreAlphaArray[i] = !hasMatching ? 0.2 : 0.95;
+
+        const pinCol = !hasMatching ? _pinColDim : isSel ? _pinColSelected : isHov ? _pinColHovered : _pinColDefault;
+        pinCoreInstanced.setColorAt(i, pinCol);
+        pinRingInstanced.setColorAt(i, pinCol);
+      }
+      coreAlphaAttr.needsUpdate = true;
+      ringAlphaAttr.needsUpdate = true;
+      pinRingInstanced.instanceMatrix.needsUpdate = true;
+      if (pinCoreInstanced.instanceColor) pinCoreInstanced.instanceColor.needsUpdate = true;
+      if (pinRingInstanced.instanceColor) pinRingInstanced.instanceColor.needsUpdate = true;
+
+      // Zero-React-Re-render City Labels: Direct GPU DOM Updates via cached bounds
       const doms = cityLabelDomsRef.current;
-      const w = container.clientWidth;
-      const h = container.clientHeight;
+      const w = bounds.width;
+      const h = bounds.height;
       const dist = c.currentDist;
       const zoomOpacity = Math.max(0, Math.min(1, (5.6 - dist) / 1.4));
 
@@ -1508,15 +1894,14 @@ export default function GlobalExplorer() {
           continue;
         }
 
-        _normal.copy(item.pos).normalize();
-        const dot = _normal.dot(_camPos);
+        const dot = item.normal.dot(_camPos);
 
         if (dot > 0.12) {
           _screenPos.copy(item.pos).project(camera);
           const sx = ((_screenPos.x + 1) / 2) * w;
           const sy = ((-_screenPos.y + 1) / 2) * h;
           const edgeFade = Math.min(1, Math.max(0, (dot - 0.12) / 0.25));
-          const hasMatchingInEra = !isEraFiltered || item.region.artworks.some(w => isArtworkInEra(w, currentYearRange));
+          const hasMatchingInEra = !eraMatchSet || eraMatchSet.has(item.region.id);
           const eraMultiplier = hasMatchingInEra ? 1.0 : 0.25;
           const finalOpacity = Math.round((zoomOpacity * edgeFade * eraMultiplier) * 100) / 100;
 
@@ -1534,12 +1919,111 @@ export default function GlobalExplorer() {
       }
 
       renderer.render(scene, camera);
+
+      const settled =
+        !c.autoRotate &&
+        !c.isDragging &&
+        c.velocityX === 0 &&
+        c.velocityY === 0 &&
+        Math.abs(c.targetTheta - c.currentTheta) <= 1e-4 &&
+        Math.abs(c.targetPhi - c.currentPhi) <= 1e-4 &&
+        Math.abs(c.targetDist - c.currentDist) <= 1e-4 &&
+        Math.abs(targetFov - camera.fov) <= 1e-3 &&
+        c.interruptSquash === 1.0 &&
+        c.interruptVelocity === 0 &&
+        !shockwaveState.active &&
+        !airBrakeRef.active &&
+        airBrakeRef.opacity <= 0.01;
+
+      const idleElapsed = Date.now() - c.lastInteractionTime;
+      if (isDisposed || isHidden || isOffscreen || (settled && idleElapsed >= IDLE_GRACE_MS)) {
+        animId = null;
+        isSleeping = true;
+      } else {
+        animId = requestAnimationFrame(animate);
+      }
+    }
+
+    // Store handles for decoupled theme updates & state wakeups
+    sceneHandlesRef.current = {
+      renderer,
+      ambientLight,
+      dirLight1,
+      dirLight2,
+      hemiLight,
+      coreMat,
+      fresnelInnerMat,
+      fresnelOuterMat,
+      particleMat,
+      particleGeo,
+      particleColors,
+      particleKinds,
+      activeParticleCount,
+      applyParticleKindColor,
+      haloMat,
+      arcLineMat,
+      pulseMat,
+      starsMat,
+      shockwaveMat,
+      abRing1Mat,
+      abRing2Mat,
+      pinCoreInstanced,
+      pinRingInstanced,
+      wakeLoop
     };
 
-    animate();
+    // Step 2: Asynchronously load NASA specular high-res texture to refine coastlines & oceanic roughness
+    const specularImg = new Image();
+    specularImg.crossOrigin = 'anonymous';
+    specularImg.onload = () => {
+      if (isDisposed) return;
+      sCtx.drawImage(specularImg, 0, 0, 1024, 512);
+      const detailedData = sCtx.getImageData(0, 0, 1024, 512).data;
+      computeParticles(detailedData, 1024, 512);
+
+      // Update oceanRoughnessTex in-place (inverted luminance -> glossy ocean, matte land)
+      const rImage = rCtx.createImageData(1024, 512);
+      const dst = rImage.data;
+      for (let i = 0; i < detailedData.length; i += 4) {
+        const lum = (detailedData[i] * 0.299 + detailedData[i + 1] * 0.587 + detailedData[i + 2] * 0.114) / 255;
+        const v = Math.round(235 - lum * 145);
+        dst[i] = v;
+        dst[i + 1] = v;
+        dst[i + 2] = v;
+        dst[i + 3] = 255;
+      }
+      rCtx.putImageData(rImage, 0, 0);
+      oceanRoughnessTex.needsUpdate = true;
+      wakeLoop(false);
+    };
+    specularImg.onerror = () => {
+      // Offline polygon fallback remains active
+    };
+    specularImg.src = getAssetUrl('textures/earth_specular_2048.jpg');
+
+    // Pre-compile all shader programs asynchronously before first render
+    (async () => {
+      try {
+        await renderer.compileAsync(scene, camera);
+      } catch {
+        // Graceful fallback
+      }
+      if (isDisposed) return;
+      compiled = true;
+      wakeLoop(false);
+    })();
 
     return () => {
-      cancelAnimationFrame(animId);
+      isDisposed = true;
+      specularImg.onload = null;
+      specularImg.onerror = null;
+
+      if (animId !== null) {
+        cancelAnimationFrame(animId);
+        animId = null;
+      }
+      timer.dispose();
+
       container.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
@@ -1548,7 +2032,10 @@ export default function GlobalExplorer() {
       container.removeEventListener('touchmove', handleTouchMove);
       container.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', updateBounds);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (resizeObserver) resizeObserver.disconnect();
+      if (intersectionObserver) intersectionObserver.disconnect();
 
       // WebGL Memory Cleanup
       if (renderer.domElement && container.contains(renderer.domElement)) {
@@ -1556,29 +2043,108 @@ export default function GlobalExplorer() {
       }
       coreGeo.dispose();
       coreMat.dispose();
+      fresnelGeo.dispose();
+      fresnelInnerMat.dispose();
+      fresnelOuterMat.dispose();
       particleGeo.dispose();
       particleMat.dispose();
       glowTex.dispose();
+      oceanRoughnessTex.dispose();
       haloGeo.dispose();
       haloMat.dispose();
+      arcGeo.dispose();
+      arcLineMat.dispose();
       pulseGeo.dispose();
       pulseMat.dispose();
+      pulseInstanced.dispose();
       shockwaveGeo.dispose();
       shockwaveMat.dispose();
       abRing1Geo.dispose();
       abRing1Mat.dispose();
       abRing2Geo.dispose();
       abRing2Mat.dispose();
-      arcGroup.children.forEach(child => {
-        child.geometry?.dispose();
-        child.material?.dispose();
-      });
       starsGeo.dispose();
       starsMat.dispose();
       flatCircleGeo.dispose();
       flatRingGeo.dispose();
+      pinCoreMat.dispose();
+      pinRingMat.dispose();
+      pinCoreInstanced.dispose();
+      pinRingInstanced.dispose();
       renderer.dispose();
+
+      sceneRef.current = null;
+      rendererRef.current = null;
+      cameraRef.current = null;
+      globeRef.current = null;
+      pinsGroupRef.current = null;
+      pinMeshesRef.current = [];
+      triggerShockwaveRef.current = null;
+      sceneHandlesRef.current = null;
     };
+  }, []);
+
+  // Lightweight Theme Update Effect (Updates scene in-place without destroying WebGL context)
+  useEffect(() => {
+    isDarkRef.current = isDark;
+    const h = sceneHandlesRef.current;
+    if (!h) return;
+
+    h.renderer.toneMappingExposure = isDark ? 1.45 : 1.32;
+    h.ambientLight.intensity = isDark ? 0.55 : 0.85;
+    h.dirLight1.intensity = isDark ? 2.6 : 2.4;
+    h.dirLight2.color.setHex(isDark ? 0x38bdf8 : 0x7dd3fc);
+    h.dirLight2.intensity = isDark ? 1.8 : 1.5;
+    h.hemiLight.intensity = isDark ? 0.65 : 0.95;
+
+    h.coreMat.color.setHex(isDark ? 0x060d1b : 0x0f2342);
+    h.coreMat.emissive.setHex(isDark ? 0x020814 : 0x071426);
+    h.coreMat.emissiveIntensity = isDark ? 0.25 : 0.20;
+
+    h.fresnelInnerMat.uniforms.uColorInner.value.setHex(isDark ? 0x0ea5e9 : 0x0284c7);
+    h.fresnelInnerMat.uniforms.uColorOuter.value.setHex(isDark ? 0x7dd3fc : 0x38bdf8);
+    h.fresnelInnerMat.uniforms.uIntensity.value = isDark ? 0.58 : 0.42;
+
+    h.fresnelOuterMat.uniforms.uColor.value.setHex(isDark ? 0x38bdf8 : 0x0ea5e9);
+    h.fresnelOuterMat.uniforms.uIntensity.value = isDark ? 0.42 : 0.28;
+
+    h.particleMat.size = isDark ? 0.040 : 0.034;
+    h.particleMat.opacity = isDark ? 0.96 : 0.90;
+    const nextParticleBlending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+    if (h.particleMat.blending !== nextParticleBlending) {
+      h.particleMat.blending = nextParticleBlending;
+      h.particleMat.needsUpdate = true;
+    }
+
+    const tmp = new THREE.Color();
+    for (let i = 0; i < h.activeParticleCount; i++) {
+      h.applyParticleKindColor(h.particleKinds[i], isDark, tmp);
+      const i3 = i * 3;
+      h.particleColors[i3] = tmp.r;
+      h.particleColors[i3 + 1] = tmp.g;
+      h.particleColors[i3 + 2] = tmp.b;
+    }
+    h.particleGeo.attributes.color.needsUpdate = true;
+
+    h.haloMat.color.setHex(isDark ? 0x38bdf8 : 0x0284c7);
+    h.haloMat.opacity = isDark ? 0.12 : 0.07;
+
+    h.arcLineMat.color.setHex(isDark ? 0x38bdf8 : 0x0284c7);
+    h.arcLineMat.opacity = isDark ? 0.22 : 0.16;
+    const nextArcBlending = isDark ? THREE.AdditiveBlending : THREE.NormalBlending;
+    if (h.arcLineMat.blending !== nextArcBlending) {
+      h.arcLineMat.blending = nextArcBlending;
+      h.arcLineMat.needsUpdate = true;
+    }
+
+    h.pulseMat.color.setHex(isDark ? 0x38bdf8 : 0x0284c7);
+    h.starsMat.color.setHex(isDark ? 0x94a3b8 : 0xcbd5e1);
+    h.starsMat.opacity = isDark ? 0.15 : 0.08;
+    h.shockwaveMat.color.setHex(isDark ? 0x38bdf8 : 0x0284c7);
+    h.abRing1Mat.color.setHex(isDark ? 0x38bdf8 : 0x0ea5e9);
+    h.abRing2Mat.color.setHex(isDark ? 0x60a5fa : 0x2563eb);
+
+    h.wakeLoop(false);
   }, [isDark]);
 
   // Precompute stats (regions and total artworks) for each European country
@@ -1734,7 +2300,6 @@ export default function GlobalExplorer() {
             onGestureAction={handleGestureAction}
             isRegionSelected={Boolean(selectedRegion)}
             isEuropeCountrySelect={isEurope && europeNavMode === 'country_select'}
-            selectedRegion={selectedRegion}
             isDark={isDark}
             rotationSensitivity={rotationSensitivity}
             onRotationSensitivityChange={setRotationSensitivity}
@@ -1794,18 +2359,6 @@ export default function GlobalExplorer() {
                   : `${selectedRegion.artworksCount} 件核心展品`}
               </span>
             </div>
-
-            <div className="globe-pill globe-pill-desktop-hint" style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
-              <span>
-                {isEurope && europeNavMode === 'country_select'
-                  ? '✋ 上/下翻选国 · ✊ 握拳进入 · 4️⃣ 做数字4退出返回地球仪'
-                  : '🖱️ 鼠标拖拽/滚轮/磁吸 · 📷 手势 (✋拨转 · 🤏张开放大 · 👌捏合缩小 · ✊握拳选中)'}
-              </span>
-            </div>
-
-            <div className="globe-pill globe-pill-mobile-hint" style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-              <span>👆 单指滑动旋转 · 双指捏合缩放</span>
-            </div>
           </div>
 
           {/* 4D Spatiotemporal Era Scrubber (1400 - 1980) */}
@@ -1841,13 +2394,10 @@ export default function GlobalExplorer() {
                 style={{ borderRadius: 'var(--radius-pill)', padding: '3px 10px', fontSize: '0.72rem', marginBottom: '8px', gap: '4px', alignSelf: 'flex-start' }}
               >
                 <ArrowLeft size={12} />
-                <span>◂ 退出国家选择 · 返回地球仪 (手势 4️⃣)</span>
+                <span>返回地球仪</span>
               </button>
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                <span className="chip chip-blue" style={{ fontSize: '0.72rem' }}>
-                  🇪🇺 欧洲艺术与建筑文化区
-                </span>
                 <span style={{ fontSize: '0.76rem', color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>
                   Europe Cultural Spheres
                 </span>
@@ -1857,16 +2407,9 @@ export default function GlobalExplorer() {
                 欧洲艺术与建筑文化区
               </h2>
 
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', lineHeight: '1.55', margin: '0 0 0.45rem 0' }}>
-                欧洲重镇与代表作高度密集。请通过手掌上下翻动或鼠标直接选择国家与地区，深入研读：
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', lineHeight: '1.55', margin: '0 0 0.25rem 0' }}>
+                欧洲艺术重镇与建筑地标按国家文化圈分布。
               </p>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 10px', background: 'var(--bg-subtle)', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-subtle)' }}>
-                <span style={{ fontSize: '0.74rem', color: 'var(--accent-blue)', fontWeight: 650 }}>💡 手势导航：</span>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                  手掌向上翻（上一国）/ 向下翻（下一国）· 再次握拳确认进入
-                </span>
-              </div>
             </div>
 
             {/* Scrollable European Country Cards List */}
@@ -1878,7 +2421,6 @@ export default function GlobalExplorer() {
                     key={country.id}
                     id={`europe-country-${country.id}`}
                     className={`europe-country-card ${isActive ? 'active' : ''}`}
-                    whileHover={{ scale: 1.015, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
                     whileTap={{ scale: 0.985 }}
                     onClick={() => {
                       focusCountryByIndex(idx);
@@ -1898,7 +2440,7 @@ export default function GlobalExplorer() {
                           {country.nameEn}
                         </span>
                       </div>
-                      <span className="chip chip-outline" style={{ fontSize: '0.68rem', padding: '1px 6px' }}>
+                      <span style={{ fontSize: '0.7rem', color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>
                         {country.regions.length} 重镇 · {country.totalArtworksCount} 杰作
                       </span>
                     </div>
@@ -1948,14 +2490,14 @@ export default function GlobalExplorer() {
                   style={{ borderRadius: 'var(--radius-pill)', padding: '3px 10px', fontSize: '0.72rem', marginBottom: '8px', gap: '5px', alignSelf: 'flex-start' }}
                 >
                   <Layers size={12} style={{ color: 'var(--accent-blue)' }} />
-                  <span>🇪🇺 进入欧洲国家选择 (或旋转至欧洲握拳进入下一页)</span>
+                  <span>按国家浏览欧洲文化区</span>
                   <ChevronRight size={12} />
                 </button>
               )}
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                <span className="chip chip-blue" style={{ fontSize: '0.72rem' }}>
-                  <MapPin size={11} /> {selectedRegion.countryZh} · {selectedRegion.nameZh}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.74rem', color: 'var(--text-secondary)', fontWeight: 550 }}>
+                  <MapPin size={11} style={{ color: 'var(--accent-blue)' }} /> {selectedRegion.countryZh} · {selectedRegion.nameZh}
                 </span>
                 <span style={{ fontSize: '0.76rem', color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>
                   {selectedRegion.nameEn}
@@ -2017,12 +2559,9 @@ export default function GlobalExplorer() {
               )}
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '0.45rem' }}>
-                <span className="chip chip-outline" style={{ fontSize: '0.7rem' }}>
-                  <Layers size={10} />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.74rem', color: 'var(--text-tertiary)' }}>
+                  <Layers size={11} />
                   <span>{selectedRegion.artworksCount} 件代表地标</span>
-                </span>
-                <span style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)' }}>
-                  点击卡片研读高清图像与考点解析
                 </span>
               </div>
             </div>
@@ -2034,7 +2573,6 @@ export default function GlobalExplorer() {
                   key={item.id}
                   className="inspector-artwork-card"
                   style={{ opacity: isEraActive && !item.isMatchingEra ? 0.45 : 1 }}
-                  whileHover={{ y: -3, transition: { type: 'spring', stiffness: 400, damping: 25 } }}
                   whileTap={{ scale: 0.985 }}
                 >
                   {/* Artwork Image Frame */}
@@ -2070,7 +2608,7 @@ export default function GlobalExplorer() {
 
                     {item.knowledgePoints?.[0] && (
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-subtle)', padding: '5px 8px', borderRadius: '6px', lineHeight: '1.45', marginBottom: '0.65rem' }}>
-                        💡 {item.knowledgePoints[0]}
+                        {item.knowledgePoints[0]}
                       </div>
                     )}
                   </div>

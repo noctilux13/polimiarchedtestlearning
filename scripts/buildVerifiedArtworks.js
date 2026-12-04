@@ -1,7 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import https from 'https';
-import http from 'http';
 import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -693,7 +691,7 @@ async function checkOrDownloadImage(artworkId, item, cacheDir) {
           source_id: 'local_verified',
           status: 'verified'
         };
-      } catch (err) {}
+      } catch {}
     }
   }
 

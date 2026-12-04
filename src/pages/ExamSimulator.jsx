@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useContext, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { questionBankService } from '../services/questionBankService';
 import { generateSocraticQuestionAnalysis } from '../services/aiService';
-import { AppContext } from '../context/AppContext';
-import MouseSpotlight from '../components/MouseSpotlight';
+import { AppContext } from '../context/appContextValue';
+import { getAssetUrl } from '../utils/assetUrl';
 import {
   Clock,
   Flag,
@@ -25,13 +25,26 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const EASE = [0.16, 1, 0.3, 1];
+const EASE = [0.23, 1, 0.32, 1];
 const EXAM_DURATION_SECONDS = 30 * 60; // 30 minutes for 20 questions
 const TOTAL_EXAM_QUESTIONS = 20;
 
 export default function ExamSimulator() {
   const { language, archedTrack, recordExamAttempt } = useContext(AppContext);
   const isZh = !language || language.startsWith('zh');
+  const shouldReduceMotion = useReducedMotion();
+  const [canHover, setCanHover] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setCanHover(mql.matches);
+    const onChange = (e) => setCanHover(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
 
   // Exam Stages: 'config' | 'in_progress' | 'submitted'
   const [examStage, setExamStage] = useState('config');
@@ -47,6 +60,18 @@ export default function ExamSimulator() {
   const [timeLeftSeconds, setTimeLeftSeconds] = useState(EXAM_DURATION_SECONDS);
   const [examResult, setExamResult] = useState(null);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [failedImageKey, setFailedImageKey] = useState(null);
+
+  useEffect(() => {
+    if (!showSubmitModal) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setShowSubmitModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showSubmitModal]);
   const [reviewFilter, setReviewFilter] = useState('all'); // 'all' | 'incorrect' | 'omitted' | 'flagged'
   const [socraticNotes, setSocraticNotes] = useState({}); // { [questionId]: string }
   const [socraticLoadingId, setSocraticLoadingId] = useState(null);
@@ -78,6 +103,7 @@ export default function ExamSimulator() {
     setExamResult(null);
     setShowSubmitModal(false);
     setReviewFilter('all');
+    setFailedImageKey(null);
     setExamStage('in_progress');
   };
 
@@ -221,6 +247,7 @@ export default function ExamSimulator() {
     const examRecord = {
       date: result.date,
       score: result.score,
+      rawScore: result.score,
       maxScore: result.maxScore,
       percentage: result.percentage,
       totalQuestions: TOTAL_EXAM_QUESTIONS,
@@ -284,11 +311,10 @@ export default function ExamSimulator() {
   // ==========================================
   if (examStage === 'config') {
     return (
-      <MouseSpotlight>
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: EASE }}
+      <motion.div
+        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: EASE }}
           className="container"
           style={{ maxWidth: '780px', padding: '2rem 1.5rem' }}
         >
@@ -311,7 +337,7 @@ export default function ExamSimulator() {
             {/* Exam Parameters Overview */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.2rem', marginBottom: '2.2rem' }}>
               <div style={{ backgroundColor: 'var(--bg-subtle)', padding: '1.25rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-hairline)' }}>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', textTransform: 'uppercase', marginBottom: '0.4rem', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.4rem', fontWeight: 600 }}>
                   {isZh ? '考题规模' : 'Question Count'}
                 </div>
                 <div style={{ fontSize: '1.5rem', fontWeight: 650, color: 'var(--text-primary)', fontFamily: 'var(--font-serif)' }}>
@@ -323,7 +349,7 @@ export default function ExamSimulator() {
               </div>
 
               <div style={{ backgroundColor: 'var(--bg-subtle)', padding: '1.25rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-hairline)' }}>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', textTransform: 'uppercase', marginBottom: '0.4rem', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.4rem', fontWeight: 600 }}>
                   {isZh ? '考试限时' : 'Time Limit'}
                 </div>
                 <div style={{ fontSize: '1.5rem', fontWeight: 650, color: 'var(--text-primary)', fontFamily: 'var(--font-serif)' }}>
@@ -335,7 +361,7 @@ export default function ExamSimulator() {
               </div>
 
               <div style={{ backgroundColor: 'var(--bg-subtle)', padding: '1.25rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-hairline)' }}>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)', textTransform: 'uppercase', marginBottom: '0.4rem', fontWeight: 600 }}>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '0.4rem', fontWeight: 600 }}>
                   {isZh ? '官方计分制' : 'Official Scoring Model'}
                 </div>
                 <div style={{ fontSize: '1.35rem', fontWeight: 650, color: 'var(--accent-terracotta)', fontFamily: 'var(--font-mono)' }}>
@@ -350,7 +376,7 @@ export default function ExamSimulator() {
             {/* CISIA Format & Scoring Mode Selectors */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1.8rem' }}>
               <div style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-hairline)', borderRadius: 'var(--radius-sm)', padding: '1rem 1.2rem' }}>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', textTransform: 'uppercase', fontWeight: 600, marginBottom: '0.6rem' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 600, marginBottom: '0.6rem' }}>
                   {isZh ? '选项规格 (Option Format)' : 'Option Format'}
                 </div>
                 <div style={{ display: 'flex', gap: '6px' }}>
@@ -374,7 +400,7 @@ export default function ExamSimulator() {
               </div>
 
               <div style={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-hairline)', borderRadius: 'var(--radius-sm)', padding: '1rem 1.2rem' }}>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', textTransform: 'uppercase', fontWeight: 600, marginBottom: '0.6rem' }}>
+                <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 600, marginBottom: '0.6rem' }}>
                   {isZh ? '评分标准 (Scoring Scale)' : 'Scoring Scale'}
                 </div>
                 <div style={{ display: 'flex', gap: '6px' }}>
@@ -417,8 +443,8 @@ export default function ExamSimulator() {
               <motion.button
                 className="btn btn-primary"
                 onClick={handleStartExam}
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.97 }}
+                whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.16, ease: EASE } } : undefined}
+                whileTap={!shouldReduceMotion ? { scale: 0.985 } : undefined}
                 style={{ borderRadius: 'var(--radius-pill)', padding: '0.85rem 2.8rem', fontSize: '1.05rem', fontWeight: 600 }}
               >
                 <Clock size={16} /> {isZh ? '开始 ARCHED 全真模考' : 'Start ARCHED Exam'}
@@ -426,7 +452,6 @@ export default function ExamSimulator() {
             </div>
           </div>
         </motion.div>
-      </MouseSpotlight>
     );
   }
 
@@ -446,6 +471,11 @@ export default function ExamSimulator() {
     const rawOptionsZh = currentQ.optionsZh || currentQ.options || [];
     const rawOptionsEn = currentQ.optionsEn || currentQ.options || [];
     const activeOptions = isZh ? rawOptionsZh : (rawOptionsEn.length ? rawOptionsEn : rawOptionsZh);
+
+    const primaryImageUrl = getAssetUrl(currentQ.image || currentQ.fallbackImage || '');
+    const fallbackImageUrl = getAssetUrl(currentQ.fallbackImage || '');
+    const imageKey = `${currentQ.id}:${primaryImageUrl}`;
+    const showImage = Boolean(primaryImageUrl) && failedImageKey !== imageKey;
 
     return (
       <div className="container" style={{ maxWidth: '1100px', padding: '1.5rem 1rem' }}>
@@ -520,9 +550,9 @@ export default function ExamSimulator() {
           {/* Question Card */}
           <motion.div
             key={currentIdx}
-            initial={{ opacity: 0, x: 10 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.24, ease: EASE }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: 8 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, x: 0 }}
+            transition={{ duration: 0.18, ease: EASE }}
             className="card-editorial"
             style={{ padding: '2rem' }}
           >
@@ -555,7 +585,7 @@ export default function ExamSimulator() {
             </div>
 
             {/* Visual Stimulus Image (if available) */}
-            {(currentQ.image || currentQ.fallbackImage) && (
+            {showImage && (
               <div
                 style={{
                   height: '240px',
@@ -571,13 +601,21 @@ export default function ExamSimulator() {
                 }}
               >
                 <img
-                  src={currentQ.image || currentQ.fallbackImage}
+                  key={imageKey}
+                  src={primaryImageUrl}
                   alt={currentQ.questionEn || 'Visual question'}
                   style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+                  onLoad={(e) => {
+                    delete e.currentTarget.dataset.fallbackTried;
+                  }}
                   onError={(e) => {
-                    if (currentQ.fallbackImage && e.target.src !== currentQ.fallbackImage) {
-                      e.target.src = currentQ.fallbackImage;
+                    const img = e.currentTarget;
+                    if (!img.dataset.fallbackTried && fallbackImageUrl && fallbackImageUrl !== primaryImageUrl) {
+                      img.dataset.fallbackTried = '1';
+                      img.src = fallbackImageUrl;
+                      return;
                     }
+                    setFailedImageKey(imageKey);
                   }}
                 />
               </div>
@@ -606,7 +644,7 @@ export default function ExamSimulator() {
                       border: isSelected ? '2px solid var(--accent-blue)' : '1px solid var(--border-subtle)',
                       backgroundColor: isSelected ? 'var(--accent-blue-subtle)' : 'var(--bg-surface)',
                       opacity: isEliminated ? 0.45 : 1,
-                      transition: 'opacity 0.16s ease, border-color 0.15s ease, background-color 0.15s ease'
+                      transition: 'opacity 160ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out)'
                     }}
                   >
                     <button
@@ -642,7 +680,7 @@ export default function ExamSimulator() {
                         borderRadius: 'var(--radius-xs)',
                         border: '1px solid var(--border-hairline)',
                         backgroundColor: isEliminated ? 'var(--bg-muted)' : 'transparent',
-                        color: isEliminated ? 'var(--text-primary)' : 'var(--text-tertiary)',
+                        color: isEliminated ? 'var(--text-primary)' : 'var(--text-secondary)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -772,7 +810,7 @@ export default function ExamSimulator() {
             </div>
 
             {/* Status Legend */}
-            <div style={{ fontSize: '0.76rem', color: 'var(--text-tertiary)', display: 'flex', flexDirection: 'column', gap: '4px', borderTop: '1px solid var(--border-hairline)', paddingTop: '0.75rem' }}>
+            <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '4px', borderTop: '1px solid var(--border-hairline)', paddingTop: '0.75rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span style={{ width: '10px', height: '10px', backgroundColor: 'var(--accent-sage-subtle)', border: '1px solid var(--accent-sage-border)', borderRadius: '2px' }} />
                 <span>{isZh ? '已作答' : 'Answered'} ({answeredCount})</span>
@@ -788,78 +826,80 @@ export default function ExamSimulator() {
             </div>
           </div>
 
-          {showScratchpad && (
-            <div
-              className="card"
-              style={{
-                padding: '1.1rem',
-                backgroundColor: 'var(--bg-surface)',
-                border: '1px solid var(--border-hairline)',
-                borderRadius: 'var(--radius-sm)',
-                marginTop: '1rem'
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.55rem' }}>
-                <span style={{ fontSize: '0.84rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <FileEdit size={14} /> {isZh ? '考场草稿便签' : 'Exam Scratchpad'}
-                </span>
-                {scratchpadText && (
-                  <button
-                    type="button"
-                    onClick={() => setScratchpadText('')}
-                    style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)', background: 'none', border: 'none', cursor: 'pointer' }}
-                  >
-                    {isZh ? '清空' : 'Clear'}
-                  </button>
-                )}
-              </div>
-              <textarea
-                value={scratchpadText}
-                onChange={(e) => setScratchpadText(e.target.value)}
-                rows={5}
-                placeholder={isZh ? '记录年代序列、排除推演、建筑特征关键词...' : 'Jot dates, chronology notes, or structural deductions...'}
+          <AnimatePresence initial={false}>
+            {showScratchpad && (
+              <motion.div
+                key="exam-scratchpad"
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: -6 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: -6 }}
+                transition={{ duration: 0.2, ease: EASE }}
+                className="card"
                 style={{
-                  width: '100%',
-                  resize: 'vertical',
-                  fontSize: '0.82rem',
-                  lineHeight: '1.5',
-                  padding: '0.6rem',
-                  borderRadius: 'var(--radius-xs)',
-                  border: '1px solid var(--border-subtle)',
-                  backgroundColor: 'var(--bg-subtle)',
-                  color: 'var(--text-primary)',
-                  fontFamily: 'var(--font-mono)'
+                  padding: '1.1rem',
+                  backgroundColor: 'var(--bg-surface)',
+                  border: '1px solid var(--border-hairline)',
+                  borderRadius: 'var(--radius-sm)',
+                  transformOrigin: 'top center'
                 }}
-              />
-            </div>
-          )}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.55rem' }}>
+                  <span style={{ fontSize: '0.84rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <FileEdit size={14} /> {isZh ? '考场草稿便签' : 'Exam Scratchpad'}
+                  </span>
+                  {scratchpadText && (
+                    <button
+                      type="button"
+                      onClick={() => setScratchpadText('')}
+                      style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', background: 'none', border: 'none', cursor: 'pointer' }}
+                    >
+                      {isZh ? '清空' : 'Clear'}
+                    </button>
+                  )}
+                </div>
+                <textarea
+                  value={scratchpadText}
+                  onChange={(e) => setScratchpadText(e.target.value)}
+                  rows={5}
+                  placeholder={isZh ? '记录年代序列、排除推演、建筑特征关键词...' : 'Jot dates, chronology notes, or structural deductions...'}
+                  style={{
+                    width: '100%',
+                    resize: 'vertical',
+                    fontSize: '0.82rem',
+                    lineHeight: '1.5',
+                    padding: '0.6rem',
+                    borderRadius: 'var(--radius-xs)',
+                    border: '1px solid var(--border-subtle)',
+                    backgroundColor: 'var(--bg-subtle)',
+                    color: 'var(--text-primary)',
+                    fontFamily: 'var(--font-mono)'
+                  }}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
           </div>
         </div>
 
         {/* Submit Confirmation Modal */}
         {showSubmitModal && (
           <div
-            style={{
-              position: 'fixed',
-              inset: 0,
-              backgroundColor: 'rgba(0, 0, 0, 0.65)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              zIndex: 1000,
-              padding: '1rem'
-            }}
+            className="modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            onClick={() => setShowSubmitModal(false)}
           >
             <div
-              className="card"
+              className="card modal-content emil-modal-enter"
+              onClick={(e) => e.stopPropagation()}
               style={{
                 maxWidth: '460px',
                 width: '100%',
                 padding: '2rem',
                 backgroundColor: 'var(--bg-surface)',
                 borderRadius: 'var(--radius-sm)',
-                boxShadow: 'var(--shadow-modal)',
-                border: '1px solid var(--border-subtle)'
+                border: '1px solid var(--border-subtle)',
+                animationDuration: '200ms'
               }}
             >
               <h3 style={{ fontSize: '1.3rem', fontFamily: 'var(--font-serif)', marginBottom: '0.6rem' }}>
@@ -920,8 +960,13 @@ export default function ExamSimulator() {
     });
 
     return (
-      <MouseSpotlight>
-        <div className="container" style={{ maxWidth: '920px', padding: '2rem 1.2rem' }}>
+      <motion.div
+        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, ease: EASE }}
+          className="container"
+          style={{ maxWidth: '920px', padding: '2rem 1.2rem' }}
+        >
           {/* Results Summary Card */}
           <div className="card-editorial" style={{ padding: '2.5rem 2rem', textAlign: 'center', marginBottom: '2rem' }}>
             <Award size={48} style={{ color: 'var(--accent-ochre)', marginBottom: '0.85rem' }} />
@@ -1010,7 +1055,18 @@ export default function ExamSimulator() {
                     </div>
                     {/* Progress Bar */}
                     <div style={{ width: '100%', height: '7px', backgroundColor: 'var(--border-subtle)', borderRadius: '4px', overflow: 'hidden' }}>
-                      <div style={{ width: `${domPct}%`, height: '100%', backgroundColor: domPct >= 75 ? 'var(--accent-sage)' : domPct >= 50 ? 'var(--accent-ochre)' : 'var(--accent-terracotta)', borderRadius: '4px' }} />
+                      <motion.div
+                        initial={shouldReduceMotion ? { opacity: 0 } : { scaleX: 0 }}
+                        animate={shouldReduceMotion ? { opacity: 1 } : { scaleX: domPct / 100 }}
+                        transition={{ duration: 0.24, ease: EASE }}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          transformOrigin: 'left',
+                          backgroundColor: domPct >= 75 ? 'var(--accent-sage)' : domPct >= 50 ? 'var(--accent-ochre)' : 'var(--accent-terracotta)',
+                          borderRadius: '4px'
+                        }}
+                      />
                     </div>
                   </div>
                 );
@@ -1179,8 +1235,7 @@ export default function ExamSimulator() {
               })}
             </div>
           </div>
-        </div>
-      </MouseSpotlight>
+        </motion.div>
     );
   }
 

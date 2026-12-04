@@ -1,10 +1,9 @@
-import React, { createContext, useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { getAllCustomImages, saveCustomImage, deleteCustomImage, clearAllCustomImages } from '../utils/imageStorage';
 import { translations, LANGUAGES } from '../i18n/translations';
-import { localizedContent } from '../data/localizedContent';
+import { getCachedLocaleSnapshot, loadLocale } from '../data/localeLoader';
 import { formatArtworkTitle as formatTitleHelper, getArtworkTitleParts as getTitlePartsHelper } from '../utils/artworkTitle';
-
-export const AppContext = createContext();
+import { AppContext } from './appContextValue';
 
 export const AppProvider = ({ children }) => {
   const initialKey = localStorage.getItem('aiApiKey') || localStorage.getItem('groqApiKey') || '';
@@ -117,12 +116,29 @@ export const AppProvider = ({ children }) => {
     return typeof current === 'string' ? current : (fallback || path);
   }, [language]);
 
+  const [localeMap, setLocaleMap] = useState(() => getCachedLocaleSnapshot());
+
+  useEffect(() => {
+    if (!language || language === 'zh' || localeMap[language]) return;
+    let cancelled = false;
+    loadLocale(language)
+      .then((data) => {
+        if (!cancelled && data) {
+          setLocaleMap(prev => (prev[language] === data ? prev : { ...prev, [language]: data }));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [language, localeMap]);
+
   // Content localization helper for dynamic entities (movements, artists, artworks)
   const l = useCallback((item, field, category = 'artworks') => {
     if (!item) return '';
     
-    // Check in localizedContent dictionary for current language
-    const currentDict = localizedContent[language] || (language === 'zh-TW' ? localizedContent.zh : null);
+    // Check in loaded locale dictionary for current language
+    const currentDict = localeMap[language] || (language === 'zh-TW' ? localeMap.zh : null);
     if (currentDict) {
       if (currentDict[category] && currentDict[category][item.id] && currentDict[category][item.id][field]) {
         return currentDict[category][item.id][field];
@@ -132,9 +148,17 @@ export const AppProvider = ({ children }) => {
       }
     }
 
-    // If not found, check English dictionary
-    if (language !== 'en' && localizedContent.en) {
-      const enDict = localizedContent.en;
+    // Fallback to zh for zh-TW partial coverage
+    if (language === 'zh-TW' && localeMap.zh) {
+      const zhDict = localeMap.zh;
+      if (zhDict[category] && zhDict[category][item.id] && zhDict[category][item.id][field]) {
+        return zhDict[category][item.id][field];
+      }
+    }
+
+    // If not found, check English dictionary when loaded
+    if (language !== 'en' && localeMap.en) {
+      const enDict = localeMap.en;
       if (enDict[category] && enDict[category][item.id] && enDict[category][item.id][field]) {
         return enDict[category][item.id][field];
       }
@@ -142,12 +166,12 @@ export const AppProvider = ({ children }) => {
 
     // Direct object property fallbacks
     return item[`${field}_${language}`] || item[`${field}_zh`] || item[`${field}_en`] || item[field] || '';
-  }, [language]);
+  }, [language, localeMap]);
 
   const lArray = useCallback((item, field, category = 'artworks') => {
     if (!item) return [];
     
-    const currentDict = localizedContent[language] || (language === 'zh-TW' ? localizedContent.zh : null);
+    const currentDict = localeMap[language] || (language === 'zh-TW' ? localeMap.zh : null);
     if (currentDict) {
       if (currentDict[category] && currentDict[category][item.id] && currentDict[category][item.id][field]) {
         return currentDict[category][item.id][field];
@@ -157,15 +181,22 @@ export const AppProvider = ({ children }) => {
       }
     }
 
-    if (language !== 'en' && localizedContent.en) {
-      const enDict = localizedContent.en;
+    if (language === 'zh-TW' && localeMap.zh) {
+      const zhDict = localeMap.zh;
+      if (zhDict[category] && zhDict[category][item.id] && zhDict[category][item.id][field]) {
+        return zhDict[category][item.id][field];
+      }
+    }
+
+    if (language !== 'en' && localeMap.en) {
+      const enDict = localeMap.en;
       if (enDict[category] && enDict[category][item.id] && enDict[category][item.id][field]) {
         return enDict[category][item.id][field];
       }
     }
 
     return item[`${field}_${language}`] || item[`${field}_zh`] || item[`${field}_en`] || item[field] || [];
-  }, [language]);
+  }, [language, localeMap]);
 
   const formatArtworkTitle = useCallback((artwork, overrides = {}) => {
     return formatTitleHelper(artwork, {
@@ -224,7 +255,7 @@ export const AppProvider = ({ children }) => {
         wrongQuestions: parsed.wrongQuestions || {},
         srsCards: parsed.srsCards || {}
       };
-    } catch (e) {
+    } catch {
       // corrupted localStorage, reset
     }
     return defaults;
@@ -264,24 +295,26 @@ export const AppProvider = ({ children }) => {
     localStorage.setItem('artProgress', JSON.stringify(progress));
   }, [progress]);
 
-  const markArtworkViewed = (id) => {
-    if (!(progress.viewedArtworks || []).includes(id)) {
-      setProgress(prev => ({
-        ...prev,
-        viewedArtworks: [...prev.viewedArtworks, id]
-      }));
-    }
-  };
-
-  const toggleFavorite = (id) => {
+  const markArtworkViewed = useCallback((id) => {
     setProgress(prev => {
-      const isFav = prev.favorites.includes(id);
+      if ((prev.viewedArtworks || []).includes(id)) return prev;
       return {
         ...prev,
-        favorites: isFav ? prev.favorites.filter(item => item !== id) : [...prev.favorites, id]
+        viewedArtworks: [...(prev.viewedArtworks || []), id]
       };
     });
-  };
+  }, []);
+
+  const toggleFavorite = useCallback((id) => {
+    setProgress(prev => {
+      const favs = prev.favorites || [];
+      const isFav = favs.includes(id);
+      return {
+        ...prev,
+        favorites: isFav ? favs.filter(item => item !== id) : [...favs, id]
+      };
+    });
+  }, []);
 
   const addQuizScore = useCallback((scorePercentage) => {
     setProgress(prev => {
@@ -443,7 +476,7 @@ export const AppProvider = ({ children }) => {
     });
   }, []);
 
-  const resetProgress = () => {
+  const resetProgress = useCallback(() => {
     const fresh = {
       viewedArtworks: [],
       favorites: [],
@@ -459,7 +492,7 @@ export const AppProvider = ({ children }) => {
       localStorage.setItem('artProgress', JSON.stringify(fresh));
       localStorage.removeItem('progress');
     } catch {}
-  };
+  }, []);
 
   // Custom image handlers
   const setCustomImage = useCallback(async (id, dataUrl, meta = {}) => {
@@ -519,7 +552,7 @@ export const AppProvider = ({ children }) => {
     try {
       const saved = localStorage.getItem('ai_chat_history');
       return saved ? JSON.parse(saved) : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   });
@@ -536,7 +569,7 @@ export const AppProvider = ({ children }) => {
     setChatHistory([]);
     try {
       localStorage.removeItem('ai_chat_history');
-    } catch (e) {}
+    } catch {}
   }, []);
 
   const openAiAssistant = useCallback((contextInfo = null, initialPrompt = '') => {
@@ -549,56 +582,97 @@ export const AppProvider = ({ children }) => {
     setIsAiOpen(true);
   }, []);
 
+  const contextValue = useMemo(() => ({
+    apiKey,
+    setApiKey,
+    apiEndpoint,
+    setApiEndpoint,
+    apiModel,
+    setApiModel,
+    cfWorkerUrl,
+    setCfWorkerUrl,
+    language,
+    setLanguage,
+    archedTrack,
+    setArchedTrack,
+    formatArtworkTitle,
+    getArtworkTitleParts,
+    theme,
+    setTheme,
+    isDark,
+    toggleTheme,
+    t,
+    l,
+    lArray,
+    LANGUAGES,
+    progress,
+    markArtworkViewed,
+    toggleFavorite,
+    addQuizScore,
+    recordQuestionOutcome,
+    recordExamAttempt,
+    clearWrongQuestion,
+    updateFlashcardSrs,
+    resetProgress,
+    customImages,
+    setCustomImage,
+    removeCustomImage,
+    clearAllOverrides,
+    resolveArtworkUrl,
+    resolveArtistAvatar,
+    isAiOpen,
+    setIsAiOpen,
+    aiContextData,
+    setAiContextData,
+    pendingAiPrompt,
+    setPendingAiPrompt,
+    chatHistory,
+    setChatHistory,
+    clearChatHistory,
+    openAiAssistant
+  }), [
+    apiKey,
+    apiEndpoint,
+    apiModel,
+    cfWorkerUrl,
+    language,
+    setLanguage,
+    archedTrack,
+    setArchedTrack,
+    formatArtworkTitle,
+    getArtworkTitleParts,
+    theme,
+    setTheme,
+    isDark,
+    toggleTheme,
+    t,
+    l,
+    lArray,
+    progress,
+    markArtworkViewed,
+    toggleFavorite,
+    addQuizScore,
+    recordQuestionOutcome,
+    recordExamAttempt,
+    clearWrongQuestion,
+    updateFlashcardSrs,
+    resetProgress,
+    customImages,
+    setCustomImage,
+    removeCustomImage,
+    clearAllOverrides,
+    resolveArtworkUrl,
+    resolveArtistAvatar,
+    isAiOpen,
+    aiContextData,
+    pendingAiPrompt,
+    chatHistory,
+    clearChatHistory,
+    openAiAssistant
+  ]);
+
   return (
-    <AppContext.Provider value={{
-      apiKey,
-      setApiKey,
-      apiEndpoint,
-      setApiEndpoint,
-      apiModel,
-      setApiModel,
-      cfWorkerUrl,
-      setCfWorkerUrl,
-      language,
-      setLanguage,
-      archedTrack,
-      setArchedTrack,
-      formatArtworkTitle,
-      getArtworkTitleParts,
-      theme,
-      setTheme,
-      isDark,
-      toggleTheme,
-      t,
-      l,
-      lArray,
-      LANGUAGES,
-      progress,
-      markArtworkViewed,
-      toggleFavorite,
-      addQuizScore,
-      recordQuestionOutcome,
-      recordExamAttempt,
-      clearWrongQuestion,
-      updateFlashcardSrs,
-      resetProgress,
-      customImages,
-      setCustomImage,
-      removeCustomImage,
-      clearAllOverrides,
-      resolveArtworkUrl,
-      resolveArtistAvatar,
-      isAiOpen,
-      setIsAiOpen,
-      aiContextData,
-      setAiContextData,
-      pendingAiPrompt,
-      setPendingAiPrompt,
-      chatHistory,
-      setChatHistory,
-      clearChatHistory,
-      openAiAssistant
-    }}>
+    <AppContext.Provider value={contextValue}>
       {children}
     </AppContext.Provider>
   );

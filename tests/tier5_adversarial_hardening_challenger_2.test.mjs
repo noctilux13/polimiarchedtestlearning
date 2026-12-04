@@ -29,14 +29,12 @@
  *    - Rapid unmount/remount cycles (50+ iterations) & listener cleanup
  */
 
-import fs from 'fs';
-import path from 'path';
 import assert from 'node:assert';
 import React from 'react';
 import ReactDOMServer from 'react-dom/server';
 import { createServer } from 'vite';
 
-import { setupMockEnvironment, setNavigatorOnLine, PROJECT_ROOT } from './e2e/test_runner.mjs';
+import { setupMockEnvironment, setNavigatorOnLine } from './e2e/test_runner.mjs';
 import * as aiAgentService from '../src/services/aiAgentService.js';
 import * as questionBankService from '../src/services/questionBankService.js';
 import { ARCHED_QUESTION_BANK } from '../src/data/archedQuestionBank.js';
@@ -1106,10 +1104,10 @@ async function main() {
   await runTest('Section 4', '4.10: 50 rapid mount and unmount cycles clean up all listeners without leakage', async () => {
     const attachedListeners = new Map();
     const mockWin = {
-      addEventListener: (type, fn) => {
+      addEventListener: (type, _fn) => {
         attachedListeners.set(type, (attachedListeners.get(type) || 0) + 1);
       },
-      removeEventListener: (type, fn) => {
+      removeEventListener: (type, _fn) => {
         attachedListeners.set(type, (attachedListeners.get(type) || 1) - 1);
       }
     };

@@ -147,7 +147,7 @@ async function searchBingImages(query) {
     const matches = [...html.matchAll(/murl&quot;:&quot;(.*?)&quot;/g)];
     const urls = matches.map(m => m[1]).filter(u => u && (u.startsWith('http://') || u.startsWith('https://')));
     return urls;
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -166,7 +166,7 @@ async function searchWikipediaImage(query) {
       }
       return urls;
     }
-  } catch (e) {}
+  } catch {}
   return [];
 }
 
@@ -179,7 +179,7 @@ async function crawlAndSave(query, destPath, cachePath) {
       fs.writeFileSync(destPath, buf);
       if (cachePath) fs.writeFileSync(cachePath, buf);
       return { success: true, source: url };
-    } catch (e) {}
+    } catch {}
   }
 
   // Try Bing Images search next
@@ -190,7 +190,7 @@ async function crawlAndSave(query, destPath, cachePath) {
       fs.writeFileSync(destPath, buf);
       if (cachePath) fs.writeFileSync(cachePath, buf);
       return { success: true, source: url };
-    } catch (e) {}
+    } catch {}
   }
 
   return { success: false, source: null };

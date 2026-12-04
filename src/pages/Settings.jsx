@@ -1,14 +1,8 @@
-import React, { useContext, useState, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { AppContext } from '../context/AppContext';
+import React, { useContext, useState, useRef, useEffect } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { AppContext } from '../context/appContextValue';
 import { callAiService } from '../services/aiService';
-import {
-  getAISettings,
-  saveAISettings,
-  callMultiProviderAI,
-  executeSandboxedTool
-} from '../services/aiAgentService';
-import MouseSpotlight from '../components/MouseSpotlight';
+import { getAISettings, saveAISettings } from '../services/aiSettingsStorage';
 import {
   Settings as SettingsIcon,
   Key,
@@ -35,7 +29,7 @@ import {
   AlertTriangle
 } from 'lucide-react';
 
-const EASE = [0.16, 1, 0.3, 1];
+const EASE = [0.23, 1, 0.32, 1];
 
 const THEME_OPTIONS = [
   { key: 'light', labelKey: 'settings.themeLight', fallback: '日间明亮', icon: Sun, desc: '经典白底画廊与灰黑微光' },
@@ -130,6 +124,19 @@ export default function Settings() {
   const [resettingBank, setResettingBank] = useState(false);
   const [resetResult, setResetResult] = useState(null);
   const importFileRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
+  const [canHover, setCanHover] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setCanHover(mql.matches);
+    const onChange = (e) => setCanHover(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
 
   // Practice configuration controls (questionCount, timer, negativeScoring)
   const [practiceConfig, setPracticeConfig] = useState(() => {
@@ -227,6 +234,7 @@ export default function Settings() {
 
       let reply = '';
       try {
+        const { callMultiProviderAI } = await import('../services/aiAgentService');
         const testRes = await callMultiProviderAI('Hello, please respond with "AI connection successful!".', {
           provider: selectedProvider,
           apiKey: cleanKey,
@@ -234,7 +242,7 @@ export default function Settings() {
           customEndpoint: inputEndpoint.trim()
         });
         reply = testRes.content || testRes.text || 'Success';
-      } catch (_e) {
+      } catch {
         // Fallback to callAiService
         reply = await callAiService({
           prompt: 'Say "AI connection successful!" in under 5 words.'
@@ -262,6 +270,7 @@ export default function Settings() {
     setResettingBank(true);
     setResetResult(null);
     try {
+      const { executeSandboxedTool } = await import('../services/aiAgentService');
       const res = await executeSandboxedTool('reset_question_bank', { confirm: true });
       if (res.success) {
         setResetResult({
@@ -325,11 +334,10 @@ export default function Settings() {
   };
 
   return (
-    <MouseSpotlight>
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: EASE }}
+    <motion.div
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: EASE }}
         className="container"
         style={{ maxWidth: '800px' }}
       >
@@ -348,9 +356,9 @@ export default function Settings() {
         <motion.div
           className="card-editorial"
           style={{ marginBottom: '2rem' }}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.02, ease: EASE }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.02, ease: EASE }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.4rem' }}>
             {isDark ? <Moon size={18} style={{ color: 'var(--accent-blue)' }} /> : <Sun size={18} style={{ color: 'var(--accent-ochre)' }} />}
@@ -358,7 +366,7 @@ export default function Settings() {
               {t ? t('settings.themeTitle', '外观与主题') : '外观与主题'}
             </h2>
           </div>
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-tertiary)', marginBottom: '1.35rem' }}>
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '1.35rem' }}>
             {t ? t('settings.themeSubtitle', '在日间明亮画廊与夜间深邃黑曜石展厅手电筒模式间随心切换。') : '在日间明亮画廊与夜间深邃黑曜石展厅手电筒模式间随心切换。'}
           </p>
 
@@ -371,8 +379,8 @@ export default function Settings() {
                   key={item.key}
                   type="button"
                   onClick={() => setTheme(item.key)}
-                  whileHover={{ y: -2.5, scale: 1.012, transition: { type: 'spring', stiffness: 420, damping: 24 } }}
-                  whileTap={{ scale: 0.985, transition: { type: 'spring', stiffness: 500, damping: 25 } }}
+                  whileHover={canHover && !shouldReduceMotion ? { y: -2, scale: 1.01, transition: { duration: 0.16, ease: EASE } } : undefined}
+                  whileTap={!shouldReduceMotion ? { scale: 0.985, transition: { duration: 0.12, ease: EASE } } : undefined}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -383,7 +391,7 @@ export default function Settings() {
                     backgroundColor: isSelected ? 'var(--accent-blue-subtle)' : 'var(--bg-surface)',
                     color: isSelected ? 'var(--accent-blue)' : 'var(--text-secondary)',
                     cursor: 'pointer',
-                    transition: 'border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease',
+                    transition: 'border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), color 180ms var(--ease-out)',
                     textAlign: 'left',
                     position: 'relative'
                   }}
@@ -405,7 +413,7 @@ export default function Settings() {
                       <div style={{ fontWeight: isSelected ? 600 : 500, fontSize: '0.92rem', color: isSelected ? 'var(--accent-blue)' : 'var(--text-primary)' }}>
                         {t ? t(item.labelKey, item.fallback) : item.fallback}
                       </div>
-                      <div style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)', marginTop: '2px' }}>
+                      <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
                         {item.desc}
                       </div>
                     </div>
@@ -421,9 +429,9 @@ export default function Settings() {
         <motion.div
           className="card-editorial"
           style={{ marginBottom: '2rem' }}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.03, ease: EASE }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.05, ease: EASE }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.4rem' }}>
             <Sparkles size={18} style={{ color: 'var(--accent-blue)' }} />
@@ -431,7 +439,7 @@ export default function Settings() {
               {t ? t('settings.practiceTitle', 'ARCHED 模考与练习偏好') : 'ARCHED 模考与练习偏好'}
             </h2>
           </div>
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-tertiary)', marginBottom: '1.35rem' }}>
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '1.35rem' }}>
             {t ? t('settings.practiceDesc', '自定义模拟考场的倒计时时限、抽题题量及负分惩罚规则，支持通过 AI 助教直接语音或文本指令快速调节。') : '自定义模拟考场的倒计时时限、抽题题量及负分惩罚规则，支持通过 AI 助教直接语音或文本指令快速调节。'}
           </p>
 
@@ -525,9 +533,9 @@ export default function Settings() {
         <motion.div
           className="card-editorial"
           style={{ marginBottom: '2rem' }}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.05, ease: EASE }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.08, ease: EASE }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.4rem' }}>
             <Languages size={18} style={{ color: 'var(--accent-blue)' }} />
@@ -535,7 +543,7 @@ export default function Settings() {
               {t ? t('settings.languageTitle', '界面与考题语言') : '界面与考题语言'}
             </h2>
           </div>
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-tertiary)', marginBottom: '1.35rem' }}>
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '1.35rem' }}>
             {t ? t('settings.languageDesc', '无缝切换中文、英文、意大利语及西班牙语。') : '无缝切换中文、英文、意大利语及西班牙语。'}
           </p>
 
@@ -547,8 +555,8 @@ export default function Settings() {
                   key={langItem.code}
                   type="button"
                   onClick={() => setLanguage(langItem.code)}
-                  whileHover={{ y: -2.5, scale: 1.012, transition: { type: 'spring', stiffness: 420, damping: 24 } }}
-                  whileTap={{ scale: 0.985, transition: { type: 'spring', stiffness: 500, damping: 25 } }}
+                  whileHover={canHover && !shouldReduceMotion ? { y: -2, scale: 1.01, transition: { duration: 0.16, ease: EASE } } : undefined}
+                  whileTap={!shouldReduceMotion ? { scale: 0.985, transition: { duration: 0.12, ease: EASE } } : undefined}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -559,7 +567,7 @@ export default function Settings() {
                     backgroundColor: isSelected ? 'var(--accent-blue-subtle)' : 'var(--bg-surface)',
                     color: isSelected ? 'var(--accent-blue)' : 'var(--text-secondary)',
                     cursor: 'pointer',
-                    transition: 'border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease',
+                    transition: 'border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), color 180ms var(--ease-out)',
                     textAlign: 'left'
                   }}
                 >
@@ -569,7 +577,7 @@ export default function Settings() {
                       <div style={{ fontWeight: isSelected ? 600 : 500, fontSize: '0.92rem', color: isSelected ? 'var(--accent-blue)' : 'var(--text-primary)' }}>
                         {langItem.name}
                       </div>
-                      <div style={{ fontSize: '0.74rem', color: 'var(--text-tertiary)' }}>
+                      <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
                         {langItem.label}
                       </div>
                     </div>
@@ -585,9 +593,9 @@ export default function Settings() {
         <motion.div
           className="card-editorial"
           style={{ marginBottom: '2rem' }}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.1, ease: EASE }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : 0.11, ease: EASE }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.4rem' }}>
             <Cpu size={18} style={{ color: 'var(--accent-blue)' }} />
@@ -595,13 +603,13 @@ export default function Settings() {
               {t ? t('settings.aiConfigTitle', 'AI 大模型与沙箱密钥配置') : 'AI 大模型与沙箱密钥配置'}
             </h2>
           </div>
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-tertiary)', marginBottom: '1.35rem' }}>
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '1.35rem' }}>
             {t ? t('settings.aiConfigDesc', '支持 Google Gemini (REST 原生函数调用)、OpenAI 及各类兼容端点。密钥严格加密驻留于浏览器 LocalStorage，未配置时 100% 自动切换确定性离线规则引擎。') : '支持 Google Gemini、OpenAI 与离线确定性沙箱。'}
           </p>
 
           {/* Quick Provider Presets */}
           <div style={{ marginBottom: '1.4rem' }}>
-            <div style={{ fontSize: '0.74rem', color: 'var(--text-tertiary)', marginBottom: '0.55rem', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 650 }}>
+            <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginBottom: '0.55rem', textTransform: 'uppercase', letterSpacing: '0.04em', fontWeight: 650 }}>
               大模型提供商预设 / Provider Presets (Gemini / OpenAI / Custom)
             </div>
             <div style={{ display: 'flex', gap: '7px', flexWrap: 'wrap' }}>
@@ -612,8 +620,8 @@ export default function Settings() {
                     key={p.name}
                     type="button"
                     onClick={() => handleApplyPreset(p)}
-                    whileHover={{ y: -1.5, scale: 1.03, transition: { type: 'spring', stiffness: 450, damping: 22 } }}
-                    whileTap={{ scale: 0.97 }}
+                    whileHover={canHover && !shouldReduceMotion ? { y: -1.5, scale: 1.02, transition: { duration: 0.15, ease: EASE } } : undefined}
+                    whileTap={!shouldReduceMotion ? { scale: 0.97 } : undefined}
                     style={{
                       padding: '5px 12px',
                       borderRadius: 'var(--radius-pill)',
@@ -626,10 +634,10 @@ export default function Settings() {
                       display: 'flex',
                       alignItems: 'center',
                       gap: '5px',
-                      transition: 'border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease'
+                      transition: 'border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), color 180ms var(--ease-out)'
                     }}
                   >
-                    <Sparkles size={11} style={{ color: isActive ? 'var(--accent-blue)' : 'var(--text-tertiary)' }} />
+                    <Sparkles size={11} style={{ color: isActive ? 'var(--accent-blue)' : 'var(--text-secondary)' }} />
                     {p.name}
                   </motion.button>
                 );
@@ -653,7 +661,7 @@ export default function Settings() {
                     border: 'none',
                     cursor: 'pointer',
                     fontSize: '0.75rem',
-                    color: 'var(--text-tertiary)',
+                    color: 'var(--text-secondary)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '4px'
@@ -664,7 +672,7 @@ export default function Settings() {
                 </button>
               </div>
 
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', marginBottom: '0.5rem' }}>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
                 {t ? t('settings.apiKeyHint', '仅保存在本地 LocalStorage 中（如 Gemini: AIzaSy..., OpenAI: sk-..., Groq: gsk_...）。') : '仅保存在浏览器 LocalStorage 中。'}
               </p>
 
@@ -727,7 +735,7 @@ export default function Settings() {
                 <Server size={14} style={{ color: 'var(--accent-sage)' }} />
                 {t ? t('settings.apiEndpointLabel', 'API 端点 URL (Endpoint)') : 'API 端点 URL (Endpoint)'}
               </label>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', marginBottom: '0.5rem' }}>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
                 {t ? t('settings.apiEndpointHint', '例如 https://api.openai.com/v1 或 https://generativelanguage.googleapis.com/v1beta/openai/') : 'API Base URL'}
               </p>
               <input
@@ -746,7 +754,7 @@ export default function Settings() {
                 <Cpu size={14} style={{ color: 'var(--accent-ochre)' }} />
                 {t ? t('settings.apiModelLabel', '模型名称 (Model Identifier)') : '模型名称'}
               </label>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', marginBottom: '0.5rem' }}>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
                 {t ? t('settings.apiModelHint', '例如 gemini-2.5-flash, gemini-1.5-flash, gpt-4o-mini, deepseek-chat') : 'Model identifier.'}
               </p>
               <input
@@ -765,7 +773,7 @@ export default function Settings() {
                 <Globe size={14} style={{ color: 'var(--accent-terracotta)' }} />
                 {t ? t('settings.proxyUrlLabel', '自定义 CORS 反向代理 (可选)') : '自定义 CORS 反向代理 (可选)'}
               </label>
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', marginBottom: '0.5rem' }}>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
                 {t ? t('settings.proxyUrlHint', '若浏览器直接请求大模型被 CORS 跨域拦截，可填写 Cloudflare Worker 代理地址。') : 'Optional CORS proxy URL.'}
               </p>
               <input
@@ -784,8 +792,8 @@ export default function Settings() {
                 type="submit"
                 className="btn btn-primary"
                 style={{ flex: 1, borderRadius: 'var(--radius-pill)' }}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+                whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, transition: { duration: 0.16, ease: EASE } } : undefined}
+                whileTap={!shouldReduceMotion ? { scale: 0.98 } : undefined}
               >
                 {t ? t('settings.saveSettings', '保存系统设置') : '保存系统设置'}
               </motion.button>
@@ -795,8 +803,8 @@ export default function Settings() {
                 onClick={handleTestApi}
                 disabled={testing}
                 style={{ flex: 1, borderRadius: 'var(--radius-pill)' }}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+                whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, transition: { duration: 0.16, ease: EASE } } : undefined}
+                whileTap={!shouldReduceMotion ? { scale: 0.98 } : undefined}
               >
                 {testing ? (
                   <>
@@ -811,34 +819,42 @@ export default function Settings() {
           </form>
 
           {/* Test Status Banner */}
-          {testResult && (
-            <div
-              style={{
-                marginTop: '1.35rem',
-                padding: '0.9rem 1.1rem',
-                borderRadius: 'var(--radius-sm)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontSize: '0.88rem',
-                backgroundColor: testResult.success ? 'var(--accent-sage-subtle)' : 'var(--accent-terracotta-subtle)',
-                color: testResult.success ? 'var(--accent-sage)' : 'var(--accent-terracotta)',
-                border: `1px solid ${testResult.success ? 'var(--accent-sage-border)' : 'var(--accent-terracotta-border)'}`,
-              }}
-            >
-              {testResult.success ? <CheckCircle2 size={17} /> : <AlertCircle size={17} />}
-              <span>{testResult.message}</span>
-            </div>
-          )}
+          <AnimatePresence>
+            {testResult && (
+              <motion.div
+                key={testResult.message}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -4 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2, ease: EASE }}
+                style={{
+                  marginTop: '1.35rem',
+                  padding: '0.9rem 1.1rem',
+                  borderRadius: 'var(--radius-sm)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  fontSize: '0.88rem',
+                  transformOrigin: 'top center',
+                  backgroundColor: testResult.success ? 'var(--accent-sage-subtle)' : 'var(--accent-terracotta-subtle)',
+                  color: testResult.success ? 'var(--accent-sage)' : 'var(--accent-terracotta)',
+                  border: `1px solid ${testResult.success ? 'var(--accent-sage-border)' : 'var(--accent-terracotta-border)'}`,
+                }}
+              >
+                {testResult.success ? <CheckCircle2 size={17} /> : <AlertCircle size={17} />}
+                <span>{testResult.message}</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
         {/* ── Question Bank Maintenance Card ── */}
         <motion.div
           className="card-editorial"
           style={{ marginBottom: '2rem' }}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.12, ease: EASE }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : 0.14, ease: EASE }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.4rem' }}>
             <RotateCcw size={18} style={{ color: 'var(--accent-terracotta)' }} />
@@ -846,7 +862,7 @@ export default function Settings() {
               题库出厂重置与数据清空 (Factory Reset)
             </h2>
           </div>
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-tertiary)', marginBottom: '1.35rem' }}>
+          <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginBottom: '1.35rem' }}>
             清空所有在本地浏览器中通过 AI 助教或手动添加的自定义考题，并将练习与模拟题库完全恢复至官方 320 道 ARCHED 题库母题。
           </p>
 
@@ -868,30 +884,38 @@ export default function Settings() {
             <span>重置恢复官方 320 道 ARCHED 题库母题</span>
           </button>
 
-          {resetResult && (
-            <div
-              style={{
-                marginTop: '1rem',
-                padding: '0.8rem 1rem',
-                borderRadius: 'var(--radius-sm)',
-                fontSize: '0.86rem',
-                backgroundColor: resetResult.success ? 'var(--accent-sage-subtle)' : 'var(--accent-terracotta-subtle)',
-                color: resetResult.success ? 'var(--accent-sage)' : 'var(--accent-terracotta)',
-                border: `1px solid ${resetResult.success ? 'var(--accent-sage-border)' : 'var(--accent-terracotta-border)'}`
-              }}
-            >
-              {resetResult.message}
-            </div>
-          )}
+          <AnimatePresence>
+            {resetResult && (
+              <motion.div
+                key={resetResult.message}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: -4 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2, ease: EASE }}
+                style={{
+                  marginTop: '1rem',
+                  padding: '0.8rem 1rem',
+                  borderRadius: 'var(--radius-sm)',
+                  fontSize: '0.86rem',
+                  transformOrigin: 'top center',
+                  backgroundColor: resetResult.success ? 'var(--accent-sage-subtle)' : 'var(--accent-terracotta-subtle)',
+                  color: resetResult.success ? 'var(--accent-sage)' : 'var(--accent-terracotta)',
+                  border: `1px solid ${resetResult.success ? 'var(--accent-sage-border)' : 'var(--accent-terracotta-border)'}`
+                }}
+              >
+                {resetResult.message}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
         {/* ── Custom Image Overrides Section ── */}
         <motion.div
           className="card-editorial"
           style={{ marginBottom: '2rem' }}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.15, ease: EASE }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : 0.17, ease: EASE }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.35rem', flexWrap: 'wrap', gap: '0.85rem' }}>
             <div>
@@ -901,7 +925,7 @@ export default function Settings() {
                   {t ? t('settings.customImagesTitle', '自定义插图覆盖') : '自定义插图覆盖'} ({customList.length})
                 </h2>
               </div>
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-tertiary)', margin: '0.3rem 0 0 0' }}>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '0.3rem 0 0 0' }}>
                 {t ? t('settings.customImagesDesc', '管理本地上传的艺术家肖像与代表作插图覆盖。') : '管理本地上传的艺术家肖像与代表作插图覆盖。'}
               </p>
             </div>
@@ -919,7 +943,6 @@ export default function Settings() {
                 className="btn btn-outline"
                 onClick={() => importFileRef.current?.click()}
                 style={{ padding: '0.35rem 0.85rem', fontSize: '0.78rem', borderRadius: 'var(--radius-pill)' }}
-                title="导入配置"
               >
                 <Upload size={12} /> {t ? t('settings.importConfig', '导入配置') : '导入配置'}
               </button>
@@ -931,7 +954,6 @@ export default function Settings() {
                     className="btn btn-outline"
                     onClick={handleExportBackup}
                     style={{ padding: '0.35rem 0.85rem', fontSize: '0.78rem', borderRadius: 'var(--radius-pill)' }}
-                    title="导出备份"
                   >
                     <Download size={12} /> {t ? t('settings.exportBackup', '导出备份') : '导出备份'}
                   </button>
@@ -954,11 +976,11 @@ export default function Settings() {
               backgroundColor: 'var(--bg-subtle)',
               borderRadius: 'var(--radius-sm)',
               textAlign: 'center',
-              color: 'var(--text-tertiary)',
+              color: 'var(--text-secondary)',
               fontSize: '0.88rem',
               border: '1px solid var(--border-hairline)'
             }}>
-              {t ? t('settings.emptyCustomImages', '暂无自定义图片覆盖。可在任一艺术家或作品详情页中点击「替换图片」上传！') : '暂无自定义图片覆盖。'}
+              {t ? t('settings.emptyCustomImages', '暂无自定义替换图片') : '暂无自定义替换图片'}
             </div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: '0.9rem' }}>
@@ -985,7 +1007,7 @@ export default function Settings() {
                     <div style={{ fontSize: '0.84rem', fontWeight: 550, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {item.title || item.id}
                     </div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-tertiary)' }}>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
                       {item.targetType === 'artist' ? (t ? t('settings.artistAvatarType', '艺术家头像') : '艺术家头像') : (t ? t('settings.artworkImageType', '作品图') : '作品图')}
                     </div>
                   </div>
@@ -995,11 +1017,11 @@ export default function Settings() {
                     style={{
                       background: 'none',
                       border: 'none',
-                      color: 'var(--text-tertiary)',
+                      color: 'var(--text-secondary)',
                       cursor: 'pointer',
                       padding: '5px'
                     }}
-                    title={t ? t('settings.restoreTooltip', '恢复默认原图') : '恢复默认原图'}
+                    aria-label={t ? t('settings.restoreTooltip', '恢复默认原图') : '恢复默认原图'}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -1012,9 +1034,9 @@ export default function Settings() {
         {/* ── Reverse Proxy Tutorial Card ── */}
         <motion.div
           className="card"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.2, ease: EASE }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, delay: shouldReduceMotion ? 0 : 0.2, ease: EASE }}
           style={{ padding: '1.6rem' }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.85rem' }}>
@@ -1070,7 +1092,6 @@ export default function Settings() {
 };`}
           </pre>
         </motion.div>
-      </motion.div>
-    </MouseSpotlight>
+    </motion.div>
   );
 }

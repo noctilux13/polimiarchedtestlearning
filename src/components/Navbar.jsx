@@ -1,14 +1,27 @@
 import React, { useContext, useState, useRef, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { AppContext } from '../context/AppContext';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { AppContext } from '../context/appContextValue';
 import { Compass, History, Brain, Award, Settings as SettingsIcon, Globe, ChevronDown, Check, Sun, Moon, Layers, Landmark } from 'lucide-react';
+
+const EASE_OUT = [0.23, 1, 0.32, 1];
 
 export default function Navbar() {
   const location = useLocation();
   const { t, language, setLanguage, archedTrack, setArchedTrack, LANGUAGES, isDark, toggleTheme } = useContext(AppContext);
   const [showLangMenu, setShowLangMenu] = useState(false);
+  const [canHover, setCanHover] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
   const langMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setCanHover(mql.matches);
+    const onChange = (e) => setCanHover(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
 
   const currentLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
 
@@ -71,7 +84,7 @@ export default function Navbar() {
                   <motion.div
                     layoutId="nav-active-indicator"
                     className="nav-indicator"
-                    transition={{ type: 'spring', stiffness: 380, damping: 30, mass: 0.5 }}
+                    transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 30, mass: 0.5 }}
                   />
                 )}
                 <Icon size={14} style={{ position: 'relative', zIndex: 1 }} />
@@ -85,10 +98,10 @@ export default function Navbar() {
                       lineHeight: 1,
                       padding: '2px 5px',
                       borderRadius: 'var(--radius-pill)',
-                      backgroundColor: isActive ? 'var(--text-primary)' : 'var(--bg-subtle)',
-                      color: isActive ? 'var(--bg-canvas)' : 'var(--accent-blue)',
+                      backgroundColor: isActive ? 'var(--accent-primary)' : 'var(--bg-subtle)',
+                      color: isActive ? 'var(--text-inverse)' : 'var(--accent-blue)',
                       border: '1px solid var(--border-hairline)',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       letterSpacing: '0.04em'
                     }}
                   >
@@ -126,7 +139,7 @@ export default function Navbar() {
                     <motion.span
                       layoutId="arched-track-pill"
                       className="arched-track-pill"
-                      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 32 }}
                     />
                   )}
                   <span className="arched-track-label-full">{trackOpt.label}</span>
@@ -141,8 +154,8 @@ export default function Navbar() {
           type="button"
           className="btn btn-outline"
           onClick={toggleTheme}
-          whileHover={{ scale: 1.08, transition: { type: 'spring', stiffness: 400, damping: 18 } }}
-          whileTap={{ scale: 0.92 }}
+          whileHover={canHover && !shouldReduceMotion ? { scale: 1.05, transition: { duration: 0.16, ease: EASE_OUT } } : undefined}
+          whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
           style={{
             width: '32px',
             height: '32px',
@@ -162,10 +175,10 @@ export default function Navbar() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={isDark ? 'dark' : 'light'}
-              initial={{ opacity: 0, rotate: -70, scale: 0.6 }}
-              animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ opacity: 0, rotate: 70, scale: 0.6 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, rotate: -24, scale: 0.9 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, rotate: 0, scale: 1 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, rotate: 24, scale: 0.9 }}
+              transition={{ duration: 0.18, ease: EASE_OUT }}
               style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
               {isDark ? (
@@ -198,16 +211,16 @@ export default function Navbar() {
             <Globe size={13} style={{ color: 'var(--text-secondary)' }} />
             <span>{currentLang.flag}</span>
             <span style={{ fontWeight: 550 }}>{currentLang.name}</span>
-            <ChevronDown size={11} style={{ opacity: 0.6, transform: showLangMenu ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }} />
+            <ChevronDown size={11} style={{ opacity: 0.6, transform: showLangMenu ? 'rotate(180deg)' : 'none', transition: shouldReduceMotion ? 'none' : 'transform 180ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1))' }} />
           </button>
 
           <AnimatePresence>
             {showLangMenu && (
               <motion.div
-                initial={{ opacity: 0, y: 4, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 4, scale: 0.96 }}
-                transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
+                transition={{ duration: 0.16, ease: EASE_OUT }}
                 style={{
                   position: 'absolute',
                   top: 'calc(100% + 6px)',
@@ -248,9 +261,9 @@ export default function Navbar() {
                         fontWeight: isSelected ? 600 : 400,
                         cursor: 'pointer',
                         textAlign: 'left',
-                        transition: 'background-color 0.15s ease'
+                        transition: 'background-color 150ms var(--ease-out, ease)'
                       }}
-                      onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.backgroundColor = 'var(--bg-subtle)'; }}
+                      onMouseEnter={(e) => { if (canHover && !isSelected) e.currentTarget.style.backgroundColor = 'var(--bg-subtle)'; }}
                       onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent'; }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>

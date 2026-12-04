@@ -1,5 +1,4 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Camera,
   CameraOff,
@@ -14,60 +13,15 @@ import {
   ShieldCheck,
   Sliders
 } from 'lucide-react';
-
-export const GESTURE_STATES = {
-  NO_HAND: 'NO_HAND',
-  HAND_DETECTED: 'HAND_DETECTED',
-  GESTURE_CANDIDATE: 'GESTURE_CANDIDATE',
-  GESTURE_CONFIRMED: 'GESTURE_CONFIRMED',
-  COOLDOWN: 'COOLDOWN'
-};
-
-const REQUIRED_STABLE_FRAMES = 3;
-
-export const ROTATION_PRESETS = [
-  { val: 0.6, label: '0.6x 微操' },
-  { val: 1.0, label: '1.0x 标准' },
-  { val: 1.5, label: '1.5x 灵敏' },
-  { val: 2.0, label: '2.0x 极速' }
-];
-
-export const ZOOM_PRESETS = [
-  { val: 0.6, label: '0.6x 细腻' },
-  { val: 1.0, label: '1.0x 均衡' },
-  { val: 1.5, label: '1.5x 灵敏' },
-  { val: 2.0, label: '2.0x 跨越' }
-];
-
-export function getRotationSensitivityLabel(s) {
-  if (s <= 0.7) return '微操细腻';
-  if (s <= 1.2) return '标准适中';
-  if (s <= 1.7) return '灵敏宽幅';
-  return '极速大跨度';
-}
-
-export function getZoomSensitivityLabel(s) {
-  if (s <= 0.7) return '精细微调';
-  if (s <= 1.2) return '标准适中';
-  if (s <= 1.7) return '快速缩放';
-  return '大幅跨越';
-}
-
-// MediaPipe 21 Hand Landmarks Connections
-export const HAND_CONNECTIONS = [
-  // Thumb
-  [0, 1], [1, 2], [2, 3], [3, 4],
-  // Index
-  [0, 5], [5, 6], [6, 7], [7, 8],
-  // Middle
-  [0, 9], [9, 10], [10, 11], [11, 12],
-  // Ring
-  [0, 13], [13, 14], [14, 15], [15, 16],
-  // Pinky
-  [0, 17], [17, 18], [18, 19], [19, 20],
-  // Palm base ring
-  [5, 9], [9, 13], [13, 17]
-];
+import {
+  GESTURE_STATES,
+  REQUIRED_STABLE_FRAMES,
+  ROTATION_PRESETS,
+  ZOOM_PRESETS,
+  getRotationSensitivityLabel,
+  getZoomSensitivityLabel,
+  HAND_CONNECTIONS
+} from './gestureConstants';
 
 // Dynamic script loader for open-source MediaPipe Hands
 function loadExternalScript(src) {
@@ -230,7 +184,7 @@ function drawVirtualSkeleton(ctx, lm, width, height, isOptimal, activeAction, fo
   } else {
     ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.85)' : 'rgba(71, 85, 105, 0.9)';
     ctx.textAlign = 'center';
-    ctx.fillText(isEuropeCountrySelect ? '✋ 翻动单次跳国 · ✊ 确认 · 4️⃣ 退出' : '✋ 手掌平移旋转 · 悬停隔空刹车', width / 2, height - 12);
+    ctx.fillText(isEuropeCountrySelect ? '欧洲选国锁定' : '手部追踪就绪', width / 2, height - 12);
   }
 
   ctx.restore();
@@ -287,7 +241,7 @@ export default function GestureCameraHUD({
   const [showDebug, setShowDebug] = useState(false);
   const [engineType, setEngineType] = useState('MediaPipe Hands');
   const [errorMsg, setErrorMsg] = useState(null);
-  const [currentGesture, setCurrentGesture] = useState({ type: 'none', label: '请将手伸入镜头', icon: '✋' });
+  const [currentGesture, setCurrentGesture] = useState({ type: 'none', label: '手势感知未开启', icon: '⏸️' });
 
   // Multimodal Distance Feedback State
   const [distanceFeedback, setDistanceFeedback] = useState({
@@ -340,6 +294,16 @@ export default function GestureCameraHUD({
   useEffect(() => {
     zoomSensitivityRef.current = zoomSensitivity;
   }, [zoomSensitivity]);
+
+  const isDarkRef = useRef(isDark);
+  useEffect(() => {
+    isDarkRef.current = isDark;
+  }, [isDark]);
+
+  const isMinimizedRef = useRef(isMinimized);
+  useEffect(() => {
+    isMinimizedRef.current = isMinimized;
+  }, [isMinimized]);
 
   // State Machine and Tracking State
   const smRef = useRef({
@@ -456,9 +420,9 @@ export default function GestureCameraHUD({
       sm.prevCentroidX = null;
       sm.prevCentroidY = null;
 
-      if (wireframeCanvas) {
+      if (wireframeCanvas && !isMinimizedRef.current) {
         const ctx = wireframeCanvas.getContext('2d');
-        if (ctx) drawEmptyViewfinder(ctx, wireframeCanvas.width, wireframeCanvas.height, isDark);
+        if (ctx) drawEmptyViewfinder(ctx, wireframeCanvas.width, wireframeCanvas.height, isDarkRef.current);
       }
 
       sm.lostStreak = (sm.lostStreak || 0) + 1;
@@ -472,8 +436,16 @@ export default function GestureCameraHUD({
         sm.stability = 0;
         sm.confidence = 0;
 
-        setDistanceFeedback({ status: 'idle', label: '等待手部入镜' });
-        setCurrentGesture({ type: 'none', label: '请将手伸入镜头', icon: '✋' });
+        setDistanceFeedback(prev =>
+          prev.status === 'idle' && prev.label === '等待手部入镜'
+            ? prev
+            : { status: 'idle', label: '等待手部入镜' }
+        );
+        setCurrentGesture(prev =>
+          prev.type === 'none' && prev.label === '等待手部识别'
+            ? prev
+            : { type: 'none', label: '等待手部识别', icon: '✋' }
+        );
         onGestureActionRef.current?.({ type: 'no_hand' });
 
         setDebugState({
@@ -508,7 +480,11 @@ export default function GestureCameraHUD({
       currentDistLabel = '⚠️ 请稍微远离镜头';
     }
 
-    setDistanceFeedback({ status: currentDistStatus, label: currentDistLabel });
+    setDistanceFeedback(prev =>
+      prev.status === currentDistStatus && prev.label === currentDistLabel
+        ? prev
+        : { status: currentDistStatus, label: currentDistLabel }
+    );
 
     // 2. Anatomical Finger Extension & Geometry
     const rotSens = rotationSensitivityRef.current || 1.0;
@@ -617,7 +593,11 @@ export default function GestureCameraHUD({
           sm.activeAction = null;
         }
         sm.state = GESTURE_STATES.NO_HAND;
-        setCurrentGesture({ type: 'idle', label: '✋ 手掌悬停静止 · 零误触巡航', icon: '✋' });
+        setCurrentGesture(prev =>
+          prev.type === 'idle'
+            ? prev
+            : { type: 'idle', label: '✋ 手掌悬停静止 · 零误触巡航', icon: '✋' }
+        );
         onGestureActionRef.current?.({ type: 'hand_hover', x: currCentroidX, y: currCentroidY });
       }
     } else {
@@ -660,7 +640,7 @@ export default function GestureCameraHUD({
     }
 
     // 6. Draw Virtual Skeleton Wireframe
-    if (wireframeCanvas) {
+    if (wireframeCanvas && !isMinimizedRef.current) {
       const ctx = wireframeCanvas.getContext('2d');
       if (ctx) {
         drawVirtualSkeleton(
@@ -672,7 +652,7 @@ export default function GestureCameraHUD({
           sm.activeAction || rawCandidate,
           fourFingerCount,
           isPinch,
-          isDark,
+          isDarkRef.current,
           isEuropeCountrySelectRef.current,
           rotSens,
           zoomSens
@@ -698,7 +678,7 @@ export default function GestureCameraHUD({
         zoomSensitivity: `${zoomSens.toFixed(1)}x (${getZoomSensitivityLabel(zoomSens)})`
       });
     }
-  }, [dispatchConfirmedGesture, isDark]);
+  }, [dispatchConfirmedGesture]);
 
   // Start Camera
   const startCamera = async () => {
@@ -774,7 +754,7 @@ export default function GestureCameraHUD({
     sm.optimalStreak = 0;
     sm.lostStreak = 0;
 
-    setCurrentGesture({ type: 'none', label: '手势识别已暂停', icon: '⏸️' });
+    setCurrentGesture({ type: 'none', label: '手势感知未开启', icon: '⏸️' });
     setDistanceFeedback({ status: 'idle', label: '摄像头已关闭' });
     setDebugState({
       engine: engineType,
@@ -804,12 +784,13 @@ export default function GestureCameraHUD({
   }, []);
 
   // Background Frame Processing Loop (Headless / Invisible to preserve privacy)
-  // Protected with concurrency lock, 30fps throttling, and timeout watchdog to prevent freezes
+  // Protected with concurrency lock, 30fps throttling, visibility pause, and timeout watchdog
   useEffect(() => {
     if (!isEnabled) return;
 
     let isRunning = true;
     let isProcessing = false;
+    let isPausedByVisibility = typeof document !== 'undefined' ? document.hidden : false;
     let lastFrameTime = 0;
     let lastSendTime = Date.now();
 
@@ -819,13 +800,20 @@ export default function GestureCameraHUD({
       canvas.height = 120;
     }
 
+    const scheduleNextFrame = () => {
+      if (isRunning && !isPausedByVisibility && rafRef.current === null) {
+        rafRef.current = requestAnimationFrame(processFrame);
+      }
+    };
+
     const processFrame = async () => {
-      if (!isRunning) return;
+      rafRef.current = null;
+      if (!isRunning || isPausedByVisibility) return;
 
       const now = performance.now();
       // Throttle to 30 FPS (~33ms) so MediaPipe WASM and GPU have plenty of headroom and never accumulate backlog
       if (now - lastFrameTime < 33) {
-        if (isRunning) rafRef.current = requestAnimationFrame(processFrame);
+        scheduleNextFrame();
         return;
       }
 
@@ -842,15 +830,19 @@ export default function GestureCameraHUD({
         isProcessing = true;
 
         if (mediaPipeHandsRef.current) {
+          let timeoutId = null;
           try {
             const sendPromise = mediaPipeHandsRef.current.send({ image: video });
-            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('MP_TIMEOUT')), 2000));
+            const timeoutPromise = new Promise((_, reject) => {
+              timeoutId = setTimeout(() => reject(new Error('MP_TIMEOUT')), 2000);
+            });
             await Promise.race([sendPromise, timeoutPromise]);
           } catch (e) {
             if (e.message !== 'MP_TIMEOUT') {
               console.warn('MediaPipe frame processing notice:', e);
             }
           } finally {
+            if (timeoutId !== null) clearTimeout(timeoutId);
             isProcessing = false;
           }
         } else if (canvas) {
@@ -903,7 +895,11 @@ export default function GestureCameraHUD({
                 sm.state = GESTURE_STATES.NO_HAND;
                 sm.candidate = null;
                 sm.stability = 0;
-                setCurrentGesture({ type: 'none', label: '等待手势...', icon: '✋' });
+                setCurrentGesture(prev =>
+                  prev.type === 'none' && prev.label === '等待手部识别'
+                    ? prev
+                    : { type: 'none', label: '等待手部识别', icon: '✋' }
+                );
                 onGestureActionRef.current?.({ type: 'no_hand' });
               }
             } else {
@@ -944,19 +940,53 @@ export default function GestureCameraHUD({
         }
       }
 
-      if (isRunning) {
-        rafRef.current = requestAnimationFrame(processFrame);
+      scheduleNextFrame();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        isPausedByVisibility = true;
+        if (rafRef.current !== null) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = null;
+        }
+        isProcessing = false;
+        const sm = smRef.current;
+        sm.prevCentroidX = null;
+        sm.prevCentroidY = null;
+        sm.activeAction = null;
+        sm.stability = 0;
+        sm.idleStreak = 0;
+      } else {
+        isPausedByVisibility = false;
+        lastFrameTime = 0;
+        lastSendTime = Date.now();
+        if (videoRef.current && streamRef.current && videoRef.current.paused) {
+          videoRef.current.play().catch(() => {});
+        }
+        scheduleNextFrame();
       }
     };
 
-    rafRef.current = requestAnimationFrame(processFrame);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    if (!isPausedByVisibility) {
+      scheduleNextFrame();
+    }
 
     return () => {
       isRunning = false;
       isProcessing = false;
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
     };
   }, [dispatchConfirmedGesture, isEnabled]);
+
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false);
 
   return (
     <div className="gesture-camera-dock">
@@ -981,7 +1011,7 @@ export default function GestureCameraHUD({
         borderBottom: '1px solid var(--border-hairline)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <Sparkles size={14} style={{ color: isEnabled ? '#4ade80' : 'var(--text-tertiary)' }} />
+          <Sparkles size={14} style={{ color: isEnabled ? 'var(--accent-sage)' : 'var(--text-tertiary)' }} />
           <span style={{ fontSize: '0.8rem', fontWeight: 650 }}>AI 隔空手势感知</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -999,7 +1029,7 @@ export default function GestureCameraHUD({
                 borderColor: showDebug ? 'var(--accent-blue)' : undefined,
                 color: showDebug ? 'var(--accent-blue)' : undefined
               }}
-              title="开闭手势调试面板"
+              aria-label="开闭手势调试面板"
             >
               <Bug size={12} />
               <span>调试</span>
@@ -1011,22 +1041,37 @@ export default function GestureCameraHUD({
             className="btn btn-outline"
             onClick={() => setIsMinimized(!isMinimized)}
             style={{ padding: '3px', borderRadius: '4px', border: 'none' }}
-            title={isMinimized ? '展开监控视窗' : '收起视窗'}
+            aria-label={isMinimized ? '展开监控视窗' : '收起视窗'}
           >
             {isMinimized ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </button>
         </div>
       </div>
 
-          {/* Main View Body */}
-          <AnimatePresence>
-            {!isMinimized && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-              >
+      {/* Main View Body */}
+      <div
+        aria-hidden={isMinimized}
+        inert={isMinimized}
+        style={{
+          display: 'grid',
+          gridTemplateRows: isMinimized ? '0fr' : '1fr',
+          opacity: isMinimized ? 0 : 1,
+          pointerEvents: isMinimized ? 'none' : 'auto',
+          transition: prefersReducedMotion
+            ? 'opacity 180ms cubic-bezier(0.23, 1, 0.32, 1)'
+            : 'grid-template-rows 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 180ms cubic-bezier(0.23, 1, 0.32, 1)'
+        }}
+      >
+        <div
+          style={{
+            overflow: 'hidden',
+            minHeight: 0,
+            transform: prefersReducedMotion || !isMinimized ? 'translateY(0)' : 'translateY(6px)',
+            transition: prefersReducedMotion
+              ? 'none'
+              : 'transform 220ms cubic-bezier(0.23, 1, 0.32, 1)'
+          }}
+        >
                 {/* Pure Holographic Wireframe Skeleton Viewfinder (NO camera video rendered) */}
                 <div className="hud-wireframe-viewfinder">
                   {/* Viewfinder Corner Brackets */}
@@ -1079,7 +1124,7 @@ export default function GestureCameraHUD({
                     color: '#94a3b8',
                     zIndex: 4
                   }}>
-                    <ShieldCheck size={10} style={{ color: '#4ade80' }} />
+                    <ShieldCheck size={10} style={{ color: 'var(--accent-sage)' }} />
                     <span>虚拟骨骼取景 · 隐私保护</span>
                   </div>
                 </div>
@@ -1170,7 +1215,7 @@ export default function GestureCameraHUD({
 
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span style={{ color: '#94a3b8' }}>Zoom Sensitivity:</span>
-                      <span style={{ fontWeight: 650, color: '#10b981' }}>
+                      <span style={{ fontWeight: 650, color: 'var(--accent-sage)' }}>
                         {debugState.zoomSensitivity || `${zoomSensitivity.toFixed(1)}x`}
                       </span>
                     </div>
@@ -1220,7 +1265,7 @@ export default function GestureCameraHUD({
                       className="hud-range-slider"
                       value={rotationSensitivity}
                       onChange={(e) => onRotationSensitivityChange?.(parseFloat(e.target.value))}
-                      title={`旋转灵敏度: ${rotationSensitivity.toFixed(1)}x`}
+                      aria-label={`旋转灵敏度: ${rotationSensitivity.toFixed(1)}x`}
                     />
 
                     <div className="hud-preset-chips">
@@ -1243,10 +1288,17 @@ export default function GestureCameraHUD({
                   <div className="hud-sensitivity-group">
                     <div className="hud-sensitivity-header">
                       <div className="hud-sensitivity-label">
-                        <Sliders size={12} style={{ color: '#10b981' }} />
+                        <Sliders size={12} style={{ color: 'var(--accent-sage)' }} />
                         <span>🔍 视野缩放灵敏度</span>
                       </div>
-                      <div className="hud-sensitivity-badge" style={{ color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.2)', backgroundColor: 'rgba(16, 185, 129, 0.08)' }}>
+                      <div
+                        className="hud-sensitivity-badge"
+                        style={{
+                          color: 'var(--accent-sage)',
+                          borderColor: 'var(--accent-sage-border)',
+                          backgroundColor: 'var(--accent-sage-subtle)'
+                        }}
+                      >
                         {zoomSensitivity.toFixed(1)}x · {getZoomSensitivityLabel(zoomSensitivity)}
                       </div>
                     </div>
@@ -1259,7 +1311,7 @@ export default function GestureCameraHUD({
                       className="hud-range-slider"
                       value={zoomSensitivity}
                       onChange={(e) => onZoomSensitivityChange?.(parseFloat(e.target.value))}
-                      title={`缩放灵敏度: ${zoomSensitivity.toFixed(1)}x`}
+                      aria-label={`缩放灵敏度: ${zoomSensitivity.toFixed(1)}x`}
                     />
 
                     <div className="hud-preset-chips">
@@ -1275,28 +1327,7 @@ export default function GestureCameraHUD({
                       ))}
                     </div>
                   </div>
-
-                  <div className="hud-sensitivity-tip">
-                    💡 旋转控制手掌平移自旋跨度与惯性；缩放控制张开推进/捏合拉远步长
-                  </div>
                 </div>
-
-                {/* Gestures Legend / Tutorial Pills */}
-                {isEuropeCountrySelect ? (
-                  <div style={{ padding: '8px 12px', fontSize: '0.72rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '3px', backgroundColor: 'var(--bg-subtle)' }}>
-                    <div>• <strong>✋ ▴ 向上翻 / ▾ 向下翻</strong>：切换上一 / 下一国家</div>
-                    <div>• <strong>✊ 握拳</strong>：确认进入该国代表建筑与艺术</div>
-                    <div>• <strong>4️⃣ 做数字 4</strong>：退出欧洲，恢复地球仪手势判定</div>
-                    <div>• <strong>✋ 悬停静止</strong>：保持当前国别聚焦</div>
-                  </div>
-                ) : (
-                  <div style={{ padding: '8px 12px', fontSize: '0.72rem', color: 'var(--text-secondary)', display: 'flex', flexDirection: 'column', gap: '3px', backgroundColor: 'var(--bg-subtle)' }}>
-                    <div>• <strong>✋ 手掌平移</strong>：左/右/上/下平移拨动地球，物理惯性旋转</div>
-                    <div>• <strong>🤏 拇食张开 / 👌 捏合</strong>：推进放大 / 拉远缩小全局</div>
-                    <div>• <strong>✊ 握拳</strong>：选中正中央高亮地区 (转至欧洲握拳下一页)</div>
-                    <div>• <strong>✋ 悬停静止</strong>：零误触安全巡航</div>
-                  </div>
-                )}
 
                 {/* Toggle Switch Button */}
                 <div style={{ padding: '8px 12px' }}>
@@ -1319,19 +1350,27 @@ export default function GestureCameraHUD({
                     )}
                   </button>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+        </div>
+      </div>
 
           {/* Minimized Pill View */}
           {isMinimized && (
             <div style={{ padding: '6px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.76rem', gap: '6px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden' }}>
                 <span style={{ whiteSpace: 'nowrap' }}>{currentGesture.icon} {currentGesture.label}</span>
-                <span className="hud-sensitivity-badge" style={{ fontSize: '0.62rem', padding: '1px 5px' }} title={`旋转灵敏度: ${rotationSensitivity.toFixed(1)}x`}>
+                <span className="hud-sensitivity-badge" style={{ fontSize: '0.62rem', padding: '1px 5px' }}>
                   🔄 {rotationSensitivity.toFixed(1)}x
                 </span>
-                <span className="hud-sensitivity-badge" style={{ fontSize: '0.62rem', padding: '1px 5px', color: '#10b981', borderColor: 'rgba(16, 185, 129, 0.2)', backgroundColor: 'rgba(16, 185, 129, 0.08)' }} title={`缩放灵敏度: ${zoomSensitivity.toFixed(1)}x`}>
+                <span
+                  className="hud-sensitivity-badge"
+                  style={{
+                    fontSize: '0.62rem',
+                    padding: '1px 5px',
+                    color: 'var(--accent-sage)',
+                    borderColor: 'var(--accent-sage-border)',
+                    backgroundColor: 'var(--accent-sage-subtle)'
+                  }}
+                >
                   🔍 {zoomSensitivity.toFixed(1)}x
                 </span>
               </div>

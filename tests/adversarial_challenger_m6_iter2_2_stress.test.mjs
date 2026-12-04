@@ -38,7 +38,7 @@ async function runEmpiricalStressHarness() {
 
   // Intercept process.exit while importing tests/adversarial_challenger_m6_2_scope_stress.test.mjs
   const origExit = process.exit;
-  process.exit = (code) => {
+  process.exit = () => {
     // Suppress exit during import
   };
 
@@ -49,8 +49,7 @@ async function runEmpiricalStressHarness() {
   process.exit = origExit;
 
   // Load Question Bank & Question Bank Service & Canonical Art Data
-  const artDataModule = await import('file:///' + path.resolve(projectRoot, 'src/data/artData.js').replace(/\\/g, '/'));
-  const artData = artDataModule.artData || artDataModule.default;
+  await import('file:///' + path.resolve(projectRoot, 'src/data/artData.js').replace(/\\/g, '/'));
 
   const qbModule = await import('file:///' + path.resolve(projectRoot, 'src/data/archedQuestionBank.js').replace(/\\/g, '/'));
   const ARCHED_QUESTION_BANK = qbModule.ARCHED_QUESTION_BANK || qbModule.default;

@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useContext, useCallback, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { artData } from '../data/artData';
 import { questionBankService } from '../services/questionBankService';
-import { AppContext } from '../context/AppContext';
-import MouseSpotlight from '../components/MouseSpotlight';
+import { AppContext } from '../context/appContextValue';
 import { ArtworkImage } from '../components/ArtworkImage';
+import { getAssetUrl } from '../utils/assetUrl';
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,7 +19,7 @@ import {
   Clock
 } from 'lucide-react';
 
-const EASE = [0.16, 1, 0.3, 1];
+const EASE = [0.23, 1, 0.32, 1];
 
 export default function Flashcards() {
   const { language, progress, updateFlashcardSrs, formatArtworkTitle } = useContext(AppContext) || {};
@@ -35,6 +35,21 @@ export default function Flashcards() {
   const [touchCurrentX, setTouchCurrentX] = useState(null);
   const [touchStartY, setTouchStartY] = useState(null);
   const [touchCurrentY, setTouchCurrentY] = useState(null);
+  const [swipeDirection, setSwipeDirection] = useState(1);
+  const [failedImageKey, setFailedImageKey] = useState(null);
+  const shouldReduceMotion = useReducedMotion();
+  const [canHover, setCanHover] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setCanHover(mql.matches);
+    const onChange = (e) => setCanHover(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
 
   const srsCards = useMemo(() => progress?.srsCards || {}, [progress?.srsCards]);
 
@@ -153,6 +168,7 @@ export default function Flashcards() {
     if (cards.length > 0 && currentIndex >= cards.length) {
       setCurrentIndex(0);
       setIsFlipped(false);
+      setFailedImageKey(null);
     }
   }, [cards.length, currentIndex]);
 
@@ -176,22 +192,26 @@ export default function Flashcards() {
     setSelectedCategory('all');
     setCurrentIndex(0);
     setIsFlipped(false);
+    setFailedImageKey(null);
   };
 
   const handleCategoryChange = (cat) => {
     setSelectedCategory(cat);
     setCurrentIndex(0);
     setIsFlipped(false);
+    setFailedImageKey(null);
   };
 
   const handleNext = useCallback(() => {
     if (cards.length === 0) return;
+    setSwipeDirection(1);
     setIsFlipped(false);
     setCurrentIndex((prev) => (prev + 1) % cards.length);
   }, [cards.length]);
 
   const handlePrev = useCallback(() => {
     if (cards.length === 0) return;
+    setSwipeDirection(-1);
     setIsFlipped(false);
     setCurrentIndex((prev) => (prev - 1 + cards.length) % cards.length);
   }, [cards.length]);
@@ -201,6 +221,7 @@ export default function Flashcards() {
     setIsFlipped(false);
     setShuffleSeed(s => s + 1);
     setCurrentIndex(0);
+    setFailedImageKey(null);
   };
 
   // Persistent Leitner Spaced Repetition Mastery Tracking
@@ -286,16 +307,30 @@ export default function Flashcards() {
   };
 
   const currentCard = cards.length > 0 ? cards[currentIndex] : null;
+  const primaryCardImageUrl = currentCard && !currentCard.artworkId
+    ? getAssetUrl(currentCard.image || currentCard.fallbackImage || '')
+    : '';
+  const fallbackCardImageUrl = currentCard && !currentCard.artworkId
+    ? getAssetUrl(currentCard.fallbackImage || '')
+    : '';
+  const cardImageKey = currentCard ? `${currentCard.id}:${primaryCardImageUrl}` : '';
+  const showCardImage = Boolean(primaryCardImageUrl) && failedImageKey !== cardImageKey;
   const isCurrentMastered = currentCard && masteredCards.has(currentCard.id);
   const isCurrentReview = currentCard && reviewCards.has(currentCard.id);
   const currentSrsMeta = currentCard ? srsCards[currentCard.id] : null;
+  const rawTouchDeltaX = (touchStartX !== null && touchCurrentX !== null) ? (touchCurrentX - touchStartX) : 0;
+  const rawTouchDeltaY = (touchStartY !== null && touchCurrentY !== null) ? (touchCurrentY - touchStartY) : 0;
+  const isSwipingHorizontally = Math.abs(rawTouchDeltaX) > Math.abs(rawTouchDeltaY) && Math.abs(rawTouchDeltaX) > 10;
+  const liveSwipeX = (!shouldReduceMotion && isSwipingHorizontally)
+    ? Math.max(-72, Math.min(72, rawTouchDeltaX * 0.45))
+    : 0;
+  const liveSwipeRotate = liveSwipeX * 0.06;
 
   return (
-    <MouseSpotlight>
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: EASE }}
+    <motion.div
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: EASE }}
         className="container"
         style={{ maxWidth: '840px' }}
       >
@@ -355,7 +390,7 @@ export default function Flashcards() {
                       layoutId="flashcard-tab-indicator"
                       className="tab-indicator"
                       style={{ borderRadius: 'var(--radius-pill)' }}
-                      transition={{ type: 'spring', bounce: 0.16, duration: 0.42 }}
+                      transition={shouldReduceMotion ? { duration: 0.15 } : { type: 'spring', bounce: 0, duration: 0.24 }}
                     />
                   )}
                   <span style={{ position: 'relative', zIndex: 1, display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
@@ -369,7 +404,7 @@ export default function Flashcards() {
         </div>
 
         {/* Spaced Repetition Filter & Progress Strip */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '640px', margin: '0 auto 1rem auto', padding: '0 0.25rem', fontSize: '0.8rem', color: 'var(--text-tertiary)', flexWrap: 'wrap', gap: '0.65rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', maxWidth: '640px', margin: '0 auto 1rem auto', padding: '0 0.25rem', fontSize: '0.8rem', color: 'var(--text-secondary)', flexWrap: 'wrap', gap: '0.65rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
             {[
               { id: 'all', label: isZh ? `全部 (${baseCards.length})` : `All (${baseCards.length})` },
@@ -384,6 +419,7 @@ export default function Flashcards() {
                   setSrsFilter(f.id);
                   setCurrentIndex(0);
                   setIsFlipped(false);
+                  setFailedImageKey(null);
                 }}
                 style={{ borderRadius: 'var(--radius-pill)', padding: '3px 10px', fontSize: '0.74rem' }}
               >
@@ -412,7 +448,6 @@ export default function Flashcards() {
             {/* 3D Flip Card Container with Touch Gestures */}
             <div
               style={{
-                perspective: '1200px',
                 margin: '0 auto',
                 maxWidth: '640px',
                 height: '460px',
@@ -424,34 +459,67 @@ export default function Flashcards() {
               onTouchMove={handleTouchMove}
               onTouchEnd={handleTouchEnd}
             >
-              <motion.div
-                animate={{ rotateY: isFlipped ? 180 : 0 }}
-                transition={{ type: 'spring', stiffness: 220, damping: 22 }}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  position: 'relative',
-                  transformStyle: 'preserve-3d'
-                }}
-              >
-                {/* Front Face */}
-                <div
-                  className="card"
-                  style={{
-                    position: 'absolute',
-                    width: '100%',
-                    height: '100%',
-                    backfaceVisibility: 'hidden',
-                    WebkitBackfaceVisibility: 'hidden',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    padding: '2rem',
-                    boxShadow: 'var(--shadow-card-hover)',
-                    border: '1px solid var(--border-hairline)',
-                    backgroundColor: 'var(--bg-surface)'
-                  }}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={currentCard.id}
+                  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: swipeDirection * 18 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, x: swipeDirection * -18 }}
+                  transition={{ duration: 0.16, ease: EASE }}
+                  style={{ width: '100%', height: '100%' }}
                 >
+                  <div
+                    style={{
+                      perspective: '1200px',
+                      width: '100%',
+                      height: '100%',
+                      transform: liveSwipeX ? `translate3d(${liveSwipeX}px, 0, 0) rotate(${liveSwipeRotate}deg)` : 'translate3d(0, 0, 0)',
+                      transition: touchStartX !== null ? 'none' : 'transform 180ms var(--ease-out)'
+                    }}
+                  >
+                    <motion.div
+                      animate={{ rotateY: isFlipped ? 180 : 0 }}
+                      transition={shouldReduceMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 260, damping: 26, bounce: 0 }}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        position: 'relative',
+                        transformStyle: 'preserve-3d'
+                      }}
+                    >
+                      {/* Front Face */}
+                      <div
+                        className="card"
+                        style={{
+                          position: 'absolute',
+                          width: '100%',
+                          height: '100%',
+                          backfaceVisibility: 'hidden',
+                          WebkitBackfaceVisibility: 'hidden',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'space-between',
+                          padding: '2rem',
+                          boxShadow: 'var(--shadow-card-hover)',
+                          border: '1px solid var(--border-hairline)',
+                          backgroundColor: 'var(--bg-surface)'
+                        }}
+                      >
+                        <motion.div
+                          aria-hidden="true"
+                          animate={{ opacity: isFlipped && !shouldReduceMotion ? 0.55 : 0.04 }}
+                          transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.24, ease: EASE }}
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            borderRadius: 'inherit',
+                            pointerEvents: 'none',
+                            zIndex: 3,
+                            background: 'linear-gradient(120deg, transparent 15%, rgba(255, 255, 255, 0.16) 48%, rgba(224, 242, 254, 0.14) 54%, transparent 85%)'
+                          }}
+                        />
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                       <span className="chip chip-blue">
@@ -474,7 +542,7 @@ export default function Flashcards() {
                   </div>
 
                   {/* Image Stimulus on Front (if available) */}
-                  {(currentCard.image || currentCard.artworkId) ? (
+                  {(currentCard.artworkId || showCardImage) ? (
                     <div
                       style={{
                         height: '210px',
@@ -498,13 +566,21 @@ export default function Flashcards() {
                         />
                       ) : (
                         <img
-                          src={currentCard.image || currentCard.fallbackImage}
+                          key={cardImageKey}
+                          src={primaryCardImageUrl}
                           alt="Visual question card"
                           style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }}
+                          onLoad={(e) => {
+                            delete e.currentTarget.dataset.fallbackTried;
+                          }}
                           onError={(e) => {
-                            if (currentCard.fallbackImage && e.target.src !== currentCard.fallbackImage) {
-                              e.target.src = currentCard.fallbackImage;
+                            const img = e.currentTarget;
+                            if (!img.dataset.fallbackTried && fallbackCardImageUrl && fallbackCardImageUrl !== primaryCardImageUrl) {
+                              img.dataset.fallbackTried = '1';
+                              img.src = fallbackCardImageUrl;
+                              return;
                             }
+                            setFailedImageKey(cardImageKey);
                           }}
                         />
                       )}
@@ -517,7 +593,7 @@ export default function Flashcards() {
                       {isZh ? currentCard.frontZh : (currentCard.frontEn || currentCard.frontZh)}
                     </h2>
                     {(currentCard.frontEn && isZh) && (
-                      <p style={{ fontSize: '0.86rem', color: 'var(--text-tertiary)', marginTop: '0.45rem', fontStyle: 'italic', margin: '0.4rem 0 0 0' }}>
+                      <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginTop: '0.45rem', fontStyle: 'italic', margin: '0.4rem 0 0 0' }}>
                         {currentCard.frontEn}
                       </p>
                     )}
@@ -544,6 +620,19 @@ export default function Flashcards() {
                     overflowY: 'auto'
                   }}
                 >
+                  <motion.div
+                    aria-hidden="true"
+                    animate={{ opacity: isFlipped || shouldReduceMotion ? 0.06 : 0.6 }}
+                    transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.32, ease: EASE }}
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      borderRadius: 'inherit',
+                      pointerEvents: 'none',
+                      zIndex: 3,
+                      background: 'linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, rgba(224, 242, 254, 0.1) 38%, transparent 72%)'
+                    }}
+                  />
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
                       <span className="chip chip-green">
@@ -581,7 +670,10 @@ export default function Flashcards() {
                     </div>
                   </div>
                 </div>
-              </motion.div>
+                    </motion.div>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             {/* Navigation & Spaced Repetition Controls */}
@@ -623,8 +715,8 @@ export default function Flashcards() {
                 <motion.button
                   className="btn btn-outline"
                   onClick={handlePrev}
-                  whileHover={{ scale: 1.025, y: -1 }}
-                  whileTap={{ scale: 0.975 }}
+                  whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.16, ease: EASE } } : undefined}
+                  whileTap={!shouldReduceMotion ? { scale: 0.98 } : undefined}
                   style={{ borderRadius: 'var(--radius-pill)', padding: '0.45rem 0.9rem' }}
                 >
                   <ArrowLeft size={14} /> {isZh ? '上一张' : 'Prev'}
@@ -632,18 +724,18 @@ export default function Flashcards() {
                 <motion.button
                   className="btn btn-outline"
                   onClick={handleShuffle}
-                  whileHover={{ scale: 1.025, y: -1 }}
-                  whileTap={{ scale: 0.975 }}
+                  whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.16, ease: EASE } } : undefined}
+                  whileTap={!shouldReduceMotion ? { scale: 0.98 } : undefined}
                   style={{ borderRadius: 'var(--radius-pill)', padding: '0.45rem 0.9rem' }}
-                  title="Shuffle deck"
+                  aria-label="Shuffle deck"
                 >
                   <Shuffle size={14} />
                 </motion.button>
                 <motion.button
                   className="btn btn-primary"
                   onClick={handleNext}
-                  whileHover={{ scale: 1.025, y: -1 }}
-                  whileTap={{ scale: 0.975 }}
+                  whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.16, ease: EASE } } : undefined}
+                  whileTap={!shouldReduceMotion ? { scale: 0.98 } : undefined}
                   style={{ borderRadius: 'var(--radius-pill)', padding: '0.45rem 1rem' }}
                 >
                   <span>{isZh ? '下一张' : 'Next'}</span>
@@ -653,11 +745,10 @@ export default function Flashcards() {
             </div>
           </div>
         ) : (
-          <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-tertiary)' }}>
+          <div style={{ textAlign: 'center', padding: '4rem 0', color: 'var(--text-secondary)' }}>
             {isZh ? '未检索到符合条件的卡片' : 'No flashcards found for selected criteria'}
           </div>
         )}
       </motion.div>
-    </MouseSpotlight>
   );
 }

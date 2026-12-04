@@ -245,7 +245,7 @@ async function main() {
       const gitHead = path.join(rootDir, '.git', 'refs', 'heads', 'main');
       fs.writeFileSync(gitHead, `${mainSha}\n`);
       console.log(`📌 Local .git/refs/heads/main synchronized.`);
-    } catch (e) {}
+    } catch {}
   } else {
     console.log(`⏩ Skipping 'main' branch (--gh-pages-only specified)`);
   }

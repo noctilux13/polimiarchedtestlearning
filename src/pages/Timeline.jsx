@@ -1,9 +1,8 @@
-import React, { useState, useContext, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useContext, useMemo, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { artData } from '../data/artData';
-import { AppContext } from '../context/AppContext';
-import MouseSpotlight from '../components/MouseSpotlight';
+import { AppContext } from '../context/appContextValue';
 import { ArtworkImage } from '../components/ArtworkImage';
 import { getAssetUrl } from '../utils/assetUrl';
 import {
@@ -14,19 +13,31 @@ import {
   Palette,
   ArrowRight,
   ArrowUpDown,
-  Clock,
-  Sparkles,
-  ChevronRight,
-  User,
   Compass
 } from 'lucide-react';
 
-const EASE = [0.16, 1, 0.3, 1];
+const EASE_OUT = [0.23, 1, 0.32, 1];
 
 export default function Timeline() {
   const { t, l, lArray, resolveArtistAvatar, formatArtworkTitle } = useContext(AppContext);
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [sortOrder, setSortOrder] = useState('asc'); // 'asc' = 900 -> 2025, 'desc' = 2025 -> 900
+  const [activeMilestoneId, setActiveMilestoneId] = useState(null);
+  const shouldReduceMotion = useReducedMotion();
+  const hasMountedRef = useRef(false);
+  const [canHover, setCanHover] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
+  );
+
+  useEffect(() => {
+    hasMountedRef.current = true;
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setCanHover(mql.matches);
+    const onChange = (e) => setCanHover(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
 
   const FILTER_OPTIONS = [
     { key: 'all', label: t ? t('timeline.all', 'All Overview') : 'All Overview', icon: Layers },
@@ -49,11 +60,10 @@ export default function Timeline() {
   }, [sortedMovements, selectedFilter]);
 
   return (
-    <MouseSpotlight>
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: EASE }}
+    <motion.div
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: EASE_OUT }}
         className="container"
         style={{ maxWidth: '980px', paddingBottom: '5rem' }}
       >
@@ -88,7 +98,7 @@ export default function Timeline() {
                         layoutId="timeline-filter-indicator"
                         className="tab-indicator"
                         style={{ borderRadius: 'var(--radius-pill)' }}
-                        transition={{ type: 'spring', bounce: 0.16, duration: 0.42 }}
+                        transition={shouldReduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 32 }}
                       />
                     )}
                     <span style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', gap: '5px' }}>
@@ -114,8 +124,8 @@ export default function Timeline() {
                 gap: '6px',
                 backgroundColor: 'var(--bg-surface)'
               }}
-              whileHover={{ scale: 1.025 }}
-              whileTap={{ scale: 0.975 }}
+              whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, transition: { duration: 0.15, ease: EASE_OUT } } : undefined}
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.975, transition: { duration: 0.12, ease: EASE_OUT } }}
             >
               <ArrowUpDown size={13} style={{ color: 'var(--accent-ochre)' }} />
               <span>{sortOrder === 'asc' ? '年代正序 (900 → 2025)' : '年代倒序 (2025 → 900)'}</span>
@@ -146,15 +156,25 @@ export default function Timeline() {
                 const allWorks = artistsList.flatMap(a => (a.artworks || []).map(w => ({ ...w, artistId: a.id, artistName: a.name })));
                 const previewWorks = allWorks.slice(0, 3);
                 const startYearDisplay = movement.startYear || (movement.years?.match(/\d{3,4}/)?.[0] || '—');
+                const isMilestoneFocused = activeMilestoneId === movement.id;
 
                 return (
                   <motion.div
                     key={movement.id}
-                    layout
-                    initial={{ opacity: 0, y: 14 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.96 }}
-                    transition={{ duration: 0.35, delay: Math.min(index * 0.025, 0.25), ease: EASE }}
+                    layout={shouldReduceMotion ? false : 'position'}
+                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                    animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                    exit={shouldReduceMotion ? { opacity: 0, transition: { duration: 0.12, delay: 0 } } : { opacity: 0, scale: 0.97, transition: { duration: 0.15, delay: 0, ease: EASE_OUT } }}
+                    transition={{
+                      duration: hasMountedRef.current ? 0.2 : 0.22,
+                      delay: shouldReduceMotion || hasMountedRef.current ? 0 : Math.min(index * 0.03, 0.18),
+                      ease: EASE_OUT,
+                      layout: { duration: 0.2, ease: EASE_OUT }
+                    }}
+                    onMouseEnter={() => { if (canHover) setActiveMilestoneId(movement.id); }}
+                    onMouseLeave={() => setActiveMilestoneId(prev => (prev === movement.id ? null : prev))}
+                    onFocus={() => setActiveMilestoneId(movement.id)}
+                    onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setActiveMilestoneId(prev => (prev === movement.id ? null : prev)); }}
                     style={{
                       position: 'relative',
                       display: 'flex',
@@ -169,15 +189,17 @@ export default function Timeline() {
                         width: '56px',
                         height: '56px',
                         borderRadius: '50%',
-                        backgroundColor: 'var(--bg-surface)',
-                        border: `2px solid ${isArch ? 'var(--accent-sage-border)' : 'var(--accent-blue-border)'}`,
+                        backgroundColor: isMilestoneFocused ? (isArch ? 'var(--accent-sage-subtle)' : 'var(--accent-blue-subtle)') : 'var(--bg-surface)',
+                        border: `2px solid ${isMilestoneFocused ? (isArch ? 'var(--accent-sage)' : 'var(--accent-blue)') : (isArch ? 'var(--accent-sage-border)' : 'var(--accent-blue-border)')}`,
                         boxShadow: 'var(--shadow-card)',
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
                         flexShrink: 0,
-                        zIndex: 2
+                        zIndex: 2,
+                        transform: isMilestoneFocused && !shouldReduceMotion ? 'scale(1.06)' : 'scale(1)',
+                        transition: shouldReduceMotion ? 'none' : 'transform 180ms var(--ease-out), border-color 180ms var(--ease-out), background-color 180ms var(--ease-out)'
                       }}
                     >
                       {isArch ? (
@@ -193,7 +215,7 @@ export default function Timeline() {
                     {/* Timeline Event Card */}
                     <motion.div
                       className={`card-editorial ${isArch ? 'card-highlight-sage' : 'card-highlight-blue'}`}
-                      whileHover={{ y: -4, scale: 1.008, transition: { type: 'spring', stiffness: 360, damping: 24 } }}
+                      whileHover={canHover && !shouldReduceMotion ? { y: -3, scale: 1.005, transition: { duration: 0.18, ease: EASE_OUT } } : undefined}
                       style={{
                         flex: 1,
                         padding: '1.4rem 1.5rem',
@@ -270,8 +292,8 @@ export default function Timeline() {
                               return (
                                 <motion.div
                                   key={artist.id}
-                                  whileHover={{ y: -2, scale: 1.02 }}
-                                  whileTap={{ scale: 0.98 }}
+                                  whileHover={canHover && !shouldReduceMotion ? { y: -2, scale: 1.02, transition: { duration: 0.15, ease: EASE_OUT } } : undefined}
+                                  whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
                                 >
                                   <Link
                                     to={`/artist/${movement.id}/${artist.id}`}
@@ -286,7 +308,7 @@ export default function Timeline() {
                                       textDecoration: 'none',
                                       color: 'var(--text-primary)',
                                       fontSize: '0.76rem',
-                                      transition: 'background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease'
+                                      transition: 'background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out)'
                                     }}
                                   >
                                     <img
@@ -315,8 +337,8 @@ export default function Timeline() {
                               {previewWorks.map((work) => (
                                 <motion.div
                                   key={work.id}
-                                  whileHover={{ y: -3, scale: 1.04 }}
-                                  whileTap={{ scale: 0.97 }}
+                                  whileHover={canHover && !shouldReduceMotion ? { y: -3, scale: 1.03, transition: { duration: 0.16, ease: EASE_OUT } } : undefined}
+                                  whileTap={shouldReduceMotion ? undefined : { scale: 0.97 }}
                                 >
                                   <Link
                                     to={`/artwork/${movement.id}/${work.artistId}/${work.id}`}
@@ -330,7 +352,7 @@ export default function Timeline() {
                                       position: 'relative',
                                       display: 'block'
                                     }}
-                                    title={`${formatArtworkTitle ? formatArtworkTitle(work) : (work.titleEn || work.title)} (${work.artistName})`}
+                                    aria-label={`${formatArtworkTitle ? formatArtworkTitle(work) : (work.titleEn || work.title)} (${work.artistName})`}
                                   >
                                     <ArtworkImage
                                       artworkId={work.id}
@@ -353,6 +375,5 @@ export default function Timeline() {
           </div>
         </div>
       </motion.div>
-    </MouseSpotlight>
   );
 }

@@ -1,18 +1,31 @@
-import React, { useContext } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { artData } from '../data/artData';
-import { AppContext } from '../context/AppContext';
-import MouseSpotlight from '../components/MouseSpotlight';
+import { AppContext } from '../context/appContextValue';
 import { ArtworkImage } from '../components/ArtworkImage';
 import { getAssetUrl } from '../utils/assetUrl';
-import { ArrowRight, ChevronRight, Calendar, Landmark, Palette, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronRight, Calendar, Landmark, Palette } from 'lucide-react';
 
-const EASE = [0.16, 1, 0.3, 1];
+const EASE_OUT = [0.23, 1, 0.32, 1];
 
 export default function MovementDetail() {
   const { id } = useParams();
   const { resolveArtistAvatar, t, l, lArray, formatArtworkTitle } = useContext(AppContext) || {};
+  const shouldReduceMotion = useReducedMotion();
+  const [canHover, setCanHover] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setCanHover(mql.matches);
+    const onChange = (e) => setCanHover(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
+
   const movement = artData.find(m => m.id === id);
 
   if (!movement) {
@@ -27,11 +40,10 @@ export default function MovementDetail() {
   const isArch = movement.category === 'architecture';
 
   return (
-    <MouseSpotlight>
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: EASE }}
+    <motion.div
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: EASE_OUT }}
         className="container"
       >
         {/* Breadcrumb */}
@@ -45,9 +57,9 @@ export default function MovementDetail() {
         <motion.div
           className={`card-editorial ${isArch ? 'card-highlight-sage' : 'card-highlight-blue'}`}
           style={{ marginBottom: '3rem' }}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.06, ease: EASE }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.04, ease: EASE_OUT }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem', flexWrap: 'wrap' }}>
             <span className={isArch ? 'chip chip-green' : 'chip chip-blue'} style={{ gap: '4px' }}>
@@ -134,11 +146,11 @@ export default function MovementDetail() {
             return (
               <motion.div
                 key={artist.id}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: Math.min(0.06 + aIdx * 0.035, 0.3), ease: EASE }}
-                whileHover={{ y: -5, scale: 1.01, transition: { type: 'spring', stiffness: 380, damping: 22 } }}
-                whileTap={{ scale: 0.985 }}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : Math.min(0.04 + aIdx * 0.03, 0.22), ease: EASE_OUT }}
+                whileHover={canHover && !shouldReduceMotion ? { y: -4, scale: 1.008, transition: { duration: 0.18, ease: EASE_OUT } } : undefined}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.985, transition: { duration: 0.12, ease: EASE_OUT } }}
               >
                 <Link to={`/artist/${movement.id}/${artist.id}`}>
                   <div className="card" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
@@ -207,6 +219,5 @@ export default function MovementDetail() {
           })}
         </div>
       </motion.div>
-    </MouseSpotlight>
   );
 }

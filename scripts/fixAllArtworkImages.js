@@ -159,7 +159,7 @@ async function searchArtworkImageFallback(query) {
     const matches = [...html.matchAll(/murl&quot;:&quot;(.*?)&quot;/g)];
     const urls = matches.map(m => m[1]).filter(u => u && (u.startsWith('http://') || u.startsWith('https://')));
     return urls;
-  } catch (e) {
+  } catch {
     return [];
   }
 }
@@ -211,9 +211,6 @@ async function main() {
     const dest = path.join(ARTWORKS_DIR, `${id}.jpg`);
     const cacheDest = path.join(CACHE_DIR, `${id}.jpg`);
 
-    let currentBuf = fs.existsSync(dest) ? fs.readFileSync(dest) : null;
-    let isDupe = currentBuf && artistHashes.has(getMd5(currentBuf));
-
     // Try downloading direct verified image
     try {
       console.log(` -> 抓取画作/建筑真图: [${id}]`);
@@ -244,7 +241,7 @@ async function main() {
             replacedCount++;
             break;
           }
-        } catch (e2) {}
+        } catch {}
       }
       if (!found) {
         console.log(`    ✗ 未能找到替代画作图: [${id}]`);

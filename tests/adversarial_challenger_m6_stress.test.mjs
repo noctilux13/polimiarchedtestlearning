@@ -26,7 +26,6 @@
  * 5. Rapid burst execution & memory heap stability
  */
 
-import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
@@ -60,12 +59,9 @@ const qbModule = await import('file:///' + qbPath.replace(/\\/g, '/'));
 const dataModule = await import('file:///' + dataPath.replace(/\\/g, '/'));
 
 const {
-  questionBankService,
   getAllQuestions,
   getQuestionsByDomain,
-  getQuestionsByDifficulty,
   getQuestionById,
-  getCustomQuestions,
   queryQuestions,
   getRandomExamSet,
   getSummary

@@ -1,19 +1,31 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { artData } from '../data/artData';
-import { AppContext } from '../context/AppContext';
+import { AppContext } from '../context/appContextValue';
 import { generateArtworkDeepDive } from '../services/aiService';
-import MouseSpotlight from '../components/MouseSpotlight';
 import { ArtworkImage } from '../components/ArtworkImage';
 import ImageUploadModal from '../components/ImageUploadModal';
-import { ChevronRight, Heart, Sparkles, ZoomIn, Bot, Loader2, AlertCircle, Calendar, MapPin, Palette, CheckCircle2, Maximize2, X, Landmark, Camera, Edit3, ExternalLink, MessageSquareText } from 'lucide-react';
+import { ChevronRight, Heart, Sparkles, Bot, Loader2, AlertCircle, Calendar, Palette, CheckCircle2, Maximize2, X, Landmark, Camera, ExternalLink, MessageSquareText } from 'lucide-react';
 
-const EASE = [0.16, 1, 0.3, 1];
+const EASE_OUT = [0.23, 1, 0.32, 1];
 
 export default function ArtworkDetail() {
   const { movementId, artistId, id } = useParams();
-  const { markArtworkViewed, progress, toggleFavorite, apiKey, cfWorkerUrl, customImages, t, l, lArray, openAiAssistant, formatArtworkTitle, getArtworkTitleParts } = useContext(AppContext) || {};
+  const { markArtworkViewed, progress, toggleFavorite, customImages, t, l, lArray, openAiAssistant, getArtworkTitleParts } = useContext(AppContext) || {};
+  const shouldReduceMotion = useReducedMotion();
+  const [canHover, setCanHover] = useState(() =>
+    typeof window !== 'undefined' && Boolean(window.matchMedia?.('(hover: hover) and (pointer: fine)')?.matches)
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(hover: hover) and (pointer: fine)');
+    setCanHover(mql.matches);
+    const onChange = (e) => setCanHover(e.matches);
+    mql.addEventListener?.('change', onChange);
+    return () => mql.removeEventListener?.('change', onChange);
+  }, []);
 
   const [isZoomed, setIsZoomed] = useState(false);
   const [showUploadModal, setShowUploadModal] = useState(false);
@@ -38,10 +50,11 @@ export default function ArtworkDetail() {
   }, [artwork, markArtworkViewed]);
 
   useEffect(() => {
+    if (!isZoomed) return;
     const handleKeyDown = (e) => { if (e.key === 'Escape') setIsZoomed(false); };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isZoomed]);
 
   if (!artwork || !artist || !movement) {
     return (
@@ -71,11 +84,10 @@ export default function ArtworkDetail() {
   };
 
   return (
-    <MouseSpotlight>
-      <motion.div
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: EASE }}
+    <motion.div
+      initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: EASE_OUT }}
         className="container"
       >
         {/* Breadcrumb */}
@@ -93,9 +105,9 @@ export default function ArtworkDetail() {
         <motion.div
           className={`card-editorial ${isArch ? 'card-highlight-sage' : 'card-highlight-blue'}`}
           style={{ marginBottom: '2rem' }}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.06, ease: EASE }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.04, ease: EASE_OUT }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.1rem' }}>
             <div>
@@ -133,10 +145,9 @@ export default function ArtworkDetail() {
               <motion.button
                 className="btn btn-outline"
                 onClick={() => setShowUploadModal(true)}
-                whileHover={{ scale: 1.025, y: -1 }}
-                whileTap={{ scale: 0.975 }}
+                whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.15, ease: EASE_OUT } } : undefined}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.975, transition: { duration: 0.12, ease: EASE_OUT } }}
                 style={{ padding: '0.45rem 0.85rem', fontSize: '0.84rem', borderRadius: 'var(--radius-pill)' }}
-                title="更换或修正此作品图片"
               >
                 <Camera size={13} />
                 <span>{t ? t('artwork.replaceImage', '更换图片') : '更换图片'}</span>
@@ -145,8 +156,8 @@ export default function ArtworkDetail() {
               <motion.button
                 className="btn btn-outline"
                 onClick={() => toggleFavorite && toggleFavorite(artwork.id)}
-                whileHover={{ scale: 1.025, y: -1 }}
-                whileTap={{ scale: 0.975 }}
+                whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.15, ease: EASE_OUT } } : undefined}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.975, transition: { duration: 0.12, ease: EASE_OUT } }}
                 style={{ padding: '0.45rem 0.85rem', fontSize: '0.84rem', borderRadius: 'var(--radius-pill)' }}
               >
                 <Heart size={14} fill={isFav ? 'var(--accent-terracotta)' : 'none'} color={isFav ? 'var(--accent-terracotta)' : 'var(--text-secondary)'} />
@@ -167,7 +178,6 @@ export default function ArtworkDetail() {
                 rel="noopener noreferrer"
                 className="btn btn-outline"
                 style={{ fontSize: '0.74rem', padding: '3px 10px', display: 'inline-flex', alignItems: 'center', gap: '5px', textDecoration: 'none', borderRadius: 'var(--radius-pill)' }}
-                title={t ? t('artwork.visitOfficialPage', 'Visit Official Museum Page') : 'Visit Official Page'}
               >
                 <span>{t ? t('artwork.visitOfficialPage', 'Official Museum Page') : 'Official Museum Page'}</span>
                 <ExternalLink size={11} />
@@ -182,9 +192,9 @@ export default function ArtworkDetail() {
           <motion.div
             className="card"
             style={{ padding: '0.9rem', overflow: 'hidden' }}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.38, delay: 0.08, ease: EASE }}
+            initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.06, ease: EASE_OUT }}
           >
             <div
               style={{
@@ -202,38 +212,57 @@ export default function ArtworkDetail() {
                   e.stopPropagation();
                   setShowUploadModal(true);
                 }}
+                aria-label={t ? t('artwork.replaceImage', '更换图片') : '更换图片'}
                 style={{
                   position: 'absolute',
                   bottom: '12px',
                   left: '12px',
-                  padding: '5px 12px',
-                  borderRadius: 'var(--radius-pill)',
+                  width: '30px',
+                  height: '30px',
+                  padding: 0,
+                  borderRadius: '50%',
                   backgroundColor: 'rgba(0,0,0,0.65)',
-                  color: '#fff',
-                  fontSize: '0.72rem',
+                  color: 'rgba(255,255,255,0.94)',
                   backdropFilter: 'blur(6px)',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: '5px',
+                  justifyContent: 'center',
                   border: '1px solid rgba(255,255,255,0.2)',
                   cursor: 'pointer',
                   zIndex: 3
                 }}
-                title="更换或修正此作品图片"
               >
-                <Camera size={12} /> {t ? t('artwork.replaceImage', '更换图片') : '更换图片'}
+                <Camera size={13} />
               </button>
 
-              <div style={{
-                position: 'absolute', bottom: '12px', right: '12px',
-                padding: '5px 12px', borderRadius: 'var(--radius-pill)',
-                backgroundColor: 'rgba(0,0,0,0.65)', color: '#fff',
-                fontSize: '0.72rem', backdropFilter: 'blur(6px)',
-                display: 'flex', alignItems: 'center', gap: '5px',
-                border: '1px solid rgba(255,255,255,0.2)'
-              }}>
-                <Maximize2 size={11} /> {t ? t('artwork.viewFullSize', 'View full size') : 'View full size'}
-              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsZoomed(true);
+                }}
+                aria-label={t ? t('artwork.viewFullSize', 'View full size') : 'View full size'}
+                style={{
+                  position: 'absolute',
+                  bottom: '12px',
+                  right: '12px',
+                  width: '30px',
+                  height: '30px',
+                  padding: 0,
+                  borderRadius: '50%',
+                  backgroundColor: 'rgba(0,0,0,0.65)',
+                  color: 'rgba(255,255,255,0.94)',
+                  backdropFilter: 'blur(6px)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  border: '1px solid rgba(255,255,255,0.2)',
+                  cursor: 'pointer',
+                  zIndex: 3
+                }}
+              >
+                <Maximize2 size={13} />
+              </button>
             </div>
           </motion.div>
 
@@ -242,9 +271,9 @@ export default function ArtworkDetail() {
             {/* Curatorial Notes */}
             <motion.div
               className="card"
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: 0.12, ease: EASE }}
+              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.09, ease: EASE_OUT }}
             >
               <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-tertiary)', fontWeight: 650, marginBottom: '0.6rem' }}>
                 {t ? t('artwork.curatorialNotes', 'Curatorial Notes & Historical Analysis') : 'Curatorial Notes & Historical Analysis'}
@@ -262,9 +291,9 @@ export default function ArtworkDetail() {
                   backgroundColor: 'var(--bg-surface)',
                   borderLeft: `3px solid ${isArch ? 'var(--accent-sage)' : 'var(--accent-blue)'}`
                 }}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, delay: 0.16, ease: EASE }}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.12, ease: EASE_OUT }}
               >
                 <div style={{
                   fontSize: '0.72rem',
@@ -293,9 +322,9 @@ export default function ArtworkDetail() {
         <motion.div
           className="card-editorial"
           style={{ marginBottom: '3rem' }}
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.2, ease: EASE }}
+          initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
+          animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+          transition={{ duration: 0.22, delay: shouldReduceMotion ? 0 : 0.15, ease: EASE_OUT }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.2rem', flexWrap: 'wrap', gap: '1rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '11px' }}>
@@ -323,10 +352,9 @@ export default function ArtworkDetail() {
                   movementName: movement.name,
                   details: artwork.notes
                 })}
-                whileHover={{ scale: 1.025, y: -1 }}
-                whileTap={{ scale: 0.975 }}
+                whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.15, ease: EASE_OUT } } : undefined}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.975, transition: { duration: 0.12, ease: EASE_OUT } }}
                 style={{ display: 'flex', alignItems: 'center', gap: '6px', borderRadius: 'var(--radius-pill)' }}
-                title="唤起 AI 助教悬浮窗深入研讨"
               >
                 <MessageSquareText size={14} style={{ color: 'var(--accent-blue)' }} />
                 <span>{t ? t('artwork.discussWithAi', 'Discuss with AI Tutor') : 'Discuss with AI Tutor'}</span>
@@ -336,8 +364,8 @@ export default function ArtworkDetail() {
                 className="btn btn-primary"
                 onClick={handleAiAnalysis}
                 disabled={aiLoading}
-                whileHover={{ scale: 1.025, y: -1 }}
-                whileTap={{ scale: 0.975 }}
+                whileHover={canHover && !shouldReduceMotion ? { scale: 1.02, y: -1, transition: { duration: 0.15, ease: EASE_OUT } } : undefined}
+                whileTap={shouldReduceMotion ? undefined : { scale: 0.975, transition: { duration: 0.12, ease: EASE_OUT } }}
                 style={{ borderRadius: 'var(--radius-pill)' }}
               >
                 {aiLoading ? (
@@ -361,25 +389,41 @@ export default function ArtworkDetail() {
             </div>
           )}
 
-          {aiAnalysis ? (
-            <div style={{
-              backgroundColor: 'var(--bg-subtle)', padding: '1.35rem',
-              borderRadius: 'var(--radius-sm)', marginTop: '0.8rem',
-              border: '1px solid var(--border-hairline)',
-              whiteSpace: 'pre-wrap', lineHeight: '1.8', fontSize: '0.92rem', color: 'var(--text-primary)'
-            }}>
-              {aiAnalysis}
-            </div>
-          ) : (
-            <div style={{
-              backgroundColor: 'var(--bg-subtle)', padding: '1.35rem',
-              borderRadius: 'var(--radius-sm)', marginTop: '0.5rem',
-              border: '1px solid var(--border-hairline)',
-              textAlign: 'center', color: 'var(--text-tertiary)', fontSize: '0.85rem'
-            }}>
-              {t ? t('artwork.aiPlaceholder', 'Click "In-Page Deep Dive" to receive an in-depth academic interpretation from Groq/Qwen.') : 'Click "In-Page Deep Dive" to receive an in-depth academic interpretation.'}
-            </div>
-          )}
+          <AnimatePresence mode="wait" initial={false}>
+            {aiAnalysis ? (
+              <motion.div
+                key="ai-analysis"
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2, ease: EASE_OUT }}
+                style={{
+                  backgroundColor: 'var(--bg-subtle)', padding: '1.35rem',
+                  borderRadius: 'var(--radius-sm)', marginTop: '0.8rem',
+                  border: '1px solid var(--border-hairline)',
+                  whiteSpace: 'pre-wrap', lineHeight: '1.8', fontSize: '0.92rem', color: 'var(--text-primary)'
+                }}
+              >
+                {aiAnalysis}
+              </motion.div>
+            ) : (
+              <motion.div
+                key="ai-placeholder"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16, ease: EASE_OUT }}
+                style={{
+                  backgroundColor: 'var(--bg-subtle)', padding: '1.35rem',
+                  borderRadius: 'var(--radius-sm)', marginTop: '0.5rem',
+                  border: '1px solid var(--border-hairline)',
+                  textAlign: 'center', color: 'var(--text-tertiary)', fontSize: '0.85rem'
+                }}
+              >
+                {t ? t('artwork.aiPlaceholder', '尚未生成深度学术解析') : 'No academic interpretation generated yet.'}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
         {/* Fullscreen Lightbox */}
@@ -389,26 +433,28 @@ export default function ArtworkDetail() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.2, ease: EASE_OUT }}
               className="modal-backdrop"
               onClick={() => setIsZoomed(false)}
             >
               <motion.button
+                type="button"
                 className="modal-close"
                 onClick={() => setIsZoomed(false)}
-                title="Close (ESC)"
-                initial={{ opacity: 0, scale: 0.8 }}
+                aria-label={t ? t('modal.cancel', 'Close') : 'Close'}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.1, type: 'spring', stiffness: 350, damping: 20 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.18, delay: shouldReduceMotion ? 0 : 0.04, ease: EASE_OUT }}
               >
                 <X size={18} />
               </motion.button>
 
               <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ type: 'spring', stiffness: 350, damping: 28 }}
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, scale: 1 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                transition={{ duration: 0.22, ease: EASE_OUT }}
                 style={{ maxWidth: '90vw', maxHeight: '90vh', display: 'flex', flexDirection: 'column', alignItems: 'center' }}
                 onClick={(e) => e.stopPropagation()}
               >
@@ -423,7 +469,7 @@ export default function ArtworkDetail() {
                 </div>
                 <div style={{ marginTop: '0.75rem', textAlign: 'center', color: 'rgba(255,255,255,0.9)' }}>
                   <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.1rem', fontWeight: 500 }}>{formattedTitle}</div>
-                  <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.6)' }}>
+                  <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.75)' }}>
                     {artist.englishName || artist.name} · {artwork.date} · {artwork.location}
                   </div>
                 </div>
@@ -441,6 +487,5 @@ export default function ArtworkDetail() {
           title={formattedTitle}
         />
       </motion.div>
-    </MouseSpotlight>
   );
 }

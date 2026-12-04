@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { ExternalLink, CheckCircle2 } from 'lucide-react';
 import { getAssetUrl } from '../utils/assetUrl';
-import { AppContext } from '../context/AppContext';
+import { AppContext } from '../context/appContextValue';
 import embeddedArtworksCache from '../data/artworksCache.json';
+
+const EMPTY_STYLE = {};
 
 /**
  * Architectural & Classical Art Offline SVG Placeholder
@@ -13,7 +15,7 @@ export const ArchedOfflinePlaceholder = ({
   title = 'ARCHED 研考视觉文献',
   subTitle = '离线视觉参考 (Offline Fallback)',
   className = '',
-  style = {}
+  style = EMPTY_STYLE
 }) => {
   return (
     <div 
@@ -130,8 +132,8 @@ export const ArtworkImage = ({
   className = '', 
   imageClassName = '',
   fit = 'cover', // 'cover' | 'contain' | 'auto'
-  style = {},
-  imageStyle = {},
+  style = EMPTY_STYLE,
+  imageStyle = EMPTY_STYLE,
   showMetaBadge = false,
   sourceUrl,
   onLoad,
@@ -215,7 +217,7 @@ export const ArtworkImage = ({
 
   return (
     <div 
-      className={`relative group overflow-hidden ${!loaded ? 'image-shimmer' : ''} ${className}`}
+      className={`artwork-image-wrapper ${!loaded ? 'image-shimmer' : ''} ${className}`}
       style={{ 
         width: '100%', 
         height: '100%', 
@@ -223,6 +225,7 @@ export const ArtworkImage = ({
         alignItems: 'center', 
         justifyContent: 'center',
         position: 'relative',
+        overflow: 'hidden',
         backgroundColor: 'var(--bg-subtle, #f8fafc)',
         ...style 
       }}
@@ -230,7 +233,7 @@ export const ArtworkImage = ({
       <img
         src={currentSrc}
         alt={alt || displayTitle}
-        className={`${imageClassName} transition-all duration-500 ease-out`}
+        className={`artwork-image-el ${imageClassName}`.trim()}
         style={{
           width: '100%',
           height: '100%',
@@ -239,7 +242,7 @@ export const ArtworkImage = ({
           display: 'block',
           opacity: loaded ? 1 : 0,
           transform: loaded ? 'scale(1)' : 'scale(0.98)',
-          transition: 'opacity 0.35s ease, transform 0.35s ease',
+          transition: 'opacity 240ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform 240ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1))',
           ...imageStyle
         }}
         onLoad={handleImageLoad}
@@ -254,10 +257,9 @@ export const ArtworkImage = ({
             position: 'absolute',
             bottom: '10px',
             right: '10px',
-            zIndex: 2,
-            transition: 'opacity 0.2s ease'
+            zIndex: 2
           }}
-          className="opacity-0 group-hover:opacity-100"
+          className="artwork-meta-badge"
         >
           <a
             href={effectiveSourceUrl}

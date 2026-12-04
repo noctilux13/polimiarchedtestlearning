@@ -207,7 +207,7 @@ describe('Tier 1: Feature Coverage (Features 1 - 21)', () => {
     test('5.2: All pages eagerly or lazily imported in App.jsx resolve to real files', () => {
       const appPath = path.resolve(PROJECT_ROOT, 'src/App.jsx');
       const content = fs.readFileSync(appPath, 'utf8');
-      const importMatches = [...content.matchAll(/import\s+.*?from\s+['"]\.\/pages\/([^'"]+)['"]/g)];
+      const importMatches = [...content.matchAll(/import(?:\s+.*?from\s+|\s*\(\s*)['"]\.\/pages\/([^'"]+)['"]/g)];
       assertGreaterThanOrEqual(importMatches.length, 5, 'App.jsx must import at least 5 page components');
       
       importMatches.forEach(m => {

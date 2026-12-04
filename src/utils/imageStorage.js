@@ -64,7 +64,7 @@ export async function saveCustomImage(id, dataUrl, meta = {}) {
       fallbackMap[id] = { id, dataUrl, ...meta, updatedAt: new Date().toISOString() };
       localStorage.setItem('customImagesFallback', JSON.stringify(fallbackMap));
       return fallbackMap[id];
-    } catch (e) {
+    } catch {
       throw err;
     }
   }
@@ -83,11 +83,11 @@ export async function getCustomImage(id) {
       request.onsuccess = () => resolve(request.result || null);
       request.onerror = () => reject(request.error);
     });
-  } catch (err) {
+  } catch {
     try {
       const fallbackMap = JSON.parse(localStorage.getItem('customImagesFallback') || '{}');
       return fallbackMap[id] || null;
-    } catch (e) {
+    } catch {
       return null;
     }
   }
@@ -114,10 +114,10 @@ export async function getAllCustomImages() {
       };
       request.onerror = () => reject(request.error);
     });
-  } catch (err) {
+  } catch {
     try {
       return JSON.parse(localStorage.getItem('customImagesFallback') || '{}');
-    } catch (e) {
+    } catch {
       return {};
     }
   }
@@ -136,13 +136,13 @@ export async function deleteCustomImage(id) {
       request.onsuccess = () => resolve(true);
       request.onerror = () => reject(request.error);
     });
-  } catch (err) {
+  } catch {
     try {
       const fallbackMap = JSON.parse(localStorage.getItem('customImagesFallback') || '{}');
       delete fallbackMap[id];
       localStorage.setItem('customImagesFallback', JSON.stringify(fallbackMap));
       return true;
-    } catch (e) {
+    } catch {
       return false;
     }
   }
@@ -161,11 +161,11 @@ export async function clearAllCustomImages() {
       request.onsuccess = () => resolve(true);
       request.onerror = () => reject(request.error);
     });
-  } catch (err) {
+  } catch {
     try {
       localStorage.removeItem('customImagesFallback');
       return true;
-    } catch (e) {
+    } catch {
       return false;
     }
   }
